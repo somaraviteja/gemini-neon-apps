@@ -1,59 +1,149 @@
-# Gemini Neon Apps — Innovative 3D Visualization Suite
+# Gemini Neon Apps — Interactive 3D Physics & Science Studios
 
-Six original, zero-external-asset, interactive graphical visualization and engineering web applications (**343/343 automated physics & engineering tests passing**).
+Four browser-native 3D physics and engineering studios combining **6 simulation engines** with zero installs, zero sign-ins, and zero external runtime dependencies (**343/343 automated physics tests passing**). Everything runs locally in your browser at interactive frame rates using WebGL/WebGL2, Canvas2D, and Web Audio.
 
-## Applications (`apps/<app-name>/`)
+> **Try It Live Now**
+> - **Main Home Page & Guides:** https://somaraviteja.github.io/gemini-neon-apps/
+> - **All-in-One Tabbed Suite:** https://somaraviteja.github.io/gemini-neon-apps/showcase/
 
-1. **Photonic Bench** ([`apps/photonic-bench/`](./apps/photonic-bench/)) — **M01–M30 Complete · 70/70 Vitest tests**
-   - Exact 3-term Sellmeier spectral ray-tracing (380–780 nm, 6 optical glasses), Abeles 2×2 multi-layer coatings (BBAR & 9-layer Dichroic Bragg), progressive R2 HDR stochastic caustics, 128×128 2D FFT coherent PSF + 11-term Noll Zernike decomposition, Jones calculus polarization + Michel-Lévy photoelastic stress-birefringence + Brewster angle suppression, animated Levenberg–Marquardt DLS auto-optimizer, JSON prescription & SVG/PNG export, Ray Intercept Fans & 3rd-order Seidel aberrations, 270° Interactive 3D Cutaway Cinema Lens Barrel, RK4 GRIN & Diffractive DOE Hybrid Optics, Physical $N(N-1)/2$ Ghost-Pair Cinema Lens Flare, User Photo & Webcam Live Convolution, Schott $dn/dT$ & Barrel CTE Thermal Drift Simulator, Guided Optical Physics Challenges, 50k-Ray 2560×1440 Offline HDR Spectral Poster Export, Live A/B Split-Wipe Lens Comparator, Cinema Focus-Pull Rack Animator & Focus Breathing, Interactive Schott Glass Map ($V_d$ vs $n_d$), Through-Focus MTF & DoF Profiler, Live PZT Phase-Stepping Twyman-Green Interferogram, Multi-Field Off-Axis `0°/7°/14°` Matrix, Guided Cinema Lens Museum Tour, 50× Monte Carlo Manufacturing Tolerancing Yield Histogram, Real-Time Ray-Throughput Perf HUD, and Edge-Case Stress Suite.
-   - **Self-Contained Bundle**: [`apps/photonic-bench/dist/index.html`](./apps/photonic-bench/dist/index.html) (`274 KB`)
+---
 
-2. **Resonance Architect** ([`apps/resonance-architect/`](./apps/resonance-architect/)) — **M01–M30 Complete · 58/58 Vitest tests**
-   - Interactive Three.js 3D cutaway architectural room (flat/sloped/vaulted + Parabolic Whispering-Gallery Dome + Fan-Shaped Concert Hall Wall Splay + Coupled Reverberation Chamber Double-Slope Decay), 6-band octave material absorption, 1–4 spatial sources (`Solo`/`Duo`/`Trio`/`Quartet`), Woodworth ITD + head-shadow ILD + pinna elevation HRTF with 360° Yaw & Binaural Head-Tracking Auto-Sweep, GLSL standing-wave eigenmode slices + optimized 3D Volumetric Ray-Marched Eigenmode Iso-Surfaces, Modular Corner Bass Traps / Ceiling Cloud / QRD N=7 Diffuser, 3D Floor Acoustic Heatmap ($C_{80}$ / Strength $G$ / Modal Bass / STI), live dual-`ConvolverNode` Web Audio engine (Custom Dry WAV/MP3 Drop, Farina Sine Sweep, Speech Formant Phrase, Guarded Live Mic, Multi-Track 4-Instrument Spatial Quartet Mix Studio), ASHRAE NC-Curve HVAC Noise Floor & STI/RASTI, A/B Room Snapshot Comparator, Phase-Coherent Comb-Filter $H(f)$, 24-bit PCM Stereo `.wav` RIR export, First-Person Architectural Walkthrough (`Orbit | Walk`), Multi-Frequency 2D FDTD Impulse/Sine/Ricker Wave Diffraction + Virtual Probe Mic FFT Spectrum, Shareable `#room=...` Blueprint URLs & Printable Spec Report Export, Multi-Objective Acoustic Auto-Optimizer, 3D Waterfall CSD Plot, Guided Acoustic Tour & Challenges, Full ISO 3382-1 Concert Hall Metrics Drawer, Stereo Lissajous Goniometer & Correlation Meter, WebGL & DSP Perf Telemetry HUD, and 1,000-Step FDTD Stress Suite.
-   - **Self-Contained Bundle**: [`apps/resonance-architect/dist/index.html`](./apps/resonance-architect/dist/index.html) (`804 KB`)
+## Live Public Studios
 
-3. **Strata 4D** ([`apps/strata-4d/`](./apps/strata-4d/)) — **M01–M30 Complete · 40/40 Vitest tests**
-   - Deterministic 500 Ma → Present deep-time tectonic evolution, 7 conserved folded stratigraphic horizons, causal orographic rain-shadow climate & D8 river incision, interactive 3D Geological Cake-Slicer (`X-Cut`, `Z-Cut`, `Azimuth`, `90° Wedge`, Dual-Slice `Fence` Diagram), true 3D volumetric magma diapirs & plunging cold oceanic slab ribbons in *Subsurface Magma X-Ray* mode, Click-to-Drill Borehole Core Sample Log, Live Hydraulic Erosion & Rainstorm Runoff Replay, Eustatic Sea-Level & Glaciation Slider (`-140 m` to `+80 m`), pulsing 3D Wadati-Benioff Seismic Hypocenters, Paleontological Fossil Horizon Explorer, Spherical Planetary Wedge Curvature, 3D Atmospheric Jetstream & Orographic Adiabatic Ribbon Trails, Annotated Vector SVG Cross-Section Plate & 2× HiDPI PNG Snapshot Export, Structural Geology Dip/Strike Compass Rosette & Fold Wavelength Analyzer, Custom Plate Tectonic Sketch Editor (`Evolve 500 Ma`), Guided Deep-Time Narrative Museum Tours, Real-Time Performance HUD, Live Mantle Convection & Geothermal Heat-Flow Vector Field, Interactive Paleoclimate & Biome Analytics Dock, Dynamic Strahler River Watershed Explorer, Airy Isostatic Moho Crustal Root & Glacial Rebound Visualizer, Aki-Richards Double-Couple Earthquake Focal Mechanism Vector SVG "Beachball" Inspector, Multi-Epoch `500 Ma vs. Present` Split Cross-Section Comparator, Shareable `#world=...` Seeded Planet URLs & JSON World Export/Import, Cinematic Exhibition Camera Presets & Auto-Flyover, Interactive Geology Field-Work Challenges (`Labs`), and Edge-Case Earth-Science Stress Suite.
-   - **Self-Contained Bundle**: [`apps/strata-4d/dist/index.html`](./apps/strata-4d/dist/index.html) (`845 KB`)
+Every studio opens directly as a full-screen web app and includes a native **Home** button in the top-left bar to return to the main landing page at any time.
 
-4. **Sonic Glass** ([`apps/sonic-glass/`](./apps/sonic-glass/)) — **M1–M20 Complete · 64/64 Node tests**
-   - WebGL2 `512×320` tri-band RGB FDTD acoustic wavefield studio with 2D Plan / 3D Iso / POV Walk modes, CAD wall & ISO 354 material drafting, parametric Schroeder QRD-7/11/13 diffusers & parabolic acoustic shells, KEMAR 3D pinna HRTF binaural audio with 6-source ensemble & custom WAV/Live Mic input, Bonello 1/3-octave room eigenmodes, budget-tracked Auto-Treat RT60 optimizer, 2D audience coverage heatmaps, 5 scored acoustics masterclass challenges, and 24/32-bit stereo WAV IR + 1:20 SVG floorplan export.
-   - **Self-Contained Bundle**: [`apps/sonic-glass/dist/index.html`](./apps/sonic-glass/dist/index.html) (`985 KB`)
+| Studio | Live Public URL | Engines Included | Best For |
+| --- | --- | --- | --- |
+| **Optics Studio** *(2-in-1)* | https://somaraviteja.github.io/gemini-neon-apps/optics-studio/ | **Photonic Bench** (`#cinema-lab`) + **LumenForge** (`#cad-foundry`) | Cinema lens study, 3D cutaway barrels, Zemax `.zmx` CAD, thin-film coatings, GRIN/mirages, GPU bokeh |
+| **Acoustics Studio** *(2-in-1)* | https://somaraviteja.github.io/gemini-neon-apps/acoustics-studio/ | **Resonance Architect** (`#hall-3d`) + **Sonic Glass** (`#cad-wavefield`) | 3D concert-hall sculpting, freeform CAD floorplans, QRD diffusers, GPU wavefields, live reverb & binaural audio |
+| **Strata 4D** | https://somaraviteja.github.io/gemini-neon-apps/strata-4d/ | **Strata 4D** | 500-million-year plate tectonics, folded rock strata cake-slicing, borehole core drilling, rain-shadow climate |
+| **AeroThermal Twin** | https://somaraviteja.github.io/gemini-neon-apps/aerothermal-twin/ | **AeroThermal Twin** | Urban heat-island & wind-tunnel simulation, EPA AQI smog, humidity plumes, GeoJSON districts, cooling ROI budgets |
 
-5. **LumenForge** ([`apps/lumen-forge/`](./apps/lumen-forge/)) — **M1–M20 Complete · 62/62 Node tests**
-   - Optical CAD bench & Zemax `.zmx` lens foundry with ISO 10110 even-order polynomial aspheres, 2×2 Abeles multi-layer dielectric thin-film stack designer, multi-order diffraction gratings & Fresnel Zone Plate hybrid DO achromats, 4th-order RK4 SELFOC GRIN rods & Desert/Arctic atmospheric mirages, 3D skew-ray tracing, Seidel surface-by-surface aberration & F/d/C ray-fan plots, 2D FFT PSF, WebGL2 spatially-varying lens camera convolution on user photos, and `-40°C..+85°C` thermal & Monte-Carlo tolerance analytics.
-   - **Self-Contained Bundle**: [`apps/lumen-forge/dist/index.html`](./apps/lumen-forge/dist/index.html) (`974 KB`)
+*Tip: Previously shared individual URLs (`/photonic-bench/`, `/lumen-forge/`, `/resonance-architect/`, `/sonic-glass/`) automatically redirect to the matching workbench inside **Optics Studio** or **Acoustics Studio**.*
 
-6. **AeroThermal Twin** ([`apps/aerothermal-twin/`](./apps/aerothermal-twin/)) — **M1–M20 Complete · 49/49 Node tests**
-   - 2.5D isometric urban microclimate digital twin powered by a WebGL2 `256×256` Smagorinsky-LES Lattice-Boltzmann wind tunnel, full-range UTCI heat/cold stress, coupled PM2.5 / NOx / 2024 US EPA AQI dispersion, dynamic humidity & latent-heat vapor plumes, 8 urban sculptor brushes, GeoJSON district import/export, A* Coolest vs. Shortest pedestrian routing, 0–75 m vertical canyon slice, budget-constrained cooling ROI optimizer, 5 scored urban-cooling missions, and 1600×1000 vector SVG / 2× PNG / Markdown report export.
-   - **Self-Contained Bundle**: [`apps/aerothermal-twin/dist/index.html`](./apps/aerothermal-twin/dist/index.html) (`846 KB`)
+---
 
-## Live Public Website (GitHub Pages)
+## How to Use Each Studio
 
-- **Main Landing Page & Guides**: `https://somaraviteja.github.io/gemini-neon-apps/` ([`index.html`](./index.html))
-- **4 Unified Studios (6 Engines Combined, Zero Features Missing)** *(each includes a native Home button back to the landing page)*:
-  - **Optics Studio** *(Photonic Bench + LumenForge)*: `https://somaraviteja.github.io/gemini-neon-apps/optics-studio/` ([`optics-studio/index.html`](./optics-studio/index.html))
-    - Cinema Lab & 3D Barrel mode: `/optics-studio/#cinema-lab`
-    - Zemax CAD & GRIN Foundry mode: `/optics-studio/#cad-foundry`
-  - **Acoustics Studio** *(Resonance Architect + Sonic Glass)*: `https://somaraviteja.github.io/gemini-neon-apps/acoustics-studio/` ([`acoustics-studio/index.html`](./acoustics-studio/index.html))
-    - 3D Parametric Hall mode: `/acoustics-studio/#hall-3d`
-    - CAD & GPU Wavefield mode: `/acoustics-studio/#cad-wavefield`
-  - **Strata 4D**: `https://somaraviteja.github.io/gemini-neon-apps/strata-4d/` ([`strata-4d/index.html`](./strata-4d/index.html))
-  - **AeroThermal Twin**: `https://somaraviteja.github.io/gemini-neon-apps/aerothermal-twin/` ([`aerothermal-twin/index.html`](./aerothermal-twin/index.html))
-  - **Unified Tabbed Suite**: `https://somaraviteja.github.io/gemini-neon-apps/showcase/` ([`showcase/index.html`](./showcase/index.html))
-  - *(Legacy individual links `/photonic-bench/`, `/lumen-forge/`, `/resonance-architect/`, and `/sonic-glass/` automatically redirect to the matching mode inside the unified studios.)*
+### 1. Optics Studio — Spectral Ray-Tracing & Zemax Optical CAD
+- **Open:** https://somaraviteja.github.io/gemini-neon-apps/optics-studio/
+- **Direct modes:** [Cinema Lab & 3D Barrel](https://somaraviteja.github.io/gemini-neon-apps/optics-studio/#cinema-lab) · [Zemax CAD & GRIN Foundry](https://somaraviteja.github.io/gemini-neon-apps/optics-studio/#cad-foundry)
+- **When to use it:**
+  - Use **Cinema Lab & 3D Barrel** to study classic & cinema lenses (Cooke 50mm, Petzval Swirl, Achromat, Anamorphic), orbit a 270° cutaway lens barrel, animate focus pulls and focus breathing, pick materials on a Schott glass map, inspect polarization/stress birefringence, or view Twyman-Green interferograms.
+  - Use **Zemax CAD & GRIN Foundry** to import/export sequential Zemax `.zmx` prescriptions, edit ISO 10110 even aspheres, design custom multi-layer dielectric coatings, test diffraction gratings, SELFOC GRIN rods, and Desert/Arctic atmospheric mirages, or convolve your own photo on the GPU.
+- **Quickstart:**
+  1. Switch between the two workbenches at the top bar (or click **? Mode Guide** anytime to compare tools).
+  2. Drag glass elements, aperture iris, or the sensor plane directly on the optical rail; click **AF / Auto-Focus** or **Optimize** to converge spot size.
+  3. Upload a local photo (or enable webcam in Cinema Lab) to see real through-lens bokeh, distortion, and chromatic fringing with a live **A | B** split wipe.
+  4. Launch the 5-chapter **Tour** or 4 scored **Labs** in Cinema Lab, or run thermal (`−40°C..+85°C`) and Monte-Carlo yield sweeps in **Thermal / Tol**.
+- **Exports:** Sequential Zemax `.zmx`, `2560×1440` HDR spectral PNG poster, vector SVG schematic, and JSON prescriptions.
 
-## Unified Showcase & Development
+### 2. Acoustics Studio — 3D Room Acoustics & GPU Wavefield CAD
+- **Open:** https://somaraviteja.github.io/gemini-neon-apps/acoustics-studio/
+- **Direct modes:** [3D Parametric Hall](https://somaraviteja.github.io/gemini-neon-apps/acoustics-studio/#hall-3d) · [CAD & GPU Wavefield](https://somaraviteja.github.io/gemini-neon-apps/acoustics-studio/#cad-wavefield)
+- **When to use it:**
+  - Use **3D Parametric Hall** to sculpt 3D rooms (vaulted/sloped/parabolic dome ceilings, splayed fan-shaped halls, coupled reverb chambers), check ASHRAE HVAC noise (`NC-15`–`NC-45`) and full ISO 3382-1 concert-hall metrics, walk through in 3D, or share rooms via `#room=...` links.
+  - Use **CAD & GPU Wavefield** to draw custom walls, paint 8 ISO 354 materials, place physical Schroeder QRD-7/11/13 diffusers or curved parabolic reflectors, watch a WebGL2 `512×320` tri-band RGB wavefield, map seat-by-seat audience coverage (`C80`/`STI`/`SPL`), and audition via KEMAR 3D Pinna HRTF.
+- **Quickstart:**
+  1. Pick a room preset (e.g., *Gothic Cathedral*, *Cedar/Vienna Hall*, *Mastering Studio*, *Glass Atrium*, *Whispering Dome*).
+  2. Press `Space` (**Clap**) or `P` (**Play**) in 3D Hall—or **Clap Pulse** / **Listen Binaural** in CAD & Wavefield—to hear live convolution reverb immediately. *(Headphones recommended for binaural HRTF.)*
+  3. Drop your own dry `.wav`/`.mp3` audio or toggle **Live Mic**, switch to **Walk / POV Walk** (`W`/`A`/`S`/`D` + drag), or click **Auto-Tune / + Solve Treatment** to hit target `RT60` and speech clarity.
+  4. Run the 5-chapter **Tour** in 3D Hall or the 5 scored **★ Challenges** in CAD & Wavefield.
+- **Exports:** DAW-ready 24-bit / 32-bit stereo `.wav` impulse responses (RIR), `1:20` vector SVG architectural floorplan, printable HTML spec report, room JSON, and shareable `#room=...` URLs.
 
-- **Sync built bundles to subpages (with Home buttons) & showcase**:
-  ```bash
-  ./scripts/sync-pages.sh
-  ```
-- **Run tests & builds for any app**:
-  ```bash
-  cd apps/photonic-bench && npm install && npm test && npm run build
-  ```
-- **Verify apps locally**:
-  ```bash
-  ./scripts/verify-all.sh
-  ```
+### 3. Strata 4D — Deep-Time Planetary Tectonics & Geological Cake-Slicer
+- **Open:** https://somaraviteja.github.io/gemini-neon-apps/strata-4d/
+- **When to use it:** Teach or explore mountain building, folded stratigraphy, mantle magma plumes, orographic rain shadows, river erosion, glaciation, and earthquakes across 500 million years—or paint custom tectonic worlds.
+- **Quickstart:**
+  1. Pick a preset (*Himalayan Collision*, *Pacific Subduction*, *East African Rift*, *Supercontinent Breakup*)—or click **Sketch** to paint your own plates—and scrub the bottom **500 Ma → 0 Ma** timeline.
+  2. Slice open the 3D crust with the **Geological Cake-Slicer** (`X-Cut`, `Z-Cut`, `Azimuth`, `Wedge`, `Fence`) or drag the golden 3D slice handle directly on the diorama.
+  3. Hover terrain for live elevation, rainfall, heat flow, Airy crustal root, and the **Brunton Dip/Strike Compass**. Click **Core Drill** (or `Alt+Click`) to pull a borehole rock core log, toggle **Rainstorm** erosion, and slide **Eustatic Sea Level** (`−140 m` to `+80 m`).
+  4. Launch **Tour** for narrated flyovers or **Labs** for 4 scored geology field-work challenges.
+- **Exports:** Shareable `#world=...` planet URL, JSON world file, annotated vector SVG cross-section plate, and `2×` PNG snapshot.
+
+### 4. AeroThermal Twin — Urban Microclimate, Wind Tunnel & Cooling ROI
+- **Open:** https://somaraviteja.github.io/gemini-neon-apps/aerothermal-twin/
+- **When to use it:** Evaluate urban heat-island cooling, street-level wind canyons, traffic smog (`PM2.5` / `NOx` / EPA AQI), humidity plumes, pedestrian heat exposure, and dollar-budgeted cooling ROI across real or sculpted city blocks.
+- **Quickstart:**
+  1. Pick a city (*Phoenix Plaza*, *Manhattan Canyon*, *Med Courtyard*, *Tokyo Alley*)—or open **Blueprint I/O** (`I`) to load built-in *Barcelona Eixample* / *Singapore Marina* GeoJSON districts—and select **Summer / Heat Dome / Equinox / Winter** on the bottom bar.
+  2. Paint interventions with **Sculptor Brushes** (`1` Tree, `2` Green Roof, `3` Limestone, `4` Mist Plaza, `5` Shade Sail, `6` Tower+, `7` Demolish, `8` Probe), or click **Auto-Cool** and **ROI Budget** to optimize under a spending cap.
+  3. Switch map layers (`UTCI`, `Surf`, `Wind`, `Curl`, `AQI` [`A`], `RH%` [`H`]), toggle **GPU 256²** (`G`), inspect a vertical **Canyon Slice** (`C`), or compare Shortest vs. **Cool Path** pedestrian routes.
+  4. Click **★ Missions** (`M`) for 5 scored urban-cooling challenges or **24h Profile** (`D`) for hourly thermal stress curves.
+- **Exports:** `1600×1000` vector SVG engineering poster (Dark Obsidian & Light Print themes), `2×` PNG showcase, Markdown & JSON audit reports, and GeoJSON.
+
+---
+
+## Browser Requirements & Privacy
+
+- **Supported Browsers:** Any modern desktop or mobile browser (Chrome, Edge, Firefox, Safari) with WebGL / WebGL2 enabled. Audio features use the built-in Web Audio API; click **Play / Clap / Listen** to unlock browser audio playback.
+- **100% Local & Private:** Every simulation runs completely client-side with zero telemetry, zero accounts, and zero external CDN requests. Any photo, audio file, microphone feed, Zemax `.zmx` file, or GeoJSON map you load stays strictly inside your browser.
+
+---
+
+## Running Locally or Offline
+
+You don't need to install Node packages just to run the apps locally:
+
+### Option A: Serve the full site locally
+```bash
+git clone https://github.com/somaraviteja/gemini-neon-apps.git
+cd gemini-neon-apps
+python3 -m http.server 8080
+```
+Then open `http://localhost:8080/` in your browser.
+
+### Option B: Open any app completely offline (single-file bundle)
+Every app is also pre-compiled into a self-contained single HTML file under `apps/<app-name>/dist/index.html` that you can open directly from disk without a server.
+
+---
+
+## Repository Structure
+
+```text
+.
+├── index.html                 # Main landing page with previews & when/how-to-use guides
+├── assets/                    # Landing page CSS, JS, and live WebP app previews
+├── optics-studio/             # Unified Optics Studio (Photonic Bench + LumenForge)
+├── acoustics-studio/          # Unified Acoustics Studio (Resonance Architect + Sonic Glass)
+├── strata-4d/                 # Standalone Strata 4D subpage (with Home button)
+├── aerothermal-twin/          # Standalone AeroThermal Twin subpage (with Home button)
+├── showcase/                  # All-in-one 4-studio tabbed switcher
+├── scripts/
+│   ├── sync-pages.sh          # Copies built app bundles into public subpages + injects Home buttons
+│   ├── inject-home-button.mjs # Native zero-overflow Home button injector
+│   └── verify-all.sh          # Runs tests and builds for the Vite apps
+└── apps/                      # Full original source code & tests for all 6 engines
+    ├── photonic-bench/        # TypeScript + Vite (70/70 Vitest tests)
+    ├── resonance-architect/   # TypeScript + Three.js + Vite (58/58 Vitest tests)
+    ├── strata-4d/             # TypeScript + Three.js + Vite (40/40 Vitest tests)
+    ├── sonic-glass/           # Vanilla ES Modules + WebGL2 (64/64 Node tests)
+    ├── lumen-forge/           # Vanilla ES Modules + WebGL2 (62/62 Node tests)
+    └── aerothermal-twin/      # Vanilla ES Modules + WebGL2 (49/49 Node tests)
+```
+
+---
+
+## Development, Testing & Rebuilding
+
+Requires **Node.js 22+**.
+
+### Run tests & rebuild Vite/TypeScript apps (`photonic-bench`, `resonance-architect`, `strata-4d`)
+```bash
+cd apps/photonic-bench   # or resonance-architect / strata-4d
+npm install
+npm test
+npm run build
+```
+
+### Run tests & rebuild zero-dependency Node apps (`sonic-glass`, `lumen-forge`, `aerothermal-twin`)
+```bash
+node --test apps/sonic-glass/tests/acoustics.test.mjs && node apps/sonic-glass/build.mjs
+node --test apps/lumen-forge/tests/optics.test.mjs    && node apps/lumen-forge/build.mjs
+node --test apps/aerothermal-twin/tests/microclimate.test.mjs && node apps/aerothermal-twin/build.mjs
+```
+
+### Sync rebuilt bundles to the public website subpages
+After rebuilding any app, sync its `dist/index.html` into the GitHub Pages subpages (and re-inject the Home buttons on standalone apps):
+```bash
+./scripts/sync-pages.sh
+```
