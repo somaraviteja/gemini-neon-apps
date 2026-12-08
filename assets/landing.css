@@ -18,6 +18,9 @@
   --optics: #38bdf8;
   --acoustics: #2dd4bf;
   --geology: #f59e0b;
+  --wavefield: #34d399;
+  --foundry: #60a5fa;
+  --climate: #fb7185;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -97,7 +100,7 @@ a {
   right: 0;
   height: var(--nav-h);
   z-index: 100;
-  background: rgba(7, 10, 16, 0.84);
+  background: rgba(7, 10, 16, 0.86);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
@@ -145,7 +148,7 @@ a {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -154,11 +157,11 @@ a {
 .nav-links a {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 12px;
+  gap: 6px;
+  padding: 8px 11px;
   border-radius: var(--radius-sm);
   text-decoration: none;
-  font-size: 0.875rem;
+  font-size: 0.86rem;
   font-weight: 500;
   color: var(--ink-secondary);
   transition: color 150ms ease, background-color 150ms ease;
@@ -180,6 +183,9 @@ a {
 .dot--optics { background: var(--optics); }
 .dot--acoustics { background: var(--acoustics); }
 .dot--geology { background: var(--geology); }
+.dot--wavefield { background: var(--wavefield); }
+.dot--foundry { background: var(--foundry); }
+.dot--climate { background: var(--climate); }
 
 .nav-actions {
   display: flex;
@@ -208,6 +214,8 @@ a {
   top: var(--nav-h);
   left: 0;
   right: 0;
+  max-height: calc(100vh - var(--nav-h));
+  overflow-y: auto;
   background: rgba(7, 10, 16, 0.98);
   border-bottom: 1px solid var(--border);
   padding: 16px 20px 24px;
@@ -307,6 +315,24 @@ a {
   color: #1c1002;
 }
 .btn--geology:hover { background: #fbbf24; transform: translateY(-1px); }
+
+.btn--wavefield {
+  background: var(--wavefield);
+  color: #041a11;
+}
+.btn--wavefield:hover { background: #6ee7b7; transform: translateY(-1px); }
+
+.btn--foundry {
+  background: var(--foundry);
+  color: #061326;
+}
+.btn--foundry:hover { background: #93c5fd; transform: translateY(-1px); }
+
+.btn--climate {
+  background: var(--climate);
+  color: #1f050b;
+}
+.btn--climate:hover { background: #fda4af; transform: translateY(-1px); }
 
 /* Hero */
 .hero {

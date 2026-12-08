@@ -2,7 +2,14 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APPS=("photonic-bench" "resonance-architect" "strata-4d")
+APPS=(
+  "photonic-bench"
+  "resonance-architect"
+  "strata-4d"
+  "sonic-glass"
+  "lumen-forge"
+  "aerothermal-twin"
+)
 
 mkdir -p "$ROOT/showcase"
 
@@ -13,7 +20,7 @@ for app in "${APPS[@]}"; do
     continue
   fi
   mkdir -p "$ROOT/$app"
-  cp "$src" "$ROOT/$app/index.html"
+  node "$ROOT/scripts/inject-home-button.mjs" "$src" "$ROOT/$app/index.html"
   cp "$src" "$ROOT/showcase/$app.html"
-  echo "Synced $app -> /$app/index.html and /showcase/$app.html"
+  echo "Synced $app -> /$app/index.html (with Home button) and /showcase/$app.html"
 done
