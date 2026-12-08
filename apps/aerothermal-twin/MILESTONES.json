@@ -1,0 +1,168 @@
+{
+  "project": "AeroThermal Twin",
+  "subtitle": "Interactive Urban Heat-Island & Street-Level Wind-Tunnel Microclimate Sculptor",
+  "version": "3.0.0",
+  "updatedAt": "2026-12-08T04:26:00Z",
+  "milestones": [
+    {
+      "id": "M1",
+      "phase": "v1",
+      "title": "Shared Physical Constants & Urban Material Tables",
+      "status": "completed",
+      "artifacts": ["src/constants.js"],
+      "summary": "Defined 72x56 urban grid (4m cells), optical/thermal material properties (asphalt, concrete, cool limestone, evaporative water plaza, park turf, oak canopy, shade sails, green roofs), and sculptor brush metadata."
+    },
+    {
+      "id": "M2",
+      "phase": "v1",
+      "title": "Authentic Solar Ephemeris, 3D Cast Shadows, SVF & UTCI Comfort Module",
+      "status": "completed",
+      "artifacts": ["src/solar.js"],
+      "summary": "Implemented Cooper/Spencer solar declination & ENU azimuth/elevation, Kasten-Young/Meinel clear-sky irradiance, 8-ray Sky View Factor, 3D ray-marched cast shadows, surface energy balance with substrate conduction, pedestrian MRT, and calibrated UTCI in °C/°F."
+    },
+    {
+      "id": "M3",
+      "phase": "v1",
+      "title": "Real-Time D2Q9 Smagorinsky-LES LBM Fluid & Thermal Advection Engine",
+      "status": "completed",
+      "artifacts": ["src/lbm.js"],
+      "summary": "Implemented D2Q9 Lattice-Boltzmann solver with Smagorinsky subgrid eddy viscosity, half-way no-slip bounce-back building walls, permeable porous canopy drag, arbitrary 360° compass inflow/outflow boundaries, vorticity curl field, and coupled semi-Lagrangian thermal advection-diffusion."
+    },
+    {
+      "id": "M4",
+      "phase": "v1",
+      "title": "4 Iconic Urban Microclimate Archetypes & Auto-Cool Plan",
+      "status": "completed",
+      "artifacts": ["src/presets.js"],
+      "summary": "Authored Phoenix Sun-Baked Plaza (~48°C UTCI heat island), Manhattan Wind Canyon (supertall Venturi corridors & wake eddies), Mediterranean Shaded Courtyard (passive stone alleys & central fountain), and Dense Tokyo Alley (fine micro-canyons & cooling urban canal)."
+    },
+    {
+      "id": "M5",
+      "phase": "v1",
+      "title": "Tiltable 2.5D Isometric & Plan-View Architectural Renderer",
+      "status": "completed",
+      "artifacts": ["src/renderer.js"],
+      "summary": "Built orthographic continuous yaw/tilt/zoom Canvas2D renderer with architectural diorama plinth, bilinear thermal/wind/vorticity ground texture, animated water caustics, O(N) yaw-aware extruded buildings with solar directional shading & dusk lit windows, wind-swaying oak canopies, tensile shade sails, mist plumes, and 420+ RK2 advected glowing wind streamline ribbons."
+    },
+    {
+      "id": "M6",
+      "phase": "v1",
+      "title": "Interactive Sculptor HUD, Split-Screen Comparator, Wind Rose & UTCI Micro-Probe",
+      "status": "completed",
+      "artifacts": ["src/index.html", "src/styles.css", "src/app.js"],
+      "summary": "Delivered 8 urban sculptor brushes with undo stack, draggable Split-Screen Baseline vs. Cooled City wipe, interactive SVG Compass Wind Rose, 24-hour diurnal time-lapse scrubber, live city-wide KPI deltas, and edge-aware cursor UTCI Micro-Probe."
+    },
+    {
+      "id": "M7",
+      "phase": "v1",
+      "title": "Automated Node Physics & Numerical Stability Test Suite",
+      "status": "completed",
+      "artifacts": ["tests/microclimate.test.mjs"],
+      "summary": "Verified 800-step stability (0 NaN/Infinity) across all 4 presets, strict zero obstacle velocity, Venturi acceleration, wake vorticity, solar ephemeris sanity, UTCI cooling response for trees/limestone/water/auto-cool, and wind-driven thermal flushing."
+    },
+    {
+      "id": "M8",
+      "phase": "v1",
+      "title": "Zero-Dependency Offline Single-File HTML Build Pipeline",
+      "status": "completed",
+      "artifacts": ["build.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Created Node bundler emitting a 100% offline self-contained HTML artifact with syntax verification and external-URL guard, verified in headless Chromium via file://."
+    },
+    {
+      "id": "M9",
+      "phase": "v2",
+      "title": "Multi-Layer 2.5D Stratified Vertical Wind Profile & Buoyancy Thermal Plumes",
+      "status": "done",
+      "artifacts": ["src/plumes.js", "src/lbm.js", "src/renderer.js", "src/index.html", "src/styles.css", "src/app.js", "build.mjs", "tests/microclimate.test.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Implemented logarithmic ABL 3-layer vertical wind stratification (1.5m Street / 15m Mid-Canyon / 35m+ Rooftop Canopy) with tall-building windward downdraft entrainment, coupled Boussinesq buoyancy vertical updrafts/downdrafts, 3D rising volumetric crimson/amber thermal plumes bending downwind in upper shear + cool sinking downdraft wisps, Wind Tunnel & View panel controls, and 9/9 passing physics tests."
+    },
+    {
+      "id": "M10",
+      "phase": "v2",
+      "title": "3D Pedestrian Walkability Heat-Exposure Routing (Coolest Path Finder)",
+      "status": "done",
+      "artifacts": ["src/routing.js", "src/renderer.js", "src/index.html", "src/styles.css", "src/app.js", "build.mjs", "tests/microclimate.test.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Implemented admissible 8-connected A* pedestrian walkability routing engine computing both Shortest Path (pure Euclidean avoiding buildings + corner-cut guard) and Coolest Path minimizing cumulative UTCI thermal dose sum(dist * (1 + alpha * max(0, UTCI - 26)^gamma)), live comparative metrics (Distance, Walk Time, Mean/Peak UTCI, Heat-Stress Dose Reduction %, Shade %), elevated 3D glowing route ribbons (dashed amber/coral Shortest vs. pulsing emerald/cyan Coolest with gliding chevrons), draggable/clickable Origin A & Destination B 3D markers, compact readout pill with auto-rerouting on brush painting & diurnal scrubbing, and 12/12 passing physics & routing tests."
+    },
+    {
+      "id": "M11",
+      "phase": "v2",
+      "title": "Seasonal Solstice & Heatwave Scenario Matrix (Winter Wind-Chill + Heat Dome)",
+      "status": "done",
+      "artifacts": ["src/solar.js", "src/lbm.js", "src/renderer.js", "src/index.html", "src/styles.css", "src/app.js", "tests/microclimate.test.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Implemented calendar Day-of-Year (1–365) controls & 4-scenario Seasonal Climate Matrix (Summer Solstice Jun 21, Extreme Heat Dome Day 5 with +6.5°C nocturnal thermal-mass storage & stagnant wind, Equinox Mild Mar 20, and Winter Solstice Wind-Chill Dec 21 with extended canyon shadows & Bröde-Fiala cold wind-chill driving negative UTCI cold-stress corridors), upgraded UTCI/Surface colormaps to span <-28°C glacial indigo/ice-blue through >54°C crimson/white-hot with dynamic regime-adapted legend scale & live thermal-stress badge, and verified 16/16 passing unit tests plus desktop/mobile headless Chromium checks."
+    },
+    {
+      "id": "M12",
+      "phase": "v2",
+      "title": "Urban Cooling Budget, Cost-Per-Degree Optimizer & Intervention ROI Dashboard",
+      "status": "done",
+      "artifacts": ["src/economics.js", "src/index.html", "src/styles.css", "src/app.js", "build.mjs", "tests/microclimate.test.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Built Urban Cooling Economics & Budget Optimizer Engine (src/economics.js) with realistic municipal unit economics across Mature Oak Canopy, Living Green Roof, High-Albedo Cool Limestone, Evaporative Mist Plaza, and Plaza Shade Sails, live ROI accounting (CapEx $k, Annual O&M $k/yr, Water Usage m³/day & L/hr, Avg & Peak UTCI Reduction °C, °C/$100k efficiency, CO₂/Stormwater/HVAC co-benefits), deterministic budget-capped greedy cost-per-degree auto-optimizer (optimizeCoolingPlan), toggleable ROI & Budget Drawer (collapsed by default on mobile), 19/19 passing tests, and verified 0 errors / 0 overlaps / 0px overflow in headless Chromium."
+    },
+    {
+      "id": "M13",
+      "phase": "v2",
+      "title": "Real-Time 24-Hour Diurnal Thermal Sparklines & Hourly Stress Histogram",
+      "status": "done",
+      "artifacts": ["src/diurnal.js", "src/index.html", "src/styles.css", "src/app.js", "build.mjs", "tests/microclimate.test.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Built non-destructive 24-hour diurnal thermal profile & hourly stress analytics engine (src/diurnal.js) sweeping 00:00–23:00 across treated and baseline cities to compute 24h Mean & Peak UTCI curves, 6-band UTCI walkable stress histograms (Extreme Cold / Cold / Comfortable / Moderate Heat / Strong Heat / Extreme Heat), and diurnal KPIs (Daily Cooling Degree-Hours Saved °C·h, Peak Stress Hours >38°C, Comfortable Walkable Hours 9–26°C, Peak Hour Timestamp, and Winter Cold-Stress Hours). Added sleek toggleable 24h Profile drawer triggered from the bottom diurnal bar with high-DPI Canvas2D Baseline dashed coral vs. Treated glowing cyan/emerald sparklines, shaded Degree-Hours Saved fill, 24h stacked stress histogram, synced vertical playhead marker, and click/drag-to-jump hour interaction; verified 22/22 tests passing and 0 errors / 0 overlaps / 0px overflow across desktop 1440×900, 1280×800, and mobile 390×844."
+    },
+    {
+      "id": "M14",
+      "phase": "v2",
+      "title": "Custom City Blueprint Import/Export (JSON & GeoJSON Footprint Loader)",
+      "status": "done",
+      "artifacts": ["src/blueprint-io.js", "src/lbm.js", "src/routing.js", "src/index.html", "src/styles.css", "src/app.js", "build.mjs", "tests/microclimate.test.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Built lossless Native Studio Blueprint JSON serializer/importer (exportBlueprintJSON/importBlueprintJSON) preserving grid dimensions, building heights, all painted interventions, climate scenario, latitude, wind, time of day, optional baseline diff, and Cool-Path A/B markers, plus standard RFC 7946 GeoJSON Polygon/MultiPolygon building footprint & landuse rasterizer (importGeoJSON/exportGeoJSON) with interior courtyard hole support, height & building:levels*3.5m fallback, green roofs, natural=wood/water/limestone/shade_sail tags, automatic WGS84 lon/lat or local-meter projection, and centroid latitude extraction. Added built-in 1-click offline sample GeoJSON districts (Barcelona Eixample Superblock & Singapore Marina Pocket District) and sleek toggleable Blueprint I/O drawer (drag-and-drop, file picker, 1-click Export JSON & Export GeoJSON, I shortcut); verified 26/26 unit tests passing and 0 errors / 0 external requests / 0 overlaps / 0px overflow in headless Chromium across 1440×900, 1280×800, and 390×844."
+    },
+    {
+      "id": "M15",
+      "phase": "v2",
+      "title": "Cross-Section Vertical Canyon Slice Inspector",
+      "status": "done",
+      "artifacts": ["src/slice.js", "src/renderer.js", "src/index.html", "src/styles.css", "src/app.js", "build.mjs", "tests/microclimate.test.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Built 2D Vertical Cross-Section Canyon Slice Engine (src/slice.js) reconstructing 0–75m urban boundary-layer street-canyon profiles along interactive X-Slice (East–West) and Y-Slice (North–South) transects: exact building silhouettes with living green roofs, oak tree canopy domes & tensile shade sails in elevation, continuous 2D wind-sheared buoyancy air-temperature & heat-plume field T(s,z), 2D vertical wind vector arrows & Oke canyon vortex recirculation streamlines (u_||(s,z), w(s,z)) with rooftop skimming speedup, windward facade downwash, buoyant thermal updrafts & strict zero velocity inside solid buildings, 3D ray-marched solar shadow wedges & live projected sun-ray angle lines, glowing translucent cyan 3D cutting plane across the isometric city, and toggleable Canyon Vertical Slice drawer (collapsed by default on desktop & mobile, C shortcut). Verified 30/30 passing tests and 0 errors / 0 external requests / 0 overlaps / 0px overflow in headless Chromium across 1440×900, 1280×800, and 390×844."
+    },
+    {
+      "id": "M16",
+      "phase": "v3",
+      "title": "WebGL2 / Compute-Shader Accelerated 256×256 High-Resolution LBM Engine",
+      "status": "done",
+      "artifacts": ["src/lbm-webgl.js", "src/lbm.js", "src/renderer.js", "src/index.html", "src/styles.css", "src/app.js", "build.mjs", "tests/microclimate.test.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Built real WebGL2 Ping-Pong Float-Texture 256×256 (65,536 cells, 16x finer than CPU) D2Q9 Smagorinsky-LES LBM backend (src/lbm-webgl.js) packing f0..f8 + (rho, uxLat, uyLat) across 3 RGBA32F/RGBA16F MRT drawBuffers attachments in a single GPU pull-streaming + half-way bounce-back + porous canopy drag + Smagorinsky collision + Zou-He/equilibrium inlet & convective outflow pass, followed by a GPU 256×256 macroscopic velocity/speed/curl pass and 72×56 downsample sync. Wired 256×256 hi-res wind/curl heatmaps, eddy overlay & street streamline advection into renderer.js and lbm.js with sleek CPU 72×56 / GPU 256² toggle in Wind Tunnel & View (G shortcut) and zero-error graceful CPU fallback. Verified 34/34 Node tests passing, 596.7 KB zero-external-URL bundle, and live headless Chromium RGBA32F MRT execution with 0 console/page errors, 0 HUD overlaps, and 0px overflow across 1440×900, 1280×800, and 390×844."
+    },
+    {
+      "id": "M17",
+      "phase": "v3",
+      "title": "Coupled Air-Quality & Traffic PM2.5 / NOx Dispersion Tracer",
+      "status": "done",
+      "artifacts": ["src/airquality.js", "src/lbm.js", "src/renderer.js", "src/index.html", "src/styles.css", "src/app.js", "build.mjs", "tests/microclimate.test.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Built Coupled Eulerian Semi-Lagrangian Advection-Diffusion Urban Air Quality Solver (src/airquality.js) solving street-level PM2.5 (µg/m³) and NOx (ppb) driven by the live LBM wind field (u, v), turbulent eddy diffusivity (Smagorinsky shear curl), and building-canyon SVF ventilation. Added automatic arterial vehicle corridor emitters across all 4 built-in presets and imported GeoJSON/blueprint districts with Calm / Rush / Peak traffic intensity switching, Oak Tree Canopy dry leaf deposition (+ overhanging crown halo), Evaporative Mist Plaza wet scavenging (+ drifting mist halo), official 2024 US EPA AQI (0–500) & 6-tier health category classification, AQI / PM2.5 visual layer pill (UTCI | Surf | Wind | Curl | AQI, A shortcut) with emerald-to-amber-to-crimson-to-toxic-violet smog haze colormap, dynamic EPA legend, depth-interleaved glowing drifting particulate wisps, Split-Screen AQI baseline vs sculpted comparison, and live PM2.5/NOx/AQI Micro-Probe readouts. Verified 39/39 Node tests passing, 639.9 KB zero-external-URL offline bundle, and headless Chromium verification (0 errors, 0 external requests, 0 HUD overlaps, 0px overflow across 1440×900, 1280×800, and 390×844)."
+    },
+    {
+      "id": "M18",
+      "phase": "v3",
+      "title": "Dynamic Humidity Plume Transport & Latent Heat Vapor Coupling",
+      "status": "done",
+      "artifacts": ["src/humidity.js", "src/solar.js", "src/lbm.js", "src/presets.js", "src/economics.js", "src/renderer.js", "src/index.html", "src/styles.css", "src/app.js", "build.mjs", "tests/microclimate.test.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Built Coupled Atmospheric Moisture, Vapor Pressure & Latent Heat Transport Engine (src/humidity.js) solving semi-Lagrangian advection-diffusion of Specific Humidity q(x,y) (g/kg) and Relative Humidity RH(x,y) (%) coupled directly to the live LBM wind field with Reynolds-analogy turbulent entrainment, Tetens/Magnus saturation vapor pressure, Magnus Dew Point Td, Stull (2011) Wet-Bulb Tw (strictly enforcing Td <= Tw <= Tair), and Latent Heat of Vaporization (Lv = 2.45 MJ/kg). Evaporative Mist Plazas inject downwind moisture plumes with wet-bulb-depression-limited latent cooling (vastly stronger in arid 18% RH Phoenix than humid 85% RH air), Mature Oak Canopies & Living Green Roofs transpire proportionally to solar irradiance & VPD, and exact local RH(x,y) feeds directly into computeUTCI. Added RH% layer pill (UTCI | Surf | Wind | Curl | AQI | RH%, H shortcut) with arid-ochre -> misty-teal -> deep-azure colormap, 10% iso-humidity contours, depth-interleaved glowing drifting translucent MistVaporWispField, Ambient RH slider & presets (auto-initialized per city/climate), Split-Screen RH%/Tw badges, and exact RH %, Dew Pt, & Wet-Bulb °C inside the Micro-Probe. Verified 43/43 Node tests passing (100%), 683.1 KB zero-external-URL offline bundle, and headless Chromium checks (0 errors, 0 external requests, 0 HUD overlaps, 0px horizontal overflow across 1440x900, 1280x800, and 390x844)."
+    },
+    {
+      "id": "M19",
+      "phase": "v3",
+      "title": "Interactive Guided Urban-Cooling Challenges & Scored Scenarios",
+      "status": "done",
+      "artifacts": ["src/challenges.js", "src/economics.js", "src/renderer.js", "src/index.html", "src/styles.css", "src/app.js", "build.mjs", "tests/microclimate.test.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Built Guided Urban-Cooling Mission & Scoring Engine (src/challenges.js) with 5 curated real-world climate engineering missions (Desert Oasis Under $400k, Manhattan Canyon Smog & Heat Rescue, Humid Tropics Trap, Extreme Heat Dome Survival, and Courtyard Zero-Water Passive Cooling), live multi-physics objective evaluation across UTCI/economics/AQI/humidity/Cool-Path routing, deterministic S/A/B/C grading & 0–100 scoring, contextual engineering hints, safe memory + localStorage persistence, glowing 2.5D focus-zone perimeter framing, and a sleek toggleable Missions Drawer (collapsed by default on desktop & mobile via compact ★ Missions trigger / M shortcut). Verified 46/46 Node tests passing (M19 suite 2.70s), 749.0 KB zero-external-URL offline bundle, and headless Chrome checks across 1440x900, 1280x800, and 390x844 (0 errors, 0 external requests, 0 HUD overlaps, 0px horizontal overflow)."
+    },
+    {
+      "id": "M20",
+      "phase": "v3",
+      "title": "High-Resolution Architectural Report & SVG/PNG Poster Exporter",
+      "status": "done",
+      "artifacts": ["src/poster-export.js", "src/index.html", "src/styles.css", "src/app.js", "build.mjs", "tests/microclimate.test.mjs", "dist/aerothermal-twin.html"],
+      "summary": "Built publication-grade Urban Climate Engineering Report & High-Res Poster Exporter (src/poster-export.js) with 1600×1000 self-contained vector SVG posters in Dark Obsidian Presentation & Light Architectural Print themes (zero external fonts or URLs; scaled plan-view UTCI/AQI/RH heatmap, buildings, living green roofs, oak canopies, shade sails, mist plazas, wind vector arrows, optional Coolest vs. Shortest pedestrian route overlay, full Urban Microclimate Engineering Title Block with mini Compass Wind Rose, 2×4 KPI matrix, embedded 24-hour Diurnal Baseline vs. Treated sparkline + Degree-Hours Saved callout & stacked stress strip, Intervention Portfolio breakdown, and full-width Cooling Budget & ROI Summary Bar), high-resolution 2× PNG (2400×1520) live 3D showcase compositor with title banner/colorbar/KPI strip, and complete 7-section Executive Markdown & JSON audit reports. Added sleek Export Poster & Report Modal triggered from Blueprint I/O drawer and compact Poster button below Blueprint I/O in the Sculptor dock (P shortcut) with live inline SVG preview, Dark/Print theme toggle, UTCI/AQI/RH% layer selector, and 1-click SVG/2×PNG/Markdown/Copy actions. Verified 49/49 Node tests passing (M20 suite < 2s), 845.5 KB zero-external-URL offline bundle, and headless Chrome checks across 1440×900, 1280×800, and 390×844 (0 errors, 0 external requests, 0 HUD overlaps, 0px horizontal overflow)."
+    }
+  ]
+}

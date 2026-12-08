@@ -1,0 +1,163 @@
+{
+  "version": "1.0.0",
+  "name": "Antigravity Physics & Simulation Studios",
+  "repoRoot": "/home/antigravity/studios",
+  "orchestrator": {
+    "dir": "/home/antigravity/studios/orchestrator",
+    "reportsDir": "/home/antigravity/studios/orchestrator/reports",
+    "screenshotsDir": "/home/antigravity/studios/orchestrator/reports/screenshots",
+    "qaReportFile": "/home/antigravity/studios/orchestrator/reports/qa_report.json",
+    "telemetryFile": "/home/antigravity/studios/orchestrator/telemetry.jsonl",
+    "schedulerStateFile": "/home/antigravity/studios/orchestrator/scheduler_state.json",
+    "dashboardHtml": "/home/antigravity/studios/orchestrator/dist/mission-control.html",
+    "logsDir": "/home/antigravity/studios/orchestrator/logs",
+    "logFile": "/home/antigravity/studios/orchestrator/logs/scheduler.log",
+    "lockFile": "/tmp/studios-orchestrator.lock"
+  },
+  "defaults": {
+    "desktopViewport": { "width": 1440, "height": 900 },
+    "mobileViewport": { "width": 390, "height": 844 },
+    "settleMs": 1500,
+    "presetSettleMs": 950,
+    "frameProbeMs": 650,
+    "minCanvasLumaStddev": 3.0,
+    "minCanvasUniqueColors": 8,
+    "minCanvasNonUniformRatio": 0.02,
+    "chromeExecutable": "/usr/bin/google-chrome",
+    "totalExpectedMilestonesPerStudio": 20
+  },
+  "quotaPolicy": {
+    "rollingWindowHours": 5,
+    "maxRunsPerRollingWindow": 20,
+    "weeklyMaxRuns": 200,
+    "baseBackoffSec": 60,
+    "maxBackoffSec": 3600
+  },
+  "studios": [
+    {
+      "id": "sonic-glass",
+      "name": "Sonic Glass",
+      "subtitle": "Real-Time Architectural Acoustics Wavefield & Live Binaural Concert Hall Studio",
+      "domain": "Acoustics & Wave Physics",
+      "accentColor": "#38bdf8",
+      "dir": "/home/antigravity/studios/sonic-glass",
+      "testCommand": [
+        "node",
+        "--test",
+        "/home/antigravity/studios/sonic-glass/tests/acoustics.test.mjs"
+      ],
+      "testFile": "/home/antigravity/studios/sonic-glass/tests/acoustics.test.mjs",
+      "buildCommand": [
+        "node",
+        "/home/antigravity/studios/sonic-glass/build.mjs"
+      ],
+      "buildScript": "/home/antigravity/studios/sonic-glass/build.mjs",
+      "distHtml": "/home/antigravity/studios/sonic-glass/dist/sonic-glass.html",
+      "milestonesFile": "/home/antigravity/studios/sonic-glass/MILESTONES.json",
+      "stateFile": "/home/antigravity/studios/sonic-glass/STATE.md",
+      "qa": {
+        "presetKeywords": [
+          "cathedral",
+          "mastering",
+          "whispering",
+          "vienna",
+          "atrium",
+          "studio",
+          "hall",
+          "gallery"
+        ],
+        "controlKeywords": [
+          "split",
+          "compare",
+          "heatmap",
+          "rays",
+          "treated",
+          "pulse"
+        ]
+      }
+    },
+    {
+      "id": "lumen-forge",
+      "name": "LumenForge",
+      "subtitle": "Real-Time Spectral Optical Bench, Caustics & Virtual Camera Lens Foundry",
+      "domain": "Spectral Optics & Ray Tracing",
+      "accentColor": "#c084fc",
+      "dir": "/home/antigravity/studios/lumen-forge",
+      "testCommand": [
+        "node",
+        "--test",
+        "/home/antigravity/studios/lumen-forge/tests/optics.test.mjs"
+      ],
+      "testFile": "/home/antigravity/studios/lumen-forge/tests/optics.test.mjs",
+      "buildCommand": [
+        "node",
+        "/home/antigravity/studios/lumen-forge/build.mjs"
+      ],
+      "buildScript": "/home/antigravity/studios/lumen-forge/build.mjs",
+      "distHtml": "/home/antigravity/studios/lumen-forge/dist/lumen-forge.html",
+      "milestonesFile": "/home/antigravity/studios/lumen-forge/MILESTONES.json",
+      "stateFile": "/home/antigravity/studios/lumen-forge/STATE.md",
+      "qa": {
+        "presetKeywords": [
+          "gauss",
+          "petzval",
+          "achromat",
+          "prism",
+          "anamorphic",
+          "doublet",
+          "jewel"
+        ],
+        "controlKeywords": [
+          "coating",
+          "compare",
+          "split",
+          "point",
+          "collimated",
+          "off-axis"
+        ]
+      }
+    },
+    {
+      "id": "aerothermal-twin",
+      "name": "AeroThermal Twin",
+      "subtitle": "Interactive Urban Heat-Island & Street-Level Wind-Tunnel Microclimate Sculptor",
+      "domain": "Urban CFD & Solar Microclimate",
+      "accentColor": "#fb923c",
+      "dir": "/home/antigravity/studios/aerothermal-twin",
+      "testCommand": [
+        "node",
+        "--test",
+        "/home/antigravity/studios/aerothermal-twin/tests/microclimate.test.mjs"
+      ],
+      "testFile": "/home/antigravity/studios/aerothermal-twin/tests/microclimate.test.mjs",
+      "buildCommand": [
+        "node",
+        "/home/antigravity/studios/aerothermal-twin/build.mjs"
+      ],
+      "buildScript": "/home/antigravity/studios/aerothermal-twin/build.mjs",
+      "distHtml": "/home/antigravity/studios/aerothermal-twin/dist/aerothermal-twin.html",
+      "milestonesFile": "/home/antigravity/studios/aerothermal-twin/MILESTONES.json",
+      "stateFile": "/home/antigravity/studios/aerothermal-twin/STATE.md",
+      "qa": {
+        "presetKeywords": [
+          "manhattan",
+          "phoenix",
+          "mediterranean",
+          "tokyo",
+          "canyon",
+          "plaza",
+          "courtyard",
+          "alley"
+        ],
+        "controlKeywords": [
+          "split",
+          "compare",
+          "baseline",
+          "thermal",
+          "wind",
+          "play"
+        ]
+      }
+    }
+  ]
+}

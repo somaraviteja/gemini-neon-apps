@@ -1,0 +1,6 @@
+logs/*.log
+logs/*.log.*
+logs/*.pid
+*.tmp.*
+__pycache__/
+*.pyc

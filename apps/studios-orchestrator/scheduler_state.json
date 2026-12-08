@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-08T04:45:17.549Z",
+  "mode": "IDLE_ALL_DONE",
+  "rolling5hWindow": {
+    "windowHours": 5,
+    "windowStartIso": "2026-12-08T03:37:35.241Z",
+    "nextResetIso": "2026-12-08T08:37:35.241Z",
+    "runsInWindow": 4,
+    "maxRunsPerWindow": 20
+  },
+  "weeklyBudget": {
+    "weekStartIso": "2026-12-07T19:44:42.814Z",
+    "nextResetIso": "2026-12-14T19:44:42.814Z",
+    "runsThisWeek": 21,
+    "maxRunsPerWeek": 200
+  },
+  "backoff": {
+    "consecutiveFailures": 0,
+    "baseDelaySec": 60,
+    "maxDelaySec": 3600,
+    "currentDelaySec": 0,
+    "cooldownUntilIso": null,
+    "lastReason": null
+  },
+  "dispatchQueue": [],
+  "resumeContract": {
+    "version": "1.0",
+    "description": "Machine-readable continuation contract for /goal, /teamwork, or external triggers. Pick dispatchQueue[0] and update the studio MILESTONES.json + STATE.md upon completion.",
+    "nextTarget": null,
+    "platformBoundary": "Inside a sandboxed VM, OS scripts cannot query Antigravity private 5h/weekly quota APIs or wake a paused Antigravity conversation. Use native /goal or /teamwork sentinel loops with this persistent state file for multi-day LLM continuation."
+  },
+  "lastRun": {
+    "timestamp": "2026-12-08T04:45:17.549Z",
+    "durationMs": 314737,
+    "studiosEvaluated": 3,
+    "studiosPresent": 3,
+    "studiosGreen": 3,
+    "studiosFailed": 0,
+    "fullFleetGreen": true,
+    "milestonesDone": 60,
+    "milestonesTotal": 60,
+    "gitCheckpoint": {
+      "attempted": true,
+      "committed": true,
+      "sha": "d7ffa3c",
+      "message": "chore(checkpoint): 3/3 studios green — tests+build+qa [M60/60]",
+      "changedFiles": 13
+    },
+    "studios": [
+      {
+        "id": "sonic-glass",
+        "tests": {
+          "status": "passed",
+          "passed": 64,
+          "failed": 0,
+          "total": 64,
+          "durationMs": 17535,
+          "error": null
+        },
+        "build": {
+          "status": "passed",
+          "durationMs": 150,
+          "bundleSizeBytes": 1008326,
+          "error": null
+        },
+        "qa": {
+          "status": "passed",
+          "passed": true,
+          "fps": 0.6,
+          "externalRequests": 0,
+          "pageErrors": 0,
+          "consoleErrors": 0,
+          "durationMs": 79538
+        },
+        "milestones": {
+          "done": 20,
+          "inProgress": 0,
+          "queued": 0,
+          "total": 20,
+          "percentComplete": 100
+        }
+      },
+      {
+        "id": "lumen-forge",
+        "tests": {
+          "status": "passed",
+          "passed": 62,
+          "failed": 0,
+          "total": 62,
+          "durationMs": 15366,
+          "error": null
+        },
+        "build": {
+          "status": "passed",
+          "durationMs": 134,
+          "bundleSizeBytes": 997088,
+          "error": null
+        },
+        "qa": {
+          "status": "passed",
+          "passed": true,
+          "fps": 43.5,
+          "externalRequests": 0,
+          "pageErrors": 0,
+          "consoleErrors": 0,
+          "durationMs": 20536
+        },
+        "milestones": {
+          "done": 20,
+          "inProgress": 0,
+          "queued": 0,
+          "total": 20,
+          "percentComplete": 100
+        }
+      },
+      {
+        "id": "aerothermal-twin",
+        "tests": {
+          "status": "passed",
+          "passed": 49,
+          "failed": 0,
+          "total": 49,
+          "durationMs": 88102,
+          "error": null
+        },
+        "build": {
+          "status": "passed",
+          "durationMs": 113,
+          "bundleSizeBytes": 865775,
+          "error": null
+        },
+        "qa": {
+          "status": "passed",
+          "passed": true,
+          "fps": 0.2,
+          "externalRequests": 0,
+          "pageErrors": 0,
+          "consoleErrors": 0,
+          "durationMs": 87767
+        },
+        "milestones": {
+          "done": 20,
+          "inProgress": 0,
+          "queued": 0,
+          "total": 20,
+          "percentComplete": 100
+        }
+      }
+    ]
+  }
+}

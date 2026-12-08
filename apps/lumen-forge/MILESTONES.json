@@ -1,0 +1,167 @@
+{
+  "project": "LumenForge — Real-Time Spectral Optical Bench, Caustics & Virtual Camera Lens Foundry",
+  "version": "1.12.0",
+  "updatedAt": "2026-12-08T04:27:00Z",
+  "milestones": [
+    {
+      "id": "M1",
+      "phase": "v1",
+      "title": "Schott Sellmeier Optical Glass Catalog & CIE 1931 Colorimetry",
+      "status": "completed",
+      "artifacts": ["src/sellmeier.js"],
+      "notes": "8 authentic optical glasses (N-BK7, N-SF11, N-LASF9, Fused Silica, CaF2 Fluorite, Crown K5, Flint F2, Diamond) + MgF2 coating dispersion + Wyman-Sloan-Shirley CIE 1931 spectral-to-sRGB conversion."
+    },
+    {
+      "id": "M2",
+      "phase": "v1",
+      "title": "Exact Analytical 2D Meridional Spectral Ray Tracer",
+      "status": "completed",
+      "artifacts": ["src/raytracer.js"],
+      "notes": "Exact spherical & conic-aspheric surfaces, cemented doublets, polygon prisms/jewels, rotated mirrors, variable iris stops, Snell's law, multi-bounce TIR, unpolarized Fresnel, MgF2 λ/4 & 2-layer Abeles thin-film interference coatings."
+    },
+    {
+      "id": "M3",
+      "phase": "v1",
+      "title": "Virtual Camera Sensor, ABCD Paraxial Analysis & Live Bokeh PSF",
+      "status": "completed",
+      "artifacts": ["src/sensor.js"],
+      "notes": "Real-time paraxial EFL/BFL/f#, analytical best-focus solver, Spot Diagram, LCA curve (420–680nm), polychromatic MTF vs. diffraction limit, and live polygonal bokeh + chromatic fringing + Petzval swirl + anamorphic streak preview."
+    },
+    {
+      "id": "M4",
+      "phase": "v1",
+      "title": "5 Calibrated Iconic Optical Presets",
+      "status": "completed",
+      "artifacts": ["src/presets.js"],
+      "notes": "Double-Gauss 50mm f/1.2 ASPH, Petzval 85mm Vintage Portrait, Fraunhofer Achromatic Crown-Flint Doublet vs. Single Lens (ΔFC=0.004mm vs 3.69mm), Newtonian N-SF11 Prism & Diamond TIR Caustic Jewel, and 2x Anamorphic Flare Stack."
+    },
+    {
+      "id": "M5",
+      "phase": "v1",
+      "title": "Museum-Grade Dark-Lab Optical Bench Renderer & Split Compare",
+      "status": "completed",
+      "artifacts": ["src/renderer.js"],
+      "notes": "Calibrated mm optical rail with vernier ticks, luminous physical glass elements with thin-film edge sheen, dual-pass HDR additive spectral rays & caustics, and horizontal-axis Split Compare overlay."
+    },
+    {
+      "id": "M6",
+      "phase": "v1",
+      "title": "Interactive Lens Foundry UI & Direct Manipulation",
+      "status": "completed",
+      "artifacts": ["src/app.js", "index.html", "styles.css"],
+      "notes": "Direct drag for elements, CMOS sensor & source, scroll zoom, pan, Auto-Focus, Coating/Achromat Split Compare, per-element Schott glass/curvature/coating editor, and Add/Remove element foundry."
+    },
+    {
+      "id": "M7",
+      "phase": "v1",
+      "title": "Automated Optical Physics Verification Suite",
+      "status": "completed",
+      "artifacts": ["tests/optics.test.mjs"],
+      "notes": "8/8 passing Node tests verifying N-BK7 & N-SF11 Fraunhofer d/F/C within 1e-4, Abbe numbers, lensmaker/ABCD/traced convergence, Snell/TIR/Fresnel conservation, MgF2 AR reduction, Achromat vs Singlet, and zero NaN/Infinity across all 5 presets."
+    },
+    {
+      "id": "M8",
+      "phase": "v1",
+      "title": "Single-File Offline HTML Bundler & Visual Browser Audit",
+      "status": "completed",
+      "artifacts": ["build.mjs", "dist/lumen-forge.html"],
+      "notes": "Zero-dependency bundler producing self-contained 171 KB offline dist/lumen-forge.html; verified via headless Chrome on file:// with 0 console/page errors."
+    },
+    {
+      "id": "M9",
+      "phase": "v2",
+      "title": "WebGL2 Real-Time Photon Density Caustic Accumulator & Tone Mapper",
+      "status": "done",
+      "artifacts": ["src/caustics-webgl.js", "src/renderer.js", "src/app.js", "index.html", "styles.css", "build.mjs", "tests/optics.test.mjs"],
+      "notes": "GPU-accelerated RGBA16F/RGBA32F floating-point additive HDR photon accumulator (gl.ONE, gl.ONE) with oriented radial Gaussian ray capsules, two-scale separable Gaussian optical bloom, ACES Filmic & Reinhard exposure tone mapping + sRGB OETF, compact subbar HDR/Exposure/Tone-Map controls, and zero-error automatic Canvas2D HDR fallback. Verified with 13/13 Node tests, 0 external URLs in 209 KB bundle, and headless Chrome WebGL2 RGBA16F audit (glErr=0, 0 console errors, 0px overflow on 1440x900 & 390x844)."
+    },
+    {
+      "id": "M10",
+      "phase": "v2",
+      "title": "Full 3D Skew-Ray & Sagittal/Tangential Astigmatism Tracing",
+      "status": "done",
+      "artifacts": ["src/skew-raytracer.js", "src/sensor.js", "src/renderer.js", "src/presets.js", "src/app.js", "index.html", "styles.css", "build.mjs", "tests/optics.test.mjs"],
+      "notes": "Exact 3D analytical vector skew-ray tracer supporting spherical, conic-aspheric, cylindrical (anamorphic), cemented doublet, circular/polygonal iris stops, lens mounting baffles (cat's-eye vignetting), extruded prisms, and 3D mirrors across a 2D hexapolar entrance pupil with exact chief-ray stop aiming. Computes true 2D polychromatic sensor spot diagrams at 0°/7°/14° with cat's-eye pupil silhouettes, differential Coddington/skew-ray Field Curvature & Astigmatism curves (Z_T vs Z_S vs Petzval), Sagittal vs. Tangential MTF curves, tabbed Diagnostics panel (All/Spot/Astig/LCA/MTF), and optional 3D Skew Fan bench overlay with T'/S' markers. Verified with 18/18 Node tests, 0 external URLs in 277.1 KB offline bundle, and headless Chrome audit (0 console errors/warnings, 0px overflow on 1440x900 & 390x844)."
+    },
+    {
+      "id": "M11",
+      "phase": "v2",
+      "title": "Even-Order Polynomial Asphere Editor (A4, A6, A8, A10)",
+      "status": "done",
+      "artifacts": ["src/raytracer.js", "src/skew-raytracer.js", "src/renderer.js", "src/app.js", "styles.css", "tests/optics.test.mjs", "dist/lumen-forge.html"],
+      "notes": "Full ISO 10110 / Zemax even-order polynomial asphere sag z(r) = c*r^2/(1+sqrt(1-(1+k)*c^2*r^2)) + A4*r^4 + A6*r^6 + A8*r^8 + A10*r^10 with exact analytical derivative dz/dr and damped Newton-Raphson ray-surface intersection (<1e-12 mm target, <1e-8 mm verified) across both 2D meridional and 3D skew/cylindrical ray tracers plus high-resolution glass silhouette rendering. Added Even-Asphere Section inside the Element Editor (Front/Rear surface selector, k/A4/A6/A8/A10 sliders & scientific inputs, live Δz vs. Best-Fit Sphere µm sparkline with BFS radius & slope readouts, and 1-click 'Zero Spherical Aberration (Auto-k/A4)' Levenberg-Marquardt optimizer collapsing fast f/1.4 singlet SA RMS by 99.9%: 1.562 mm -> 1.6 µm). Verified with 22/22 Node tests, 328.3 KB offline bundle (0 external URLs), and headless Chrome audit (0 console errors/warnings, 0px horizontal overflow on 1440x900 & 390x844)."
+    },
+    {
+      "id": "M12",
+      "phase": "v2",
+      "title": "Automatic Damped Least-Squares (DLS) Lens Optimizer",
+      "status": "done",
+      "artifacts": ["src/optimizer.js", "src/app.js", "index.html", "styles.css", "build.mjs", "tests/optics.test.mjs", "dist/lumen-forge.html"],
+      "notes": "Zemax-style Automatic Damped Least-Squares (Levenberg-Marquardt) multi-surface optical optimizer solving (J^T W J + λ diag(J^T W J)) Δp = -J^T W r via exact Cholesky decomposition (with partial-pivoting Gaussian elimination fallback) and adaptive damping λ across curvatures (c = 1/R), inter-element air spacings, sensorX, and optional conic k / A4 aspheres. Configurable merit function combines polychromatic on-axis (0°) & off-axis (7°/12°) transverse ray aberrations, 3D sagittal skew-ray astigmatism, Fraunhofer F–C LCA, target EFL preservation, TTL compactness, and center/edge thickness + non-overlapping air-gap clearance constraints. Added collapsible DLS Auto-Optimizer UI inside Lens Foundry with Spot + Color (Achromat), Wide-Field Sharpness, and Ultra-Compact presets, Target EFL input, live animated iteration step-through, live Merit Convergence Sparkline, and 1-click Undo / Revert. Verified with 26/26 Node tests, 397.1 KB offline bundle (0 external URLs), and headless Chrome audit (0 console errors/warnings, 0px horizontal overflow on 1440x900 & 390x844)."
+    },
+    {
+      "id": "M13",
+      "phase": "v2",
+      "title": "Wave-Optics FFT Fresnel/Fraunhofer Diffraction PSF & Airy Patterns",
+      "status": "done",
+      "artifacts": ["src/diffraction-fft.js", "src/skew-raytracer.js", "src/app.js", "index.html", "styles.css", "build.mjs", "tests/optics.test.mjs", "dist/lumen-forge.html"],
+      "notes": "Pure-JS double-precision 2D Cooley-Tukey Radix-2 FFT Wave-Optics Diffraction Engine (64x64 / 128x128 complex pupil grids) evaluating the Generalized Pupil Function P(u,v) = A(u,v) exp(i 2π W(u,v)/λ) with anti-aliased N-blade polygonal iris stops (5–13 blades), circular, and catadioptric annular (ε=36%) central-obstruction apertures plus exact 3D Hopkins reference-sphere OPL wavefront tracing decomposed into 16 orthonormal Noll Zernike polynomials. Computes 5-band polychromatic RGB Fraunhofer diffraction PSF (Airy disk rings & 10/6/14/8/18-point starburst spikes with physical chromatic scaling), Pupil Wavefront OPD Interferogram Phase Map, Strehl Ratio, Maréchal approximation, Wavefront RMS (λ), Airy Radius (1.22 λ f/# μm), Wave-Optics Diffraction MTF |FFT(PSF)|, and Stopped-Down f/8 Diffraction-Limit comparison inside a new 'Wave PSF' Diagnostics tab. Verified with 31/31 Node tests (Parseval <1e-11, IFFT roundtrip <1e-12, Airy first null <4.3%, Maréchal λ/14 & λ/4 Strehl, Fermat Cartesian oval 1.2e-11 λ, exact 5/6/7/8/9-blade spike symmetry, zero NaN across all 5 presets), 466.4 KB offline bundle (0 external URLs), and Headless Chrome audit (0 console/page errors, 0px horizontal overflow on 1440x900 & 390x844)."
+    },
+    {
+      "id": "M14",
+      "phase": "v2",
+      "title": "Expanded Multi-Layer Thin-Film Coating Stack Designer",
+      "status": "done",
+      "artifacts": ["src/coatings.js", "src/raytracer.js", "src/skew-raytracer.js", "src/renderer.js", "src/app.js", "index.html", "styles.css", "build.mjs", "tests/optics.test.mjs", "dist/lumen-forge.html"],
+      "notes": "Exact complex 2x2 Abeles characteristic transfer-matrix thin-film coating engine for arbitrary N-layer dielectric stacks at normal and oblique s/p-polarized incidence across 380–780 nm, with calibrated Cauchy dispersion catalog (MgF2, SiO2, Al2O3, ZrO2, Ta2O5, TiO2, ZnS), 6 built-in recipes (Uncoated, Single-Layer λ/4 MgF2, V-Coat 550nm Laser <0.001% notch, 4-Layer Zeiss T*-style BBAR-4 0.10% avg 420–680nm, 11-Layer TiO2/SiO2 Bragg Cold Mirror >99% @550nm, Custom Stack) plus Cinema Cyan/Amber flare coats, D65 CIE 1931 reflected sheen colorimetry driving live bench lens edge & surface iridescence, full 2D/3D ray-tracer integration for ghost energy & system transmission %, and a collapsible Thin-Film Coating Stack Designer inside Lens Foundry with live R(λ) spectrometer canvas, oblique θi/λ0 controls, sheen swatch orb, and interactive layer editor. Verified with 36/36 Node tests, 518.4 KB offline bundle (0 external URLs), and headless Chrome audit (0 console/page errors, 0px overflow on 1440x900 & 390x844)."
+    },
+    {
+      "id": "M15",
+      "phase": "v2",
+      "title": "Zemax (.zmx) & Optical Prescription JSON Import/Export",
+      "status": "done",
+      "artifacts": ["src/prescription-io.js", "src/app.js", "index.html", "styles.css", "build.mjs", "tests/optics.test.mjs", "dist/lumen-forge.html"],
+      "notes": "Complete Optical Prescription & Zemax OpticStudio (.zmx) ASCII Sequential Import/Export Engine: lossless native LumenForge Prescription JSON export/import preserving all 5 element types (spherical/aspheric R, k, A4..A10, doublets, prisms, mirrors, iris stops), custom Abeles thin-film coating stacks, sensor plane, beam parameters, rendering state & camera framing; real Zemax .zmx parser & exporter supporting NAME, NOTE, UNIT (MM/CM/IN/M), ENPD, SURF, TYPE STANDARD|EVENASPH, COMM, CURV, DISZ, GLAS (Schott/crystal alias mapping including F_SILICA->FUSED-SILICA, CAF2, N-BK7, N-SF11, N-LASF9, K5, F2, MIRROR), STOP, DIAM, CONI, PARM 2..5 (A4..A10), and COAT with automatic grouping into singlets, cemented doublets, mirrors, stops & image plane (<0.0001% EFL roundtrip drift across presets); 3 built-in offline classic .zmx prescriptions (US Patent Cooke Triplet 50mm f/3.5, Carl Zeiss Tessar 50mm f/2.8 with rear cemented doublet, Even-Asphere Fast Prime 50mm f/1.4) inside a sleek toggleable Import / Export .ZMX modal (file picker, drag-and-drop, paste, 1-click download/copy). Verified with 40/40 Node tests, 603.1 KB offline bundle (0 external URLs), and headless Chrome audit (0 console/page errors, 0px horizontal overflow on 1440x900 & 390x844)."
+    },
+    {
+      "id": "M16",
+      "phase": "v3",
+      "title": "Diffraction Gratings, Fresnel Zone Plates & Holographic Optical Elements",
+      "status": "done",
+      "artifacts": ["src/diffractive.js", "src/raytracer.js", "src/skew-raytracer.js", "src/sensor.js", "src/presets.js", "src/prescription-io.js", "src/renderer.js", "src/app.js", "index.html", "styles.css", "build.mjs", "tests/optics.test.mjs", "dist/lumen-forge.html"],
+      "notes": "Exact Diffractive Optical Elements (DOE) & Grating Physics Engine: Transmission & Reflection Diffraction Gratings solving n2*sin(theta_m) - n1*sin(theta_i) = m*lambda/d (<1e-9 accuracy across m in {-2,-1,0,+1,+2} and 3D conical diffraction) with evanescent cutoff (|sin(theta_m)| >= 1), configurable groove density (100–1500 l/mm), and Parseval-conserving sinc^2 sawtooth blaze efficiency; Fresnel Zone Plates / Kinoform Diffractive Phase Lenses (Phi(lambda) = m*Phi_0*(lambda/lambda_0)) exhibiting negative diffractive Abbe dispersion (V_d ≈ -3.45, f_red < f_blue) integrated into 2D/3D ray tracers, OPL wavefront tracking, ABCD paraxial matrix, and native JSON prescription I/O; +Grating and +Zone Plate Lens Foundry creators & live inspectors; 6th preset 'Grating & DO' toggling between 600 l/mm Blazed Transmission Grating rainbow fanning, Canon-DO Hybrid N-BK7 + Fresnel Zone Plate Achromat (99.91% F–C LCA reduction: 1.2507mm -> 0.0011mm, 3D RMS spot 86.2μm -> 13.4μm), and Split DO vs. Bare N-BK7 Singlet compare; plus topbar polish shortening '.ZMX I/O' so all 6 preset pills display 100% unclipped at 1440x900. Verified with 45/45 Node tests, 657.2 KB offline bundle (0 external URLs), and headless Chrome audit (0 console/page errors, 0px overflow on 1440x900 & 390x844)."
+    },
+    {
+      "id": "M17",
+      "phase": "v3",
+      "title": "GRIN (Gradient-Index) Media & Atmospheric Mirage Ray Integration",
+      "status": "done",
+      "artifacts": ["src/grin.js", "src/raytracer.js", "src/skew-raytracer.js", "src/sensor.js", "src/presets.js", "src/prescription-io.js", "src/renderer.js", "src/app.js", "index.html", "styles.css", "build.mjs", "tests/optics.test.mjs", "dist/lumen-forge.html"],
+      "notes": "Real 4th-Order Runge-Kutta (RK4) Eikonal Gradient-Index Ray Integrator (src/grin.js) solving d/ds(n dr/ds) = ∇n via canonical Sharma–Kumar–Ghatak formulation (dr/dt = T, dT/dt = (1/2)∇(n²), dOPL/dt = n²) with exact fractional RK4 boundary landing, turning-point detection, and internal sensor crossing in both 2D meridional and 3D skew spaces. Supports two physical profiles: Radial Parabolic SELFOC GRIN Rod n(r,λ) = n0(λ)*sqrt(1-(gr)²) with Schott Sellmeier chromatic dispersion in n0(λ), periodic self-focusing pitch P = 2π/g, exact ABCD matrix, and Abeles thin-film end-face coupling; plus Thermal Atmospheric Mirage Slab n(y,λ) = n_air(λ) + Δn(λ)*exp(-|y-y_ground|/H) with Edlén air dispersion & Gladstone–Dale refractivity scaling for Desert Inferior Mirages (Δn < 0, rays curving smoothly upward with turning-point reflection) and Arctic Superior Fata Morgana inversions (Δn > 0, rays arching smoothly downward). Integrated into renderer (index-gradient shaded slabs, iso-index refractive contour bands, quarter-pitch focus ticks, hot pavement / cold ice horizon lines), lossless Prescription JSON I/O, Lens Foundry +GRIN creator & live profile/pitch/turning-angle inspector, and compact subbar 'GRIN / Mirage' quick showcase button toggling SELFOC Rod / Desert / Arctic modes without clipping the 6 topbar preset pills. Verified with 49/49 Node tests (analytical sinusoidal <0.05mm, non-paraxial eikonal <1e-5mm, quarter-pitch focus at π/(2g), Desert & Arctic turning-point reflections, zero NaN across all GRIN profiles & 6 presets), 729.5 KB offline bundle (0 external URLs), and headless Chrome audit (0 console/page errors, 0px overflow on desktop 1440x900 across doc/topbar/subbar/dock with 0 clipped pills, and 0px horizontal overflow on mobile 390x844)."
+    },
+    {
+      "id": "M18",
+      "phase": "v3",
+      "title": "Real Image Upload & GPU Spatially-Varying Lens Convolution Camera",
+      "status": "done",
+      "artifacts": ["src/camera-sim.js", "src/app.js", "index.html", "styles.css", "build.mjs", "tests/optics.test.mjs", "dist/lumen-forge.html"],
+      "notes": "Real-time Spatially-Varying Physical Lens Convolution Camera Simulator (src/camera-sim.js): supports 100% local user photograph upload & drag-and-drop (JPEG/PNG/WebP via createImageBitmap/FileReader, zero network upload, preserved across optical preset switches) alongside 3 crisp procedural test scenes (Neon Night City, Deep-Field Starfield, ISO 12233 Resolution & Distortion Chart). Extracts genuine radially varying optical field aberrations across 0°/7°/14° (r ∈ [0,1]) from 3D skew-ray spots & chief rays: tangential/sagittal PSF blur radii with Petzval swirl elongation & N-blade (5–13) polygonal bokeh highlights, real Lateral & Longitudinal Chromatic Aberration (independent R/G/B radial magnification & channel blur scaling), Radial Barrel/Pincushion Distortion computed from real chief-ray vs. paraxial image height, natural cos⁴θ + 3D entrance-pupil mechanical cat's-eye vignetting, thin-film coating flare tinting & Fresnel veiling glare. Executes via a 61-tap interleaved-gradient-dithered WebGL2 GLSL ES 3.00 fragment shader with automatic deterministic CPU pixel-buffer / Canvas2D fallback, live Split-Screen Raw vs. Through-Lens slider + direct canvas drag scrub, inline Distortion/Corner-Vig/Lat-CA telemetry, and an expandable Cinema Through-Lens Preview modal with live sensor focus & iris blade controls. Verified with 52/52 Node tests, 826.5 KB offline bundle (0 external URLs), and headless Chrome WebGL2 audit (glErr=0, 0px overflow on desktop 1440x900 across doc/topbar/subbar/dock/card & 0px overflow on mobile 390x844)."
+    },
+    {
+      "id": "M19",
+      "phase": "v3",
+      "title": "Interactive Seidel Aberration Breakdown & Ray Fan (Rayleigh) Plots",
+      "status": "done",
+      "artifacts": ["src/seidel.js", "src/app.js", "index.html", "styles.css", "build.mjs", "tests/optics.test.mjs", "dist/lumen-forge.html"],
+      "notes": "Real Third-Order Seidel Aberration Surface-by-Surface Calculator & Polychromatic Transverse Ray-Fan (Rayleigh) Analyzer (src/seidel.js): performs exact paraxial marginal (y, u) & stop-centered chief (ȳ, ū) ray traces through every refractive, reflective, conic/A4 aspheric, and diffractive (DOE) surface to compute all 5 monochromatic Seidel coefficients (S_I Spherical, S_II Coma, S_III Astigmatism, S_IV Petzval Field Curvature, S_V Distortion via division-free stop-shift-invariant form) plus Axial Color (C_L) and Lateral Color (C_T) both per-surface and as exact system sums (with mm and wavefront λ unit switching and transverse image-plane conversions). Traces exact 3D tangential (Py ∈ [-1,+1] -> Δy') and sagittal (Px ∈ [-1,+1] -> Δx') ray fans across Fraunhofer F (486nm), d (588nm), and C (656nm) at 0°, 7°, and 14° field angles. Added concise single-row Diagnostics tab strip ('All | Spot | Astig | LCA | MTF | Wave | Seidel') with interactive color-coded surface-by-surface stacked bar chart (live hover & click-pin column inspection, per-term isolation chips, Σ total breakdown) and dual synchronized-scale Tangential & Sagittal polychromatic ray-fan plots. Verified with 57/57 Node tests (exact 7-term surface sums, exact Petzval -Σ c_j Δ(1/n_j) invariant, parabolic mirror & Cartesian oval S_I=0, Achromat & Hybrid DO |C_L| < 2% of Crown singlet, Double-Gauss odd-aberration cancellation vs asymmetric singlet, on-axis tangential odd symmetry <1e-5 mm, zero NaN across all presets + GRIN), 881.4 KB offline bundle (0 external URLs), and headless Chrome audit (0 console/page errors, 20px single-row unclipped Diagnostics header & 0px overflow on desktop 1440x900 and mobile 390x844)."
+    },
+    {
+      "id": "M20",
+      "phase": "v3",
+      "title": "Thermal Focus Shift (dn/dT) & Mechanical Tolerance Monte-Carlo Analyzer",
+      "status": "done",
+      "artifacts": ["src/sellmeier.js", "src/raytracer.js", "src/skew-raytracer.js", "src/sensor.js", "src/tolerance.js", "src/app.js", "index.html", "styles.css", "build.mjs", "tests/optics.test.mjs", "dist/lumen-forge.html"],
+      "notes": "Complete Athermalization (dn/dT + CTE) & Manufacturing Tolerance Monte-Carlo Engine (src/tolerance.js): authentic Schott/crystal thermo-optic (dn_abs/dT) and linear CTE (α) coefficients for all 8 catalog glasses (N-BK7, N-SF11, N-LASF9, Fused Silica, CaF2, K5, F2, Diamond) evaluated relative to Edlén dry-air thermal index drift n_air(λ, T), glass geometric expansion (R, t, D, even-asphere A4..A10), and 4 lens barrel housing materials (Aluminum 23.1, Titanium 8.6, Invar 1.2, CFRP -0.5 ppm/K) across -40°C..+85°C. Computes exact optical focus shift Δf_opt(T), barrel flange shift ΔL(T), net sensor defocus Δz_net(T), defocused 3D RMS spot curve, Rayleigh quarter-wave DOF margin, and clickable 4-barrel athermalization comparison. Deterministic Mulberry32 seeded Monte-Carlo tolerancing engine perturbs surface radii (±δR%), center thickness (±δt), air spacings (±δd), 3D element decenter (±δy/z), 3D surface wedge/tilt (±δθ), and melt glass index (±δn) across Commercial/Precision/Aerospace ISO 10110 grades (60/100/200 runs, optional focus shim), reporting Nominal/Mean/P50/P90/Worst RMS spot, Manufacturing Yield %, dark-lab RMS distribution histogram, and One-At-A-Time (OAT) sensitivity ranking inside a sleek toggleable Thermal / Tol modal triggered from Lens Foundry. Verified with 62/62 Node tests, 973.7 KB offline bundle (0 external URLs), and headless Chrome audit (0 console/page errors, single-row unclipped topbar/subbar/7-tab Diagnostics & 0px overflow on desktop 1440x900 and mobile 390x844)."
+    }
+  ]
+}

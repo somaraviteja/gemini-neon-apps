@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroThermal Twin — Urban Heat-Island &amp; Wind-Tunnel Microclimate Sculptor</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="stage" aria-label="AeroThermal Twin 2.5D Urban Microclimate Canvas"></canvas>
+
+  <!-- TOP TELEMETRY & PRESET BAR -->
+  <header id="topbar" class="hud-panel">
+    <div class="brand-group">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M3 9h12.5a2.5 2.5 0 1 0-2.5-2.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+            <path d="M3 13.5h15a2.5 2.5 0 1 1-2.5 2.5" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+            <path d="M3 18h8.5" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">AEROTHERMAL TWIN</div>
+          <div class="brand-sub"><span class="pulse-dot"></span><span id="brand-sub-text">D2Q9 Wind-Tunnel · UTCI Lab</span></div>
+        </div>
+      </div>
+
+      <div id="preset-pills" class="preset-pills" role="group" aria-label="City Archetypes"></div>
+    </div>
+
+    <div class="kpi-strip" aria-label="City-Wide Microclimate KPIs">
+      <div class="kpi-card">
+        <span class="kpi-label">Avg UTCI</span>
+        <div class="kpi-val-row">
+          <span id="kpi-avg-utci" class="kpi-value">--</span>
+          <span id="kpi-avg-delta" class="kpi-delta neutral">0.0°</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Peak Heat Δ</span>
+        <div class="kpi-val-row">
+          <span id="kpi-peak-utci" class="kpi-value">--</span>
+          <span id="kpi-peak-delta" class="kpi-delta neutral">0.0°</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Canopy &amp; Cool</span>
+        <div class="kpi-val-row">
+          <span id="kpi-canopy" class="kpi-value">--</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Ventilation</span>
+        <div class="kpi-val-row">
+          <span id="kpi-vent" class="kpi-value">--</span>
+          <span id="kpi-vent-max" class="kpi-delta neutral">--</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-autocool" class="action-btn emerald" title="Apply an instant urban cooling plan (trees, mist plaza, cool limestone, green roofs)">
+        ✦ Auto-Cool
+      </button>
+      <button id="btn-coolpath" class="action-btn cyan" title="Toggle 3D Coolest Pedestrian Path Finder (R)">
+        ⤳ Cool Path
+      </button>
+      <button id="btn-roi" class="action-btn amber" title="Toggle Urban Cooling Budget &amp; Intervention ROI Dashboard (B)">
+        ◈ ROI Budget
+      </button>
+      <button id="btn-missions" class="action-btn gold" title="Toggle Guided Urban-Cooling Missions &amp; Scored Scenarios (M)" aria-expanded="false">
+        ★ Missions<span id="missions-btn-badge" class="missions-btn-badge" style="display:none;"></span>
+      </button>
+      <button id="btn-split" class="action-btn" title="Toggle Split-Screen Baseline vs. Cooled City comparison (S)">
+        ◧ Split Compare
+      </button>
+      <button id="btn-blueprint-mobile" class="action-btn indigo mobile-only-bp-btn" title="Import / Export City Blueprint JSON &amp; GeoJSON Footprints (I)" aria-expanded="false">
+        ⇵ I/O
+      </button>
+      <button id="btn-slice-mobile" class="action-btn cyan mobile-only-slice-btn" title="Toggle 2D Vertical Canyon Slice Inspector (C)" aria-expanded="false">
+        ◫ Slice
+      </button>
+      <button id="btn-unit" class="action-btn" title="Switch between °C and °F">°C</button>
+      <button id="btn-reset" class="action-btn" title="Reset city to preset baseline">Reset</button>
+    </div>
+  </header>
+
+  <!-- SPLIT-SCREEN FLOATING COMPARISON BADGES -->
+  <div id="split-badges">
+    <div id="split-badge-base" class="split-pill base">BASELINE · --</div>
+    <div id="split-badge-cooled" class="split-pill cooled">SCULPTED · --</div>
+  </div>
+
+  <!-- FLOATING COOLEST PATH COMPARISON PILL -->
+  <section id="route-pill" class="hud-panel" aria-label="Pedestrian Walkability Heat-Exposure Comparison">
+    <div class="route-pill-top">
+      <div class="route-pill-title">
+        <span class="route-pulse-dot" aria-hidden="true"></span>
+        <span>COOL PATH · A→B WALKABILITY</span>
+      </div>
+      <div class="route-pill-controls">
+        <button id="btn-place-a" class="route-mini-btn pin-a" title="Click city map to place Origin A">Set A</button>
+        <button id="btn-place-b" class="route-mini-btn pin-b" title="Click city map to place Destination B">Set B</button>
+        <button id="btn-swap-ab" class="route-mini-btn" title="Swap Origin A and Destination B">A↔B</button>
+        <button id="btn-close-route" class="route-mini-btn close" title="Close Cool Path Finder">×</button>
+      </div>
+    </div>
+    <div id="route-pill-body" class="route-pill-grid">
+      <div class="route-row shortest">
+        <span class="route-tag"><span class="route-swatch hot"></span>Shortest</span>
+        <span id="rt-short-dist" class="route-stat">--</span>
+        <span id="rt-short-utci" class="route-stat">--</span>
+        <span id="rt-short-peak" class="route-stat">--</span>
+        <span id="rt-short-shade" class="route-stat">--</span>
+      </div>
+      <div class="route-row coolest">
+        <span class="route-tag"><span class="route-swatch cool"></span>Coolest</span>
+        <span id="rt-cool-dist" class="route-stat">--</span>
+        <span id="rt-cool-utci" class="route-stat">--</span>
+        <span id="rt-cool-peak" class="route-stat">--</span>
+        <span id="rt-cool-shade" class="route-stat">--</span>
+      </div>
+      <div class="route-savings-bar">
+        <span id="rt-delta-utci" class="route-badge cool">-- avg</span>
+        <span id="rt-delta-dose" class="route-badge cyan">-- heat dose</span>
+        <span id="rt-delta-shade" class="route-badge mint">-- shade</span>
+        <span class="route-drag-hint">Drag A/B pins · paint shade to re-route</span>
+      </div>
+    </div>
+    <div id="route-blocked-msg" class="route-blocked-msg" style="display:none;">
+      Path blocked by buildings — drag A or B onto an open street.
+    </div>
+  </section>
+
+  <!-- TOGGLEABLE URBAN COOLING ROI & BUDGET OPTIMIZER DRAWER (M12) -->
+  <section id="roi-drawer" class="hud-panel" aria-label="Urban Cooling Budget and Intervention ROI Dashboard">
+    <div class="roi-header">
+      <div class="roi-title-wrap">
+        <span class="roi-dot" aria-hidden="true"></span>
+        <span class="roi-title">COOLING ROI &amp; BUDGET</span>
+      </div>
+      <div class="roi-header-right">
+        <span id="roi-eff-badge" class="roi-eff-badge neutral">0.00°C/$100k</span>
+        <button id="btn-close-roi" class="route-mini-btn close" title="Close ROI &amp; Budget Drawer">×</button>
+      </div>
+    </div>
+
+    <div class="roi-budget-box">
+      <div class="sub-label">
+        <span>Capital Budget Cap</span>
+        <span id="roi-budget-val" class="mono-val amber">$400k</span>
+      </div>
+      <input id="roi-budget-slider" type="range" min="50000" max="1200000" step="25000" value="400000" aria-label="Cooling Capital Budget USD" />
+      <div class="roi-budget-actions">
+        <div class="roi-preset-chips" role="group" aria-label="Quick Budget Presets">
+          <button class="roi-chip-btn" data-budget="150000">$150k</button>
+          <button class="roi-chip-btn active" data-budget="400000">$400k</button>
+          <button class="roi-chip-btn" data-budget="800000">$800k</button>
+        </div>
+        <button id="btn-optimize-budget" class="roi-opt-btn" title="Greedily deploy highest °C-per-dollar cooling mix within budget cap">
+          ✦ Optimize Within Budget
+        </button>
+      </div>
+    </div>
+
+    <div class="roi-kpi-grid">
+      <div class="roi-kpi">
+        <span class="roi-kpi-lbl">Total CapEx</span>
+        <span id="roi-capex" class="roi-kpi-val">$0</span>
+      </div>
+      <div class="roi-kpi">
+        <span class="roi-kpi-lbl">Annual O&amp;M</span>
+        <span id="roi-om" class="roi-kpi-val">$0/yr</span>
+      </div>
+      <div class="roi-kpi">
+        <span class="roi-kpi-lbl">Water Usage</span>
+        <span id="roi-water" class="roi-kpi-val">0.0 m³/d</span>
+      </div>
+      <div class="roi-kpi">
+        <span class="roi-kpi-lbl">Avg UTCI Δ</span>
+        <span id="roi-mean-drop" class="roi-kpi-val neutral">0.0°C</span>
+      </div>
+      <div class="roi-kpi">
+        <span class="roi-kpi-lbl">Peak Heat Δ</span>
+        <span id="roi-peak-drop" class="roi-kpi-val neutral">0.0°C</span>
+      </div>
+      <div class="roi-kpi">
+        <span class="roi-kpi-lbl">Cost / °C</span>
+        <span id="roi-cost-per-deg" class="roi-kpi-val">--</span>
+      </div>
+    </div>
+
+    <div class="roi-breakdown-block">
+      <div class="sub-label">
+        <span>CapEx · Water · O&amp;M Mix</span>
+        <span id="roi-cell-count" class="roi-sub-mono">0 cells · 0 m²</span>
+      </div>
+      <div id="roi-stack-bar" class="roi-stack-bar" aria-label="Capital Allocation Breakdown Bar"></div>
+      <div id="roi-breakdown-list" class="roi-breakdown-list"></div>
+    </div>
+
+    <div id="roi-cobenefits" class="roi-cobenefits">
+      <span id="roi-co2" class="roi-cob-pill">CO₂ 0 kg/yr</span>
+      <span id="roi-storm" class="roi-cob-pill">Storm 0 m³/yr</span>
+      <span id="roi-hvac" class="roi-cob-pill">HVAC 0 MWh/yr</span>
+    </div>
+  </section>
+
+  <!-- TOGGLEABLE GUIDED URBAN-COOLING MISSIONS & SCORED SCENARIOS DRAWER (M19) -->
+  <section id="missions-drawer" class="hud-panel" aria-label="Guided Urban-Cooling Challenges and Scored Scenarios">
+    <div class="ms-header">
+      <div class="ms-title-wrap">
+        <span class="ms-dot" aria-hidden="true"></span>
+        <span class="ms-title">GUIDED COOLING MISSIONS</span>
+      </div>
+      <div class="ms-header-right">
+        <span id="ms-completed-badge" class="ms-completed-badge">0 / 5 Cleared</span>
+        <button id="btn-close-missions" class="route-mini-btn close" title="Close Missions Drawer (M)">×</button>
+      </div>
+    </div>
+
+    <div id="mission-list" class="ms-list" role="listbox" aria-label="Curated Climate Engineering Missions"></div>
+
+    <div id="mission-detail" class="ms-detail">
+      <div class="ms-detail-top">
+        <div class="ms-detail-meta">
+          <div id="ms-active-title" class="ms-detail-title">Desert Oasis Under $400k</div>
+          <div id="ms-active-city" class="ms-detail-sub">Phoenix Plaza · Summer 14:30</div>
+        </div>
+        <div id="ms-grade-pill" class="ms-grade-pill idle">
+          <span id="ms-grade-letter" class="ms-grade-letter">—</span>
+          <span id="ms-grade-score" class="ms-grade-score">0 pts</span>
+        </div>
+      </div>
+
+      <p id="ms-active-brief" class="ms-brief"></p>
+
+      <div id="ms-objectives" class="ms-objectives" aria-label="Live Mission Objectives"></div>
+
+      <div class="ms-actions">
+        <button id="btn-launch-mission" type="button" class="ms-btn primary" title="Load this mission's city, climate, wind &amp; humidity preset">
+          ▶ Launch Mission
+        </button>
+        <button id="btn-mission-hint" type="button" class="ms-btn secondary" title="Show contextual urban climate engineering hint" aria-expanded="false">
+          ✦ Hint
+        </button>
+        <button id="btn-reset-mission" type="button" class="ms-btn ghost" title="Reset active mission back to untouched baseline">
+          ↺ Reset
+        </button>
+      </div>
+
+      <div id="ms-hint-box" class="ms-hint-box" style="display:none;" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- TOGGLEABLE CITY BLUEPRINT & GEOJSON FOOTPRINT I/O DRAWER (M14) -->
+  <section id="blueprint-drawer" class="hud-panel" aria-label="City Blueprint and GeoJSON Footprint Import Export">
+    <div class="bp-header">
+      <div class="bp-title-wrap">
+        <span class="bp-dot" aria-hidden="true"></span>
+        <span class="bp-title">BLUEPRINT &amp; GEOJSON I/O</span>
+      </div>
+      <div class="bp-header-right">
+        <span id="bp-active-meta" class="bp-meta-badge">Phoenix · 72×56</span>
+        <button id="btn-close-blueprint" class="route-mini-btn close" title="Close Blueprint I/O (I)">×</button>
+      </div>
+    </div>
+
+    <div class="bp-export-row">
+      <button id="btn-export-json" class="bp-action-btn primary" title="Download lossless AeroThermal Twin city state (.json)">
+        <span>⬇ Export Blueprint</span>
+        <span class="bp-ext">.json</span>
+      </button>
+      <button id="btn-export-geojson" class="bp-action-btn secondary" title="Download standard GeoJSON building footprints &amp; interventions (.geojson)">
+        <span>⬇ Export GeoJSON</span>
+        <span class="bp-ext">.geojson</span>
+      </button>
+    </div>
+
+    <button id="btn-open-poster-from-bp" type="button" class="bp-poster-launch-btn" title="Open High-Resolution Architectural SVG/PNG Poster &amp; Audit Report Exporter (P)">
+      <span>⊞ Export Poster &amp; Report</span>
+      <span class="bp-ext">SVG · 2×PNG · MD</span>
+    </button>
+
+    <div id="bp-dropzone" class="bp-dropzone" tabindex="0" role="button" aria-label="Drop or select a Blueprint JSON or GeoJSON file">
+      <input id="bp-file-input" type="file" accept=".json,.geojson,application/json,application/geo+json" hidden />
+      <div class="bp-drop-main">
+        <span class="bp-drop-icon" aria-hidden="true">⇵</span>
+        <div class="bp-drop-copy">
+          <div class="bp-drop-title">Drop <strong>.json</strong> Blueprint or <strong>.geojson</strong> Footprints</div>
+          <div class="bp-drop-sub">Auto-projects WGS84 / meters · parses height, building:levels, wood, water</div>
+        </div>
+        <button id="btn-pick-blueprint" type="button" class="bp-pick-btn">Browse…</button>
+      </div>
+    </div>
+
+    <div class="bp-samples-block">
+      <div class="sub-label">
+        <span>Instant Offline Sample GeoJSON Districts</span>
+        <span class="bp-sub-mono">1-Click Rasterize</span>
+      </div>
+      <div id="bp-sample-list" class="bp-sample-list"></div>
+    </div>
+
+    <div id="bp-status" class="bp-status neutral" role="status" aria-live="polite">
+      Ready — export current sculpted city or load any Blueprint / GeoJSON district.
+    </div>
+  </section>
+
+  <!-- LEFT FLOATING URBAN SCULPTOR DOCK -->
+  <aside id="sculptor-dock" class="hud-panel" aria-label="Urban Sculptor Brushes">
+    <div class="panel-heading">
+      <span>Sculptor Brushes</span>
+      <div class="heading-actions">
+        <button id="btn-undo" class="collapse-btn" title="Undo last stroke (Ctrl+Z)">↶ Undo</button>
+        <button id="btn-collapse-sculptor" class="collapse-btn" title="Collapse / Expand brushes">▾</button>
+      </div>
+    </div>
+    <div class="sculptor-body">
+      <div id="brush-list" class="brush-list"></div>
+      <div id="brush-desc" class="brush-desc-box">Paint directly onto the 3D city.</div>
+      <div class="size-row">
+        <div id="size-group" class="seg-group" role="group" aria-label="Brush size">
+          <button class="seg-btn" data-radius="0">1×1</button>
+          <button class="seg-btn active" data-radius="1">3×3</button>
+          <button class="seg-btn" data-radius="2">5×5</button>
+        </div>
+      </div>
+      <div class="sculptor-io-row">
+        <button id="btn-blueprint-io" class="blueprint-dock-btn" title="Import / Export City Blueprint JSON &amp; GeoJSON Footprints (I)" aria-expanded="false">
+          <span class="bp-btn-left"><span aria-hidden="true">⇵</span><span>Blueprint I/O</span></span>
+          <span class="brush-key">I</span>
+        </button>
+        <button id="btn-poster-dock" class="poster-dock-btn" title="Export High-Resolution Architectural SVG/PNG Poster &amp; Report (P)" aria-expanded="false">
+          <span class="bp-btn-left"><span aria-hidden="true">⊞</span><span>Poster</span></span>
+          <span class="brush-key">P</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT FLOATING ATMOSPHERE & WIND TUNNEL PANEL -->
+  <aside id="atmo-panel" class="hud-panel" aria-label="Atmosphere and Wind-Tunnel Controls">
+    <div class="panel-heading">
+      <span>Wind Tunnel &amp; View</span>
+      <button id="btn-collapse-atmo" class="collapse-btn" title="Collapse / Expand panel">▾</button>
+    </div>
+
+    <div class="atmo-body">
+      <div class="section-block">
+        <div class="sub-label"><span>Thermal &amp; Flow Layer</span></div>
+        <div id="layer-group" class="seg-group">
+          <button class="seg-btn active" data-layer="utci">UTCI</button>
+          <button class="seg-btn" data-layer="surface">Surf</button>
+          <button class="seg-btn" data-layer="wind">Wind</button>
+          <button class="seg-btn" data-layer="vorticity">Curl</button>
+          <button class="seg-btn" data-layer="aqi" title="Coupled Traffic PM2.5 / NOx &amp; US EPA AQI Smog Dispersion (A)">AQI</button>
+          <button class="seg-btn" data-layer="humidity" title="Dynamic Humidity Plume Transport &amp; Latent Vapor Coupling (H)">RH%</button>
+        </div>
+        <div class="sub-label traffic-label">
+          <span>Traffic Exhaust</span>
+          <span id="traffic-aqi-val" class="mono-val aqi-badge">AQI --</span>
+        </div>
+        <div id="traffic-group" class="seg-group" role="group" aria-label="Arterial Traffic Intensity">
+          <button class="seg-btn" data-traffic="calm" title="Low off-peak arterial traffic">Calm</button>
+          <button class="seg-btn active" data-traffic="rush" title="Commuter rush-hour arterial traffic">Rush</button>
+          <button class="seg-btn" data-traffic="peak" title="Gridlock peak street-canyon exhaust">Peak</button>
+        </div>
+        <div class="sub-label humidity-label">
+          <span>Ambient RH</span>
+          <span id="humidity-val" class="mono-val hum-badge">18% · Arid</span>
+        </div>
+        <input id="humidity-slider" type="range" min="10" max="95" step="1" value="18" aria-label="Ambient Relative Humidity Percent" />
+        <div id="humidity-preset-group" class="seg-group" role="group" aria-label="Ambient Humidity Presets">
+          <button class="seg-btn active" data-rh="18" title="Arid desert climate (18% RH · peak mist evaporative cooling)">Arid 18%</button>
+          <button class="seg-btn" data-rh="45" title="Mild temperate climate (45% RH · balanced transpiration)">Mild 45%</button>
+          <button class="seg-btn" data-rh="75" title="Humid tropical climate (75% RH · wet-bulb depression limits)">Humid 75%</button>
+        </div>
+        <div class="chip-grid">
+          <button id="tog-ribbons" class="toggle-chip active">Wind Ribbons</button>
+          <button id="tog-shadows" class="toggle-chip active">Cast Shadows</button>
+          <button id="tog-eddies" class="toggle-chip">Eddy Overlay</button>
+          <button id="tog-isotherms" class="toggle-chip active">Isotherms</button>
+          <button id="tog-plumes" class="toggle-chip active plume-chip" title="Toggle 3D Boussinesq rising thermal plumes &amp; cool downdraft wisps">
+            <span class="plume-dot" aria-hidden="true"></span>Thermal Plumes
+          </button>
+        </div>
+        <div class="sub-label altitude-label">
+          <span>Altitude Slice</span>
+          <span id="altitude-speed-val" class="mono-val">1.5m · --</span>
+        </div>
+        <div id="altitude-group" class="seg-group" role="group" aria-label="Stratified Altitude Slice">
+          <button class="seg-btn active" data-altitude="street">1.5m Street</button>
+          <button class="seg-btn" data-altitude="mid">15m Mid</button>
+          <button class="seg-btn" data-altitude="roof">35m Roof</button>
+        </div>
+        <button id="btn-canyon-slice" class="slice-dock-btn" title="Toggle 2D Vertical Cross-Section Canyon Slice Inspector (C)" aria-expanded="false">
+          <span class="bp-btn-left"><span aria-hidden="true">◫</span><span>Canyon Slice</span></span>
+          <span class="brush-key">C</span>
+        </button>
+        <div class="sub-label engine-label">
+          <span>LBM Engine</span>
+          <span id="engine-status-val" class="mono-val engine-badge">CPU · 72×56</span>
+        </div>
+        <div id="engine-group" class="seg-group" role="group" aria-label="LBM Fluid Solver Backend">
+          <button class="seg-btn active" data-engine="cpu" title="Deterministic CPU D2Q9 Smagorinsky-LES solver (72×56 grid)">CPU 72×56</button>
+          <button class="seg-btn" data-engine="gpu" title="WebGL2 MRT Float-Texture GPU D2Q9 solver (256×256 = 16× finer resolution · Shortcut G)">⚡ GPU 256²</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="sub-label">
+          <span>Inlet Wind Vector</span>
+          <span id="wind-speed-val" class="mono-val">4.8 m/s</span>
+        </div>
+        <div class="wind-rose-wrap">
+          <svg id="wind-rose" viewBox="0 0 80 80" aria-label="Interactive Compass Wind Rose">
+            <circle cx="40" cy="40" r="34" fill="rgba(7,12,22,0.8)" stroke="rgba(148,179,214,0.28)" stroke-width="1.2"/>
+            <circle cx="40" cy="40" r="22" fill="none" stroke="rgba(148,179,214,0.12)" stroke-dasharray="2 3"/>
+            <text x="40" y="13" text-anchor="middle" fill="#38bdf8" font-size="8.5" font-weight="700" font-family="monospace">N</text>
+            <text x="69" y="43" text-anchor="middle" fill="#647791" font-size="8" font-family="monospace">E</text>
+            <text x="40" y="72" text-anchor="middle" fill="#647791" font-size="8" font-family="monospace">S</text>
+            <text x="11" y="43" text-anchor="middle" fill="#647791" font-size="8" font-family="monospace">W</text>
+            <g id="wind-rose-arrow" transform="rotate(278 40 40)">
+              <line x1="40" y1="16" x2="40" y2="62" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+              <polygon points="40,66 35,55 45,55" fill="#38bdf8"/>
+              <circle cx="40" cy="17" r="3" fill="#e0f2fe"/>
+            </g>
+            <circle cx="40" cy="40" r="3" fill="#0b111d" stroke="#38bdf8" stroke-width="1.5"/>
+          </svg>
+          <div class="wind-readout">
+            <div id="wind-dir-val" class="wind-deg-big">WNW 278°</div>
+            <div class="wind-hint">Drag dial to spin wind</div>
+            <input id="wind-speed-slider" type="range" min="0.5" max="14.0" step="0.1" value="4.8" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="sub-label">
+          <span>Camera Tilt</span>
+          <span id="tilt-val" class="mono-val">2.5D Iso</span>
+        </div>
+        <input id="tilt-slider" type="range" min="0.38" max="1.0" step="0.01" value="0.54" />
+        <div class="seg-group">
+          <button id="btn-cam-iso" class="seg-btn active">Iso 3D</button>
+          <button id="btn-cam-plan" class="seg-btn">Plan 2D</button>
+          <button id="btn-cam-rot" class="seg-btn">Rot 90°</button>
+          <button id="btn-cam-reset" class="seg-btn">Fit</button>
+        </div>
+        <div class="cam-hint">Right-drag: orbit · Middle-drag: pan · Scroll: zoom</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- FLOATING THERMAL COLORBAR LEGEND -->
+  <div id="legend-box" class="hud-panel">
+    <div class="legend-header">
+      <span id="legend-title">UTCI Feels-Like</span>
+      <span id="legend-stress-badge" class="legend-stress-badge">Extreme Heat</span>
+      <span id="legend-unit">°C</span>
+    </div>
+    <div id="legend-bar" class="legend-bar"></div>
+    <div id="legend-labels" class="legend-labels"></div>
+  </div>
+
+  <!-- TOGGLEABLE 24-HOUR DIURNAL THERMAL SPARKLINES & HOURLY STRESS HISTOGRAM (M13) -->
+  <section id="diurnal-drawer" class="hud-panel" aria-label="24-Hour Diurnal Thermal Profile and Hourly Stress Histogram">
+    <div class="diurnal-header">
+      <div class="diurnal-title-wrap">
+        <span class="diurnal-dot" aria-hidden="true"></span>
+        <span class="diurnal-title">24H DIURNAL THERMAL PROFILE</span>
+        <span id="diurnal-hour-readout" class="diurnal-hour-readout">14:30 · Click chart to jump hour</span>
+      </div>
+      <div class="diurnal-header-right">
+        <div id="diurnal-metric-group" class="seg-group diurnal-metric-seg" role="group" aria-label="Diurnal UTCI Metric">
+          <button class="seg-btn active" data-metric="mean">Mean</button>
+          <button class="seg-btn" data-metric="peak">Peak</button>
+        </div>
+        <button id="btn-close-diurnal" class="route-mini-btn close" title="Close 24h Diurnal Profile (D)">×</button>
+      </div>
+    </div>
+
+    <div class="diurnal-kpi-strip" aria-label="24-Hour Diurnal KPIs">
+      <div class="diurnal-kpi">
+        <span class="diurnal-kpi-lbl">Cooling Saved</span>
+        <span id="diurnal-kpi-dh" class="diurnal-kpi-val neutral">0.0 °C·h</span>
+      </div>
+      <div class="diurnal-kpi">
+        <span id="diurnal-kpi-stress-lbl" class="diurnal-kpi-lbl">Peak Stress &gt;38°</span>
+        <span id="diurnal-kpi-stress" class="diurnal-kpi-val">--</span>
+      </div>
+      <div class="diurnal-kpi">
+        <span class="diurnal-kpi-lbl">Comfort 9–26°</span>
+        <span id="diurnal-kpi-comfort" class="diurnal-kpi-val">--</span>
+      </div>
+      <div class="diurnal-kpi">
+        <span class="diurnal-kpi-lbl">Peak Hour</span>
+        <span id="diurnal-kpi-peak" class="diurnal-kpi-val">--</span>
+      </div>
+    </div>
+
+    <div class="diurnal-chart-wrap">
+      <canvas id="diurnal-canvas" aria-label="24-Hour Baseline vs Treated UTCI Sparklines and Thermal Stress Stacked Histogram"></canvas>
+    </div>
+
+    <div class="diurnal-footer">
+      <div class="diurnal-curve-legend">
+        <span class="dleg-item"><span class="dleg-line base"></span>Baseline</span>
+        <span class="dleg-item"><span class="dleg-line cool"></span>Treated</span>
+        <span class="dleg-item"><span class="dleg-fill"></span>°C·h Saved</span>
+      </div>
+      <div class="diurnal-band-legend" aria-label="UTCI Stress Bands">
+        <span class="dband-item"><span class="dband-sw" style="background:#818cf8"></span>Ext Cold</span>
+        <span class="dband-item"><span class="dband-sw" style="background:#38bdf8"></span>Cold</span>
+        <span class="dband-item"><span class="dband-sw" style="background:#10b981"></span>Comfort</span>
+        <span class="dband-item"><span class="dband-sw" style="background:#eab308"></span>Mod</span>
+        <span class="dband-item"><span class="dband-sw" style="background:#f97316"></span>Strong</span>
+        <span class="dband-item"><span class="dband-sw" style="background:#f43f5e"></span>Ext Heat</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOGGLEABLE 2D VERTICAL CANYON SLICE INSPECTOR DRAWER (M15) -->
+  <section id="slice-drawer" class="hud-panel" aria-label="2D Vertical Cross-Section Canyon Slice Inspector">
+    <div class="slice-header">
+      <div class="slice-title-wrap">
+        <span class="slice-dot" aria-hidden="true"></span>
+        <span class="slice-title">CANYON VERTICAL SLICE</span>
+        <span id="slice-probe-readout" class="slice-probe-readout">X-Slice · 0–75m ABL · Hover profile to probe</span>
+      </div>
+      <div class="slice-header-right">
+        <div id="slice-axis-group" class="seg-group slice-axis-seg" role="group" aria-label="Transect Axis">
+          <button class="seg-btn active" data-axis="x" title="East–West Transect (West → East)">X-Slice E–W</button>
+          <button class="seg-btn" data-axis="y" title="North–South Transect (North → South)">Y-Slice N–S</button>
+        </div>
+        <button id="btn-close-slice" class="route-mini-btn close" title="Close Canyon Slice Inspector (C)">×</button>
+      </div>
+    </div>
+
+    <div class="slice-controls-row">
+      <div class="slice-pos-wrap">
+        <span id="slice-pos-lbl" class="slice-ctrl-lbl">Y = 114m</span>
+        <input id="slice-pos-slider" type="range" min="0" max="55" step="1" value="28" aria-label="Transect Cut Position" />
+      </div>
+      <div class="slice-overlay-chips" role="group" aria-label="Cross-Section Overlays">
+        <button id="slice-tog-vectors" class="slice-mini-chip active" title="Toggle 2D vertical wind vector arrows (u∥, w)">Vectors</button>
+        <button id="slice-tog-vortex" class="slice-mini-chip active" title="Toggle canyon vortex &amp; skimming-flow streamlines">Vortex</button>
+        <button id="slice-tog-sun" class="slice-mini-chip active" title="Toggle solar sun-ray shadow angle lines">Sun Rays</button>
+      </div>
+    </div>
+
+    <div class="slice-canvas-wrap">
+      <canvas id="slice-canvas" aria-label="2D Vertical Street-Canyon Thermal Plume, Wind Shear and Vortex Cross-Section"></canvas>
+    </div>
+
+    <div class="slice-footer">
+      <div class="slice-kpi-pills">
+        <span id="slice-kpi-roof" class="slice-kpi-pill cyan">Roof --</span>
+        <span id="slice-kpi-street" class="slice-kpi-pill">Street --</span>
+        <span id="slice-kpi-up" class="slice-kpi-pill warm">Up ↑--</span>
+        <span id="slice-kpi-down" class="slice-kpi-pill cool">Down ↓--</span>
+        <span id="slice-kpi-temp" class="slice-kpi-pill">Air --</span>
+      </div>
+      <div class="slice-legend">
+        <span class="sleg-item"><span class="sleg-sw heat"></span>Heat Plume</span>
+        <span class="sleg-item"><span class="sleg-sw cool"></span>Cool Pocket</span>
+        <span class="sleg-item"><span class="sleg-sw vort"></span>Vortex</span>
+        <span class="sleg-item"><span class="sleg-sw sun"></span>Sun Rays</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTTOM SEASONAL MATRIX & 24-HOUR DIURNAL TIMELINE -->
+  <footer id="timeline-bar" class="hud-panel" aria-label="Seasonal Climate Matrix and 24-Hour Diurnal Solar Cycle">
+    <div class="climate-strip">
+      <div id="climate-pills" class="climate-pills" role="group" aria-label="Climate Scenario Matrix"></div>
+      <div class="doy-control" aria-label="Calendar Day of Year">
+        <button id="btn-doy-prev" class="doy-step-btn" title="Step back 15 calendar days" aria-label="Previous 15 days">‹</button>
+        <span id="doy-readout" class="doy-readout" title="Calendar Date and Day of Year (1–365)">
+          <span id="doy-date">Jun 21</span><span id="doy-num" class="doy-num"> · D172</span>
+        </span>
+        <button id="btn-doy-next" class="doy-step-btn" title="Step forward 15 calendar days" aria-label="Next 15 days">›</button>
+        <input id="doy-slider" type="range" min="1" max="365" step="1" value="172" aria-label="Calendar Day of Year (1 to 365)" />
+      </div>
+    </div>
+
+    <div class="diurnal-row">
+      <button id="btn-play" class="play-btn" title="Play / Pause 24-hour diurnal time-lapse (Space)">
+        <svg id="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="7,4 20,12 7,20"/>
+        </svg>
+      </button>
+
+      <div class="timeline-track-wrap">
+        <input id="solar-slider" type="range" min="0" max="24" step="0.05" value="14.5" aria-label="Local Solar Time" />
+        <div class="timeline-ticks">
+          <span>00:00</span>
+          <span class="tick-mid">06:00 Dawn</span>
+          <span>12:00<span class="tick-mid"> Noon</span></span>
+          <span class="tick-mid">15:00 Peak</span>
+          <span class="tick-mid">18:00 Dusk</span>
+          <span>24:00</span>
+        </div>
+      </div>
+
+      <div class="solar-telemetry">
+        <div id="solar-clock" class="solar-clock">14:30</div>
+        <div class="solar-sub-grid">
+          <span id="solar-angles">El 64° · Az 238°</span>
+          <span id="solar-ghi">GHI 862 W/m²</span>
+        </div>
+      </div>
+
+      <button id="btn-diurnal-profile" class="diurnal-toggle-btn" title="Toggle 24-Hour Diurnal Thermal Sparklines &amp; Hourly Stress Histogram (D)" aria-expanded="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M2.5 16.5C5.5 16.5 7 9.5 11.5 9.5C15.5 9.5 17 14 21.5 12" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="2.5 2" stroke-linecap="round"/>
+          <path d="M2.5 17.5C6 17.5 8 12.5 12 12.5C16 12.5 18 16 21.5 14.5" stroke="#22d3ee" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M3 20.5h18" stroke="rgba(148,179,214,0.45)" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span class="diurnal-btn-label">24h<span class="diurnal-btn-ext"> Profile</span></span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- CURSOR UTCI MICRO-PROBE -->
+  <div id="micro-probe" role="status" aria-live="off">
+    <div class="probe-header">
+      <span id="probe-surface" class="probe-surface">Dark Asphalt</span>
+      <span id="probe-sun" class="probe-sun-pill sunlit">Sunlit</span>
+    </div>
+    <div class="probe-utci-row">
+      <div>
+        <div class="probe-stat-lbl">UTCI Feels-Like</div>
+        <div id="probe-utci" class="probe-utci-val">47.6°C</div>
+      </div>
+      <span id="probe-stress" class="probe-stress-tag">Extreme Heat</span>
+    </div>
+    <div class="probe-grid">
+      <div class="probe-stat">
+        <span class="probe-stat-lbl">Air Temp</span>
+        <span id="probe-air" class="probe-stat-val">40.8°C</span>
+      </div>
+      <div class="probe-stat">
+        <span class="probe-stat-lbl">Radiant (MRT)</span>
+        <span id="probe-mrt" class="probe-stat-val">63.2°C</span>
+      </div>
+      <div class="probe-stat">
+        <span id="probe-wind-lbl" class="probe-stat-lbl">Wind (1.5m)</span>
+        <span id="probe-wind" class="probe-stat-val">3.4 m/s</span>
+      </div>
+      <div class="probe-stat">
+        <span class="probe-stat-lbl">Plume (w)</span>
+        <span id="probe-plume" class="probe-stat-val">+0.9 m/s</span>
+      </div>
+      <div class="probe-stat">
+        <span class="probe-stat-lbl">Surface Temp</span>
+        <span id="probe-surf" class="probe-stat-val">61.0°C</span>
+      </div>
+      <div class="probe-stat">
+        <span class="probe-stat-lbl">Sky View (SVF)</span>
+        <span id="probe-svf" class="probe-stat-val">0.85</span>
+      </div>
+    </div>
+    <div class="probe-hum-row">
+      <div class="probe-hum-stat">
+        <span class="probe-stat-lbl">RH %</span>
+        <span id="probe-rh" class="probe-stat-val">--</span>
+      </div>
+      <div class="probe-hum-stat">
+        <span class="probe-stat-lbl">Dew Pt</span>
+        <span id="probe-dew" class="probe-stat-val">--</span>
+      </div>
+      <div class="probe-hum-stat">
+        <span class="probe-stat-lbl">Wet-Bulb</span>
+        <span id="probe-wetbulb" class="probe-stat-val">--</span>
+      </div>
+    </div>
+    <div class="probe-aq-row">
+      <div class="probe-aq-stat">
+        <span class="probe-stat-lbl">PM2.5</span>
+        <span id="probe-pm25" class="probe-stat-val">--</span>
+      </div>
+      <div class="probe-aq-stat">
+        <span class="probe-stat-lbl">NOx</span>
+        <span id="probe-nox" class="probe-stat-val">--</span>
+      </div>
+      <div class="probe-aq-badge-wrap">
+        <span class="probe-stat-lbl">EPA AQI</span>
+        <span id="probe-aqi" class="probe-aqi-tag">--</span>
+      </div>
+    </div>
+    <div id="probe-delta-bar" class="probe-delta-bar" style="display:none;">
+      <span id="probe-delta-lbl" style="color:var(--text-muted)">Δ vs Baseline</span>
+      <span id="probe-delta-val" style="font-weight:700">--</span>
+    </div>
+  </div>
+
+  <!-- HIGH-RESOLUTION ARCHITECTURAL POSTER & ENGINEERING REPORT EXPORTER MODAL (M20) -->
+  <div id="poster-modal-backdrop" class="poster-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="poster-modal-title" aria-hidden="true">
+    <section id="poster-modal" class="hud-panel poster-modal">
+      <div class="poster-modal-header">
+        <div class="poster-title-wrap">
+          <span class="poster-dot" aria-hidden="true"></span>
+          <span id="poster-modal-title" class="poster-title">ARCHITECTURAL POSTER &amp; AUDIT REPORT</span>
+          <span id="poster-meta-badge" class="poster-meta-badge">Phoenix Plaza · 1600×1000</span>
+        </div>
+        <div class="poster-controls-right">
+          <div id="poster-theme-group" class="seg-group poster-seg" role="group" aria-label="Poster Theme">
+            <button type="button" class="seg-btn active" data-theme="dark" title="Dark Obsidian Presentation Sheet">Dark Obsidian</button>
+            <button type="button" class="seg-btn" data-theme="print" title="Light Architectural Print Sheet">Light Print</button>
+          </div>
+          <div id="poster-layer-group" class="seg-group poster-seg" role="group" aria-label="Poster Map Layer">
+            <button type="button" class="seg-btn active" data-poster-layer="utci" title="Thermal UTCI Plan Map">UTCI</button>
+            <button type="button" class="seg-btn" data-poster-layer="aqi" title="EPA AQI / PM2.5 Plan Map">AQI</button>
+            <button type="button" class="seg-btn" data-poster-layer="humidity" title="Relative Humidity RH% Plan Map">RH%</button>
+          </div>
+          <button id="btn-close-poster" type="button" class="route-mini-btn close" title="Close Exporter (Esc)">×</button>
+        </div>
+      </div>
+
+      <div id="poster-preview-wrap" class="poster-preview-wrap dark">
+        <div id="poster-preview-stage" class="poster-preview-stage" aria-label="Live Inline Vector SVG Poster Preview"></div>
+      </div>
+
+      <div class="poster-modal-footer">
+        <div id="poster-status" class="poster-status" role="status" aria-live="polite">
+          Ready — 1600×1000 self-contained vector poster (0 external assets).
+        </div>
+        <div class="poster-export-actions">
+          <button id="btn-dl-poster-svg" type="button" class="poster-dl-btn primary" title="Download crisp 1600×1000 architectural vector poster (.svg)">
+            ⬇ Download SVG Poster
+          </button>
+          <button id="btn-dl-poster-png" type="button" class="poster-dl-btn cyan" title="Composite live 3D isometric scene + title banner &amp; KPI strip at 2× resolution (.png)">
+            ⬇ Download 2× PNG
+          </button>
+          <button id="btn-dl-poster-md" type="button" class="poster-dl-btn amber" title="Download complete executive urban climate engineering audit (.md)">
+            ⬇ Download Markdown Report
+          </button>
+          <button id="btn-copy-poster-md" type="button" class="poster-dl-btn ghost" title="Copy Markdown engineering audit report to clipboard">
+            ⧉ Copy MD
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

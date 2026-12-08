@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LumenForge — Real-Time Spectral Optical Bench &amp; Virtual Lens Foundry</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Precision Header Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 1.5L14 13H2L8 1.5Z" stroke="#5ef2c8" stroke-width="1.35" fill="rgba(94,242,200,0.12)" />
+            <path d="M1 8.5L6.2 7.2L10.6 7.8L15 5.2" stroke="#ffd55a" stroke-width="1.15" stroke-linecap="round" />
+            <path d="M10.6 7.8L15 8.5" stroke="#58b4ff" stroke-width="1.15" stroke-linecap="round" />
+            <path d="M10.6 7.8L15 11.4" stroke="#ff5e6c" stroke-width="1.15" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">LUMENFORGE</div>
+          <div class="brand-sub">Spectral Optical Bench · Lens Foundry</div>
+        </div>
+      </div>
+
+      <nav class="preset-pills" id="preset-pills" aria-label="Optical Presets"></nav>
+
+      <div class="topbar-right">
+        <div class="segmented" role="group" aria-label="Coating and Split Compare">
+          <button class="seg-btn active" id="cmp-primary">Coated / Preset</button>
+          <button class="seg-btn" id="cmp-alt">Uncoated</button>
+          <button class="seg-btn" id="cmp-split">Split AR</button>
+        </div>
+        <button class="action-btn" id="btn-autofocus" title="Snap CMOS sensor plane to analytical best focus">Auto-Focus</button>
+        <button class="action-btn" id="btn-reset-view" title="Reset optical bench zoom and framing">Reframe</button>
+        <button class="action-btn action-btn-zmx" id="btn-zmx-io" title="Import or Export Zemax (.zmx) &amp; Optical Prescription JSON">.ZMX I/O</button>
+      </div>
+    </header>
+
+    <!-- Secondary Beam & Spectral Controls Strip -->
+    <div class="subbar">
+      <div class="subbar-group">
+        <div class="segmented" role="group" aria-label="Light Source Type">
+          <button class="seg-btn active" data-source-type="collimated">Collimated</button>
+          <button class="seg-btn" data-source-type="point">Point</button>
+          <button class="seg-btn" data-source-type="off-axis">Off-Axis</button>
+        </div>
+
+        <div class="ctrl-inline">
+          <label for="ctrl-angle">Angle</label>
+          <input type="range" id="ctrl-angle" min="-20" max="20" step="0.5" value="0" />
+          <span class="ctrl-val" id="val-angle">0.0°</span>
+        </div>
+
+        <div class="ctrl-inline">
+          <label for="ctrl-beam">Beam</label>
+          <input type="range" id="ctrl-beam" min="6" max="46" step="1" value="38" />
+          <span class="ctrl-val" id="val-beam">38mm</span>
+        </div>
+
+        <div class="ctrl-inline">
+          <label for="ctrl-rays">Rays</label>
+          <input type="range" id="ctrl-rays" min="7" max="41" step="2" value="25" />
+          <span class="ctrl-val" id="val-rays">25</span>
+        </div>
+
+        <div class="ctrl-inline">
+          <label for="ctrl-wavelengths">Spectrum</label>
+          <input type="range" id="ctrl-wavelengths" min="9" max="15" step="2" value="11" />
+          <span class="ctrl-val" id="val-wavelengths">11λ</span>
+        </div>
+      </div>
+
+      <div class="subbar-group">
+        <label class="check-inline" title="WebGL2 floating-point HDR photon density caustic accumulator (auto-falls back to Canvas2D)">
+          <input type="checkbox" id="ctrl-hdr-caustics" checked />
+          <span id="label-hdr-caustics">HDR Caustics</span>
+        </label>
+
+        <div class="ctrl-inline ctrl-compact">
+          <label for="ctrl-exposure">Exp</label>
+          <input type="range" id="ctrl-exposure" min="0.25" max="3.0" step="0.05" value="1.0" />
+          <span class="ctrl-val" id="val-exposure">1.00×</span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="HDR Tone Mapper">
+          <button class="seg-btn active" data-tonemap="aces">ACES</button>
+          <button class="seg-btn" data-tonemap="reinhard">Reinhard</button>
+        </div>
+
+        <span class="subbar-sep" aria-hidden="true"></span>
+
+        <label class="check-inline">
+          <input type="checkbox" id="ctrl-ghosts" checked />
+          Ghosts
+        </label>
+        <label class="check-inline">
+          <input type="checkbox" id="ctrl-ghost-boost" />
+          Boost AR
+        </label>
+        <label class="check-inline" title="Overlay 3D out-of-plane skew-ray fan and Tangential/Sagittal focus markers on bench">
+          <input type="checkbox" id="ctrl-skew-fan" />
+          3D Skew
+        </label>
+
+        <span class="subbar-sep" aria-hidden="true"></span>
+
+        <button class="subbar-grin-btn" id="btn-grin-preset" type="button" title="Load RK4 Gradient-Index (SELFOC Rod, Desert Inferior Mirage &amp; Arctic Superior Fata Morgana) Optical Bench">GRIN / Mirage</button>
+      </div>
+    </div>
+
+    <!-- Main Optical Bench + Right Diagnostics Dock -->
+    <main class="workspace">
+      <section class="bench-stage" aria-label="Interactive Spectral Optical Bench">
+        <canvas id="bench-canvas"></canvas>
+        <div class="bench-hud-top">
+          <div class="hud-caption">
+            <div class="hud-subtitle" id="preset-subtitle">Loading optical prescription...</div>
+            <div class="hud-hint">Drag glass elements or CMOS sensor plane · Scroll to zoom · Drag background to pan · Double-click to reframe</div>
+          </div>
+          <div class="hud-stats" id="bench-hud-stats">0 rays</div>
+        </div>
+      </section>
+
+      <aside class="dock" aria-label="Virtual Camera Sensor and Optical Diagnostics">
+        <!-- Virtual Camera Sensor & Spatially-Varying GPU Lens Camera (M18) -->
+        <div class="card">
+          <div class="card-head cam-card-head">
+            <span class="card-title">Virtual Sensor · Live Bokeh PSF</span>
+            <div class="cam-head-actions">
+              <input type="file" id="camera-photo-input" class="hidden cam-file-input" hidden accept="image/*" />
+              <button class="mini-btn cam-upload-btn" id="btn-photo-upload" type="button" title="Upload any local photograph (JPEG/PNG/WebP) — 100% offline GPU lens convolution">Upload Photo</button>
+              <button class="mini-btn cam-expand-btn" id="btn-camera-expand" type="button" title="Open expandable Cinema Lens Preview modal" aria-label="Expand Cinema Lens Preview">⤢</button>
+            </div>
+          </div>
+
+          <div class="cam-scene-row">
+            <div class="segmented cam-scene-seg" role="group" aria-label="Target Scene">
+              <button class="seg-btn active" type="button" data-bokeh-scene="night-city">Night</button>
+              <button class="seg-btn" type="button" data-bokeh-scene="starfield">Stars</button>
+              <button class="seg-btn" type="button" data-bokeh-scene="iso-chart">ISO Chart</button>
+              <button class="seg-btn" type="button" data-bokeh-scene="photo">Photo</button>
+            </div>
+            <span class="cam-scene-meta" id="cam-scene-meta" title="Active camera convolution backend &amp; photo source">GL2 · Live</span>
+          </div>
+
+          <div class="bokeh-wrap" id="bokeh-drop-zone" title="Drag &amp; drop any local photo here, or drag horizontally to move Raw/Lens split">
+            <canvas id="bokeh-canvas"></canvas>
+            <div class="bokeh-drop-overlay" aria-hidden="true">Drop Photo · Local GPU Lens Sim</div>
+          </div>
+
+          <div class="cam-split-row">
+            <div class="ctrl-inline cam-split-ctrl">
+              <label for="ctrl-cam-split">Split</label>
+              <input type="range" id="ctrl-cam-split" min="0" max="100" step="1" value="0" aria-label="Raw vs Through-Lens Split Screen Position" />
+              <span class="ctrl-val" id="val-cam-split">Lens</span>
+            </div>
+            <button class="mini-btn cam-split-toggle" id="btn-cam-split-toggle" type="button" title="Toggle 50/50 Raw vs. Through-Lens split comparison">50/50</button>
+          </div>
+
+          <div class="bokeh-footer">
+            <div class="ctrl-inline">
+              <label for="ctrl-blades">Iris Blades</label>
+              <input type="range" id="ctrl-blades" min="5" max="13" step="1" value="9" />
+              <span class="ctrl-val" id="val-blades">9</span>
+            </div>
+            <button class="mini-btn" id="btn-bokeh-focus" type="button">Snap Best Focus</button>
+          </div>
+
+          <div class="cam-field-strip" aria-label="Spatially-Varying Lens Field Telemetry">
+            <div class="cam-field-cell">
+              <span class="cam-f-lbl">Distortion</span>
+              <span class="cam-f-val" id="cam-val-dist">0.0%</span>
+            </div>
+            <div class="cam-field-cell">
+              <span class="cam-f-lbl">Corner Vig</span>
+              <span class="cam-f-val" id="cam-val-vig">100%</span>
+            </div>
+            <div class="cam-field-cell">
+              <span class="cam-f-lbl">Lat CA (R–B)</span>
+              <span class="cam-f-val" id="cam-val-lca">0 μm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optical Telemetry Strip -->
+        <div class="telemetry-grid">
+          <div class="tel-cell">
+            <div class="tel-label">Paraxial EFL</div>
+            <div class="tel-value accent" id="tel-efl">—</div>
+          </div>
+          <div class="tel-cell">
+            <div class="tel-label">Aperture f/#</div>
+            <div class="tel-value" id="tel-fnum">—</div>
+          </div>
+          <div class="tel-cell">
+            <div class="tel-label">RMS Spot</div>
+            <div class="tel-value" id="tel-spot">—</div>
+          </div>
+          <div class="tel-cell">
+            <div class="tel-label">LCA (F–C)</div>
+            <div class="tel-value" id="tel-lca">—</div>
+          </div>
+          <div class="tel-cell">
+            <div class="tel-label">MTF50</div>
+            <div class="tel-value accent" id="tel-mtf">—</div>
+          </div>
+          <div class="tel-cell">
+            <div class="tel-label">Transmission</div>
+            <div class="tel-value" id="tel-trans">—</div>
+          </div>
+        </div>
+
+        <!-- Live Optical Diagnostic Plots -->
+        <div class="card">
+          <div class="card-head diag-head">
+            <span class="card-title">Diagnostics</span>
+            <div class="segmented diag-tabs" role="group" aria-label="Optical Diagnostics View">
+              <button class="seg-btn active" data-diag-tab="overview">All</button>
+              <button class="seg-btn" data-diag-tab="spot">Spot</button>
+              <button class="seg-btn" data-diag-tab="astig">Astig</button>
+              <button class="seg-btn" data-diag-tab="lca">LCA</button>
+              <button class="seg-btn" data-diag-tab="mtf">MTF</button>
+              <button class="seg-btn" data-diag-tab="wave-psf">Wave</button>
+              <button class="seg-btn" data-diag-tab="seidel">Seidel</button>
+            </div>
+          </div>
+
+          <div class="diag-field-bar" id="diag-field-bar">
+            <span class="diag-field-label">3D Field θ</span>
+            <div class="segmented" role="group" aria-label="3D Skew Field Angle">
+              <button class="seg-btn active" data-field-deg="0">0°</button>
+              <button class="seg-btn" data-field-deg="7">7°</button>
+              <button class="seg-btn" data-field-deg="14">14°</button>
+            </div>
+            <span class="diag-field-meta" id="diag-field-meta">Vig 0% · ΔTS —</span>
+          </div>
+
+          <div class="diag-panel" data-diag-panel="overview">
+            <div class="plots-pair">
+              <div class="plot-box">
+                <div class="plot-label">3D Spot Diagram</div>
+                <canvas class="plot-canvas" id="spot-canvas"></canvas>
+              </div>
+              <div class="plot-box">
+                <div class="plot-label">Chromatic LCA (λ)</div>
+                <canvas class="plot-canvas" id="lca-canvas"></canvas>
+              </div>
+            </div>
+            <div class="plot-box">
+              <div class="plot-label">MTF (T vs S) vs. Diffraction Limit</div>
+              <canvas class="plot-canvas mtf" id="mtf-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="diag-panel hidden" data-diag-panel="spot">
+            <div class="plot-box">
+              <div class="plot-label">Multi-Field 3D Skew Spot (0° · 7° · 14°) &amp; Cat's-Eye Pupil</div>
+              <canvas class="plot-canvas tall" id="spot-multi-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="diag-panel hidden" data-diag-panel="astig">
+            <div class="plot-box">
+              <div class="plot-label">Field Curvature &amp; Astigmatism · Z_T(θ) vs Z_S(θ) vs Petzval</div>
+              <canvas class="plot-canvas tall" id="astig-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="diag-panel hidden" data-diag-panel="lca">
+            <div class="plot-box">
+              <div class="plot-label">Longitudinal Chromatic Aberration (420–680 nm)</div>
+              <canvas class="plot-canvas tall" id="lca-full-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="diag-panel hidden" data-diag-panel="mtf">
+            <div class="plot-box">
+              <div class="plot-label">Sagittal vs. Tangential MTF (0–100 lp/mm)</div>
+              <canvas class="plot-canvas tall" id="mtf-full-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- M13: Wave-Optics 2D FFT Fraunhofer Diffraction PSF & Airy Patterns -->
+          <div class="diag-panel hidden" data-diag-panel="wave-psf">
+            <div class="wave-ctrl-row">
+              <div class="segmented wave-seg" role="group" aria-label="Pupil Aperture Geometry">
+                <button class="seg-btn active" data-wave-shape="polygon" title="N-Blade polygonal iris stop (starburst diffraction spikes)">Iris N</button>
+                <button class="seg-btn" data-wave-shape="circle" title="Clear circular pupil (textbook Bessel Airy disk rings)">Circle</button>
+                <button class="seg-btn" data-wave-shape="annular" title="Catadioptric annular central obstruction (ε=36%)">Annular</button>
+              </div>
+              <div class="segmented wave-seg" role="group" aria-label="Aperture Stop-Down Mode">
+                <button class="seg-btn active" data-wave-stop="live" title="Evaluate wave-optics PSF at the live lens f-number">Live f/#</button>
+                <button class="seg-btn" data-wave-stop="stopped" title="Stop down to f/8 diffraction-limited aperture to inspect Airy rings &amp; starburst spikes">f/8 Limit</button>
+              </div>
+            </div>
+
+            <div class="plots-pair">
+              <div class="plot-box">
+                <div class="plot-label">2D Diffraction PSF (RGB)</div>
+                <canvas class="plot-canvas wave-square" id="wave-psf-canvas"></canvas>
+              </div>
+              <div class="plot-box">
+                <div class="plot-label">Pupil OPD Phase (<span class="no-upper">λ</span>)</div>
+                <canvas class="plot-canvas wave-square" id="wave-opd-canvas"></canvas>
+              </div>
+            </div>
+
+            <div class="wave-metrics">
+              <div class="wave-metric">
+                <span class="wave-m-lbl">Strehl Ratio</span>
+                <span class="wave-m-val accent" id="wave-val-strehl">—</span>
+              </div>
+              <div class="wave-metric">
+                <span class="wave-m-lbl">Airy 1.22<span class="no-upper">λf/#</span></span>
+                <span class="wave-m-val" id="wave-val-airy">—</span>
+              </div>
+              <div class="wave-metric">
+                <span class="wave-m-lbl">RMS OPD</span>
+                <span class="wave-m-val" id="wave-val-rms">—</span>
+              </div>
+              <div class="wave-metric">
+                <span class="wave-m-lbl" id="wave-lbl-stop">Stop f/8 Limit</span>
+                <span class="wave-m-val" id="wave-val-stop">—</span>
+              </div>
+            </div>
+
+            <div class="plot-box">
+              <div class="plot-label">Wave-Optics MTF |FFT(PSF)| vs. Diffraction Limit</div>
+              <canvas class="plot-canvas mtf" id="wave-mtf-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- M19: Third-Order Seidel Surface Breakdown & Polychromatic Transverse Ray Fans -->
+          <div class="diag-panel hidden" data-diag-panel="seidel">
+            <div class="seidel-ctrl-row">
+              <div class="seidel-legend" id="seidel-legend" role="group" aria-label="Filter Seidel Aberration Term">
+                <button class="seidel-chip active" type="button" data-seidel-term="all" title="Show all 7 Seidel + chromatic terms">All</button>
+                <button class="seidel-chip" type="button" data-seidel-term="S1" title="Isolate S₁ Spherical Aberration"><span class="sd-dot" style="background:#58b4ff"></span>S₁</button>
+                <button class="seidel-chip" type="button" data-seidel-term="S2" title="Isolate S₂ Coma"><span class="sd-dot" style="background:#5ef2c8"></span>S₂</button>
+                <button class="seidel-chip" type="button" data-seidel-term="S3" title="Isolate S₃ Astigmatism"><span class="sd-dot" style="background:#ffbe66"></span>S₃</button>
+                <button class="seidel-chip" type="button" data-seidel-term="S4" title="Isolate S₄ Petzval Curvature"><span class="sd-dot" style="background:#b48cff"></span>S₄</button>
+                <button class="seidel-chip" type="button" data-seidel-term="S5" title="Isolate S₅ Distortion"><span class="sd-dot" style="background:#ff6b8b"></span>S₅</button>
+                <button class="seidel-chip" type="button" data-seidel-term="CL" title="Isolate Cₗ Axial Color"><span class="sd-dot" style="background:#64f078"></span>Cₗ</button>
+                <button class="seidel-chip" type="button" data-seidel-term="CT" title="Isolate Cₜ Lateral Color"><span class="sd-dot" style="background:#ff8d4d"></span>Cₜ</button>
+              </div>
+              <div class="segmented seidel-unit-seg" role="group" aria-label="Seidel Coefficient Units">
+                <button class="seg-btn active" type="button" data-seidel-unit="seidel" title="Classic Welford / Zemax Seidel sums (mm)">mm</button>
+                <button class="seg-btn" type="button" data-seidel-unit="waves" title="Wavefront aberration equivalent (waves λ)">λ</button>
+              </div>
+            </div>
+
+            <div class="plot-box">
+              <div class="plot-label">Seidel Surface Breakdown &amp; Total (<span class="no-upper">Σ</span>)</div>
+              <canvas class="plot-canvas seidel-bar" id="seidel-bar-canvas" title="Hover any surface column (S1..SN or Σ) to inspect exact 7-term aberration cancellation"></canvas>
+            </div>
+
+            <div class="seidel-summary-box" id="seidel-summary-box">
+              <div class="seidel-summary-head">
+                <span class="seidel-summary-who" id="seidel-summary-who">Σ System Total</span>
+                <span class="seidel-summary-meta" id="seidel-summary-meta">Dist 0.0% · Pz —</span>
+              </div>
+              <div class="seidel-summary-grid" id="seidel-summary-grid">
+                <span class="sd-kv"><i class="sd-dot" style="background:#58b4ff"></i>S₁ <b id="sd-val-S1">—</b></span>
+                <span class="sd-kv"><i class="sd-dot" style="background:#5ef2c8"></i>S₂ <b id="sd-val-S2">—</b></span>
+                <span class="sd-kv"><i class="sd-dot" style="background:#ffbe66"></i>S₃ <b id="sd-val-S3">—</b></span>
+                <span class="sd-kv"><i class="sd-dot" style="background:#b48cff"></i>S₄ <b id="sd-val-S4">—</b></span>
+                <span class="sd-kv"><i class="sd-dot" style="background:#ff6b8b"></i>S₅ <b id="sd-val-S5">—</b></span>
+                <span class="sd-kv"><i class="sd-dot" style="background:#64f078"></i>Cₗ <b id="sd-val-CL">—</b></span>
+                <span class="sd-kv"><i class="sd-dot" style="background:#ff8d4d"></i>Cₜ <b id="sd-val-CT">—</b></span>
+              </div>
+            </div>
+
+            <div class="plots-pair">
+              <div class="plot-box">
+                <div class="plot-label">Tangential (<span class="no-upper">Δy vs Py</span>)</div>
+                <canvas class="plot-canvas rayfan" id="rayfan-tan-canvas"></canvas>
+              </div>
+              <div class="plot-box">
+                <div class="plot-label">Sagittal (<span class="no-upper">Δx vs Px</span>)</div>
+                <canvas class="plot-canvas rayfan" id="rayfan-sag-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optical Element Foundry Inspector -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Lens Foundry · Element Editor</span>
+            <div class="add-strip">
+              <button class="mini-btn" data-add-element="lens">+Lens</button>
+              <button class="mini-btn" data-add-element="doublet">+Doublet</button>
+              <button class="mini-btn" data-add-element="prism">+Prism</button>
+              <button class="mini-btn" data-add-element="aperture">+Iris</button>
+              <button class="mini-btn" data-add-element="mirror">+Mirror</button>
+              <button class="mini-btn mini-btn-doe" data-add-element="grating" title="Add Transmission/Reflection Diffraction Grating">+Grating</button>
+              <button class="mini-btn mini-btn-doe" data-add-element="zoneplate" title="Add Fresnel Zone Plate / Diffractive Phase Lens (DOE)">+Zone Plate</button>
+              <button class="mini-btn mini-btn-grin" data-add-element="grin" title="Add Gradient-Index (GRIN) SELFOC Rod or Thermal Atmospheric Mirage Slab">+GRIN</button>
+            </div>
+          </div>
+
+          <!-- M12: Automatic Damped Least-Squares (DLS) Lens Optimizer -->
+          <div class="dls-card" id="dls-card">
+            <div class="dls-head">
+              <button class="dls-toggle-btn" id="btn-dls-toggle" type="button" aria-expanded="true" aria-controls="dls-body">
+                <span class="dls-chevron" id="dls-chevron">▾</span>
+                <span class="dls-title">Auto DLS Optimizer</span>
+                <span class="dls-badge" id="dls-iter-badge">LM · Ready</span>
+              </button>
+              <button class="dls-run-mini" id="btn-dls-quick" type="button" title="Run Automatic Damped Least-Squares (Levenberg-Marquardt) Lens Optimizer">DLS Optimize</button>
+            </div>
+
+            <div class="dls-body" id="dls-body">
+              <div class="dls-presets" role="group" aria-label="DLS Merit Target">
+                <button class="dls-preset-btn active" type="button" data-dls-preset="achromat" title="Minimize on-axis &amp; 7° RMS spot radius + Fraunhofer F–C chromatic aberration">Spot + Color</button>
+                <button class="dls-preset-btn" type="button" data-dls-preset="wide-field" title="Optimize 0°/7°/12° wide-field sharpness &amp; sagittal/tangential astigmatism">Wide-Field</button>
+                <button class="dls-preset-btn" type="button" data-dls-preset="ultra-compact" title="Compact total track length while preserving EFL &amp; clearances">Ultra-Compact</button>
+              </div>
+
+              <div class="dls-config-row">
+                <div class="dls-efl-group">
+                  <label for="dls-target-efl">Target EFL</label>
+                  <input type="number" id="dls-target-efl" class="dls-efl-input" step="0.5" min="10" max="400" value="50.0" />
+                  <span class="dls-unit">mm</span>
+                </div>
+                <label class="dls-check" title="Optimize inter-element air spacings along rail">
+                  <input type="checkbox" id="dls-opt-spacings" checked />
+                  Gaps
+                </label>
+                <label class="dls-check" title="Also optimize conic k &amp; 4th-order A4 asphere terms">
+                  <input type="checkbox" id="dls-opt-asph" />
+                  k/A₄
+                </label>
+              </div>
+
+              <div class="dls-spark-wrap">
+                <canvas id="dls-spark-canvas" class="dls-spark-canvas"></canvas>
+              </div>
+
+              <div class="dls-metrics" id="dls-metrics">
+                <div class="dls-metric">
+                  <span class="dls-m-lbl">RMS Spot</span>
+                  <span class="dls-m-val" id="dls-val-spot">—</span>
+                </div>
+                <div class="dls-metric">
+                  <span class="dls-m-lbl">LCA (F–C)</span>
+                  <span class="dls-m-val" id="dls-val-lca">—</span>
+                </div>
+                <div class="dls-metric">
+                  <span class="dls-m-lbl">Merit Δ</span>
+                  <span class="dls-m-val accent" id="dls-val-merit">—</span>
+                </div>
+              </div>
+
+              <div class="dls-actions">
+                <button class="dls-primary-btn" id="btn-dls-run" type="button">Run DLS Optimize</button>
+                <button class="mini-btn" id="btn-dls-undo" type="button" disabled title="Revert all lens surfaces and sensor plane before optimization">Undo / Revert</button>
+              </div>
+
+              <div class="dls-status hidden" id="dls-status"></div>
+            </div>
+          </div>
+
+          <!-- M14: Multi-Layer Thin-Film Coating Stack Designer (2x2 Abeles Matrix) -->
+          <div class="coat-card" id="coat-card">
+            <div class="coat-head">
+              <button class="coat-toggle-btn" id="btn-coat-toggle" type="button" aria-expanded="true" aria-controls="coat-body">
+                <span class="coat-chevron" id="coat-chevron">▾</span>
+                <span class="coat-title">Thin-Film Coating</span>
+                <span class="coat-head-swatch" id="coat-head-swatch" aria-hidden="true"></span>
+                <span class="coat-badge" id="coat-badge">MgF₂ · 1.4%</span>
+              </button>
+              <button class="coat-apply-mini" id="btn-coat-apply-all" type="button" title="Apply active thin-film coating stack to all glass elements on the bench">Apply All</button>
+            </div>
+
+            <div class="coat-body" id="coat-body">
+              <div class="coat-recipes" role="group" aria-label="Thin-Film Coating Recipe">
+                <button class="coat-recipe-btn" type="button" data-coat-recipe="none">Uncoated</button>
+                <button class="coat-recipe-btn active" type="button" data-coat-recipe="mgf2">MgF₂ λ/4</button>
+                <button class="coat-recipe-btn" type="button" data-coat-recipe="vcoat">V-Coat 550</button>
+                <button class="coat-recipe-btn" type="button" data-coat-recipe="bbar4">BBAR-4 T*</button>
+                <button class="coat-recipe-btn" type="button" data-coat-recipe="bragg">Cold Mirror</button>
+                <button class="coat-recipe-btn" type="button" data-coat-recipe="custom">Custom</button>
+              </div>
+
+              <div class="coat-ctrl-row">
+                <div class="coat-angle-group">
+                  <span class="coat-sub-lbl">θᵢ</span>
+                  <div class="segmented coat-angle-seg" role="group" aria-label="Coating Incident Angle">
+                    <button class="seg-btn active" type="button" data-coat-angle="0">0°</button>
+                    <button class="seg-btn" type="button" data-coat-angle="30">30°</button>
+                    <button class="seg-btn" type="button" data-coat-angle="45">45°</button>
+                  </div>
+                </div>
+                <div class="coat-wl-group">
+                  <label for="coat-lambda0">λ₀</label>
+                  <input type="number" id="coat-lambda0" class="coat-wl-input" min="400" max="720" step="5" value="550" />
+                  <span class="coat-unit">nm</span>
+                </div>
+              </div>
+
+              <div class="coat-spec-wrap">
+                <canvas id="coat-spec-canvas" class="coat-spec-canvas"></canvas>
+              </div>
+
+              <div class="coat-metrics">
+                <div class="coat-metric">
+                  <span class="coat-m-lbl">R(550nm)</span>
+                  <span class="coat-m-val accent" id="coat-val-r550">—</span>
+                </div>
+                <div class="coat-metric">
+                  <span class="coat-m-lbl">Avg 420–680</span>
+                  <span class="coat-m-val" id="coat-val-avg">—</span>
+                </div>
+                <div class="coat-metric coat-sheen-cell">
+                  <span class="coat-m-lbl">CIE Sheen</span>
+                  <span class="coat-sheen-row">
+                    <span class="coat-sheen-orb" id="coat-sheen-orb"></span>
+                    <span class="coat-m-val" id="coat-val-sheen">—</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="coat-layers-box">
+                <div class="coat-layers-head">
+                  <span class="coat-layers-lbl" id="coat-layers-lbl">Stack (Air → N-BK7)</span>
+                  <button class="mini-btn" id="btn-coat-add-layer" type="button" title="Append dielectric layer to thin-film stack">+ Layer</button>
+                </div>
+                <div class="coat-layers-list" id="coat-layers-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- M20: Thermal Focus Shift (dn/dT) & Mechanical Tolerance Monte-Carlo Trigger Strip -->
+          <div class="tol-foundry-bar">
+            <div class="tol-foundry-info">
+              <span class="tol-foundry-lbl">Thermal dn/dT &amp; Tolerance</span>
+              <span class="tol-foundry-pill" id="tol-foundry-badge">20°C · Al · Ready</span>
+            </div>
+            <button class="mini-btn tol-mini-accent" id="btn-thermal-tol" type="button" title="Open Thermal Focus Shift (dn/dT + CTE) &amp; Mechanical Tolerance Monte-Carlo Analyzer">Thermal / Tol</button>
+          </div>
+
+          <!-- M15: Quick Zemax .ZMX & Optical Prescription JSON I/O Trigger Strip -->
+          <div class="zmx-foundry-bar">
+            <span class="zmx-foundry-lbl">Prescription I/O · Zemax .ZMX &amp; JSON</span>
+            <div class="zmx-foundry-btns">
+              <button class="mini-btn zmx-mini-accent" id="btn-zmx-foundry-import" type="button" title="Import Zemax .zmx file, classic patent lens, or LumenForge JSON">Import .ZMX</button>
+              <button class="mini-btn" id="btn-zmx-foundry-export" type="button" title="Export current optical bench to Zemax .zmx or lossless JSON">Export</button>
+            </div>
+          </div>
+
+          <div class="element-chips" id="element-chips"></div>
+          <div class="inspector-body" id="inspector-body"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- M15: Toggleable Zemax (.zmx) & Optical Prescription JSON Import / Export Modal -->
+    <div class="zmx-modal-backdrop hidden" id="zmx-modal" role="dialog" aria-modal="true" aria-labelledby="zmx-modal-title">
+      <div class="zmx-modal">
+        <div class="zmx-modal-head">
+          <div class="zmx-modal-title-wrap">
+            <span class="zmx-modal-kicker">OPTICAL PRESCRIPTION I/O</span>
+            <h2 class="zmx-modal-title" id="zmx-modal-title">Zemax (.ZMX) &amp; LumenForge JSON</h2>
+          </div>
+          <button class="zmx-close-btn" id="btn-zmx-close" type="button" aria-label="Close Prescription Import/Export">&times;</button>
+        </div>
+
+        <div class="zmx-modal-tabs" role="tablist" aria-label="Prescription Mode">
+          <button class="zmx-tab-btn active" type="button" role="tab" aria-selected="true" data-zmx-tab="import">Import .ZMX / .JSON</button>
+          <button class="zmx-tab-btn" type="button" role="tab" aria-selected="false" data-zmx-tab="export">Export Current Bench</button>
+        </div>
+
+        <!-- Import Panel -->
+        <div class="zmx-panel" id="zmx-panel-import" data-zmx-panel="import">
+          <div class="zmx-section-label">1-Click Classic Zemax (.zmx) Prescriptions (Offline)</div>
+          <div class="zmx-builtins-grid" id="zmx-builtins-grid"></div>
+
+          <div class="zmx-import-bar">
+            <span class="zmx-section-label">Paste or Load .ZMX / .JSON File</span>
+            <div class="zmx-file-actions">
+              <input type="file" id="zmx-file-input" class="hidden" accept=".zmx,.json,.txt" />
+              <button class="mini-btn" id="btn-zmx-file" type="button">Choose File...</button>
+              <button class="mini-btn" id="btn-zmx-clear" type="button">Clear</button>
+            </div>
+          </div>
+
+          <textarea
+            id="zmx-import-text"
+            class="zmx-textarea"
+            spellcheck="false"
+            placeholder="Paste Zemax OpticStudio ASCII (.zmx) sequential lens data (SURF, CURV, DISZ, GLAS, STOP, DIAM, CONI, PARM 2..5, COAT) or LumenForge prescription JSON here, or drop a .zmx/.json file..."
+          ></textarea>
+
+          <div class="zmx-status hidden" id="zmx-import-status" role="status"></div>
+
+          <div class="zmx-modal-actions">
+            <button class="zmx-primary-btn" id="btn-zmx-load" type="button">Load onto Optical Bench</button>
+          </div>
+        </div>
+
+        <!-- Export Panel -->
+        <div class="zmx-panel hidden" id="zmx-panel-export" data-zmx-panel="export">
+          <div class="zmx-export-top">
+            <div class="segmented" role="group" aria-label="Export Prescription Format">
+              <button class="seg-btn active" type="button" data-zmx-export-fmt="zmx">Zemax OpticStudio (.zmx)</button>
+              <button class="seg-btn" type="button" data-zmx-export-fmt="json">LumenForge Lossless (.json)</button>
+            </div>
+            <span class="zmx-export-meta" id="zmx-export-meta">—</span>
+          </div>
+
+          <textarea id="zmx-export-text" class="zmx-textarea zmx-textarea-export" readonly spellcheck="false"></textarea>
+
+          <div class="zmx-status hidden" id="zmx-export-status" role="status"></div>
+
+          <div class="zmx-modal-actions">
+            <button class="zmx-primary-btn" id="btn-zmx-download" type="button">Download .zmx File</button>
+            <button class="action-btn" id="btn-zmx-copy" type="button">Copy to Clipboard</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M18: Expandable Cinema Lens Preview Modal (Real Photo & Spatially-Varying GPU Lens Sim) -->
+    <div class="camera-modal-backdrop hidden" id="camera-modal" role="dialog" aria-modal="true" aria-labelledby="camera-modal-title">
+      <div class="camera-modal">
+        <div class="camera-modal-head">
+          <div class="camera-modal-title-wrap">
+            <span class="camera-modal-kicker">SPATIALLY-VARYING GPU LENS CAMERA · 0°–14°</span>
+            <h2 class="camera-modal-title" id="camera-modal-title">Cinema Through-Lens Preview</h2>
+          </div>
+          <div class="camera-modal-head-controls">
+            <div class="segmented" role="group" aria-label="Cinema Preview Scene">
+              <button class="seg-btn active" type="button" data-bokeh-scene="night-city">Night</button>
+              <button class="seg-btn" type="button" data-bokeh-scene="starfield">Stars</button>
+              <button class="seg-btn" type="button" data-bokeh-scene="iso-chart">ISO Chart</button>
+              <button class="seg-btn" type="button" data-bokeh-scene="photo">Photo</button>
+            </div>
+            <button class="mini-btn cam-upload-btn" id="btn-camera-modal-upload" type="button">Upload Photo</button>
+            <button class="zmx-close-btn" id="btn-camera-close" type="button" aria-label="Close Cinema Preview">&times;</button>
+          </div>
+        </div>
+
+        <div class="camera-modal-stage" id="camera-modal-drop-zone" title="Drag &amp; drop any local photo here, or drag horizontally to scrub Raw vs. Lens split">
+          <canvas id="camera-modal-canvas"></canvas>
+          <div class="bokeh-drop-overlay" aria-hidden="true">Drop Photo Here · 100% Local GPU Lens Convolution</div>
+        </div>
+
+        <div class="camera-modal-controls">
+          <div class="ctrl-inline cam-modal-slider">
+            <label for="ctrl-cam-modal-split">Raw ↔ Lens</label>
+            <input type="range" id="ctrl-cam-modal-split" min="0" max="100" step="1" value="0" />
+            <span class="ctrl-val" id="val-cam-modal-split">Lens</span>
+          </div>
+          <div class="ctrl-inline cam-modal-slider">
+            <label for="ctrl-cam-modal-focus">Sensor X</label>
+            <input type="range" id="ctrl-cam-modal-focus" min="15" max="240" step="0.2" value="85.5" />
+            <span class="ctrl-val" id="val-cam-modal-focus">85.5mm</span>
+          </div>
+          <div class="ctrl-inline">
+            <label for="ctrl-cam-modal-blades">Blades</label>
+            <input type="range" id="ctrl-cam-modal-blades" min="5" max="13" step="1" value="9" />
+            <span class="ctrl-val" id="val-cam-modal-blades">9</span>
+          </div>
+          <div class="camera-modal-btns">
+            <button class="mini-btn" id="btn-cam-modal-split-50" type="button">50/50 Split</button>
+            <button class="mini-btn cam-upload-btn" id="btn-cam-modal-autofocus" type="button">Snap Best Focus</button>
+          </div>
+        </div>
+
+        <div class="camera-modal-telemetry">
+          <div class="cam-field-cell">
+            <span class="cam-f-lbl">Center 0° T/S</span>
+            <span class="cam-f-val" id="cam-modal-t0">—</span>
+          </div>
+          <div class="cam-field-cell">
+            <span class="cam-f-lbl">Corner 14° T/S</span>
+            <span class="cam-f-val" id="cam-modal-t14">—</span>
+          </div>
+          <div class="cam-field-cell">
+            <span class="cam-f-lbl">Distortion &amp; Vig</span>
+            <span class="cam-f-val" id="cam-modal-distvig">—</span>
+          </div>
+          <div class="cam-field-cell">
+            <span class="cam-f-lbl">Lat CA &amp; Engine</span>
+            <span class="cam-f-val accent" id="cam-modal-ca">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M20: Toggleable Thermal Focus Shift (dn/dT + CTE) & Mechanical Tolerance Monte-Carlo Modal -->
+    <div class="tol-modal-backdrop hidden" id="tol-modal" role="dialog" aria-modal="true" aria-labelledby="tol-modal-title">
+      <div class="tol-modal">
+        <div class="tol-modal-head">
+          <div class="tol-modal-title-wrap">
+            <span class="tol-modal-kicker">ATHERMALIZATION (dn/dT + CTE) · MONTE-CARLO TOLERANCING</span>
+            <h2 class="tol-modal-title" id="tol-modal-title">Thermal Focus Shift &amp; Mechanical Tolerance Analyzer</h2>
+          </div>
+          <div class="tol-modal-head-right">
+            <span class="tol-status-pill" id="tol-athermal-pill">20°C · Nominal</span>
+            <button class="zmx-close-btn" id="btn-tol-close" type="button" aria-label="Close Thermal and Tolerance Analyzer">&times;</button>
+          </div>
+        </div>
+
+        <div class="tol-modal-grid">
+          <!-- Left Pane: Thermal Focus Shift & Athermalization -->
+          <section class="tol-pane" aria-label="Thermal Focus Shift Analyzer">
+            <div class="tol-pane-head">
+              <span class="tol-pane-title">Thermal Focus Shift (−40°C .. +85°C)</span>
+              <div class="tol-temp-quick" role="group" aria-label="Quick Temperature Presets">
+                <button class="mini-btn" type="button" data-tol-temp="-40">−40°C</button>
+                <button class="mini-btn" type="button" data-tol-temp="20">20°C</button>
+                <button class="mini-btn" type="button" data-tol-temp="70">+70°C</button>
+              </div>
+            </div>
+
+            <div class="tol-temp-row">
+              <label for="ctrl-tol-temp">Temp T</label>
+              <input type="range" id="ctrl-tol-temp" min="-40" max="85" step="1" value="20" />
+              <span class="tol-temp-val" id="val-tol-temp">+20°C</span>
+            </div>
+
+            <div class="tol-barrel-row">
+              <span class="tol-sub-lbl">Barrel</span>
+              <div class="segmented tol-barrel-seg" role="group" aria-label="Lens Barrel Housing Material">
+                <button class="seg-btn active" type="button" data-tol-barrel="aluminum" title="Aluminum 6061-T6 (23.1 ppm/K)">Aluminum</button>
+                <button class="seg-btn" type="button" data-tol-barrel="titanium" title="Titanium Ti-6Al-4V (8.6 ppm/K)">Titanium</button>
+                <button class="seg-btn" type="button" data-tol-barrel="invar" title="Invar 36 (1.2 ppm/K)">Invar</button>
+                <button class="seg-btn" type="button" data-tol-barrel="cfrp" title="Carbon Fiber CFRP (-0.5 ppm/K)">CFRP</button>
+              </div>
+            </div>
+
+            <div class="tol-chart-box">
+              <div class="plot-label">Thermal Focus Shift <span class="no-upper">Δf(T)</span> &amp; Net Sensor Defocus (µm)</div>
+              <canvas class="tol-chart-canvas" id="tol-thermal-canvas"></canvas>
+            </div>
+
+            <div class="tol-kpi-grid">
+              <div class="tol-kpi">
+                <span class="tol-kpi-lbl">Optical Δf</span>
+                <span class="tol-kpi-val" id="tol-val-opt-shift">0.0 µm</span>
+              </div>
+              <div class="tol-kpi">
+                <span class="tol-kpi-lbl">Barrel ΔL</span>
+                <span class="tol-kpi-val" id="tol-val-barrel-shift">0.0 µm</span>
+              </div>
+              <div class="tol-kpi">
+                <span class="tol-kpi-lbl">Net Defocus</span>
+                <span class="tol-kpi-val accent" id="tol-val-net-defocus">0.0 µm</span>
+              </div>
+              <div class="tol-kpi">
+                <span class="tol-kpi-lbl">RMS @ T</span>
+                <span class="tol-kpi-val" id="tol-val-rms-t">—</span>
+              </div>
+            </div>
+
+            <div class="tol-barrel-cmp" id="tol-barrel-cmp" aria-label="Barrel Material Athermalization Comparison"></div>
+            <div class="tol-glass-strip" id="tol-glass-strip"></div>
+          </section>
+
+          <!-- Right Pane: Manufacturing Tolerance Monte-Carlo Analyzer -->
+          <section class="tol-pane" aria-label="Manufacturing Tolerance Monte-Carlo Analyzer">
+            <div class="tol-pane-head">
+              <span class="tol-pane-title">Tolerance Monte-Carlo · Yield &amp; Sensitivity</span>
+              <span class="tol-yield-badge" id="tol-yield-badge">Yield —</span>
+            </div>
+
+            <div class="tol-grade-row">
+              <div class="segmented tol-grade-seg" role="group" aria-label="ISO 10110 Tolerance Grade">
+                <button class="seg-btn" type="button" data-tol-grade="commercial">Commercial</button>
+                <button class="seg-btn active" type="button" data-tol-grade="precision">Precision</button>
+                <button class="seg-btn" type="button" data-tol-grade="aerospace">Aerospace</button>
+              </div>
+              <button class="tol-run-btn" id="btn-tol-run-mc" type="button">Run Monte-Carlo</button>
+            </div>
+
+            <div class="tol-mc-opts-row">
+              <span class="tol-grade-spec" id="tol-grade-spec">±0.15% R · ±50µm t · ±40µm d · ±25µm dec · ±1.5′ wedge · ±5e-4 n</span>
+              <div class="tol-mc-toggles">
+                <select id="ctrl-tol-trials" class="tol-select" aria-label="Monte-Carlo Trial Count">
+                  <option value="60">60 runs</option>
+                  <option value="100" selected>100 runs</option>
+                  <option value="200">200 runs</option>
+                </select>
+                <label class="dls-check" title="Allow rear-flange focus shimming during assembly">
+                  <input type="checkbox" id="ctrl-tol-shim" />
+                  Shim
+                </label>
+              </div>
+            </div>
+
+            <div class="tol-chart-box">
+              <div class="plot-label">Monte-Carlo RMS Spot Distribution Histogram (µm)</div>
+              <canvas class="tol-chart-canvas" id="tol-hist-canvas"></canvas>
+            </div>
+
+            <div class="tol-kpi-grid">
+              <div class="tol-kpi">
+                <span class="tol-kpi-lbl">Nominal</span>
+                <span class="tol-kpi-val" id="tol-mc-nom">—</span>
+              </div>
+              <div class="tol-kpi">
+                <span class="tol-kpi-lbl">Mean / P50</span>
+                <span class="tol-kpi-val" id="tol-mc-mean">—</span>
+              </div>
+              <div class="tol-kpi">
+                <span class="tol-kpi-lbl">90th Pct</span>
+                <span class="tol-kpi-val warn" id="tol-mc-p90">—</span>
+              </div>
+              <div class="tol-kpi">
+                <span class="tol-kpi-lbl">Worst Case</span>
+                <span class="tol-kpi-val" id="tol-mc-worst">—</span>
+              </div>
+            </div>
+
+            <div class="tol-sens-box">
+              <div class="tol-sens-head">
+                <span>Top Sensitive Elements (Tightest Tolerances)</span>
+                <span class="tol-sens-sub">+ΔRMS Impact</span>
+              </div>
+              <div class="tol-sens-list" id="tol-sens-list"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

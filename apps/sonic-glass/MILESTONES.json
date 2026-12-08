@@ -1,0 +1,257 @@
+{
+  "project": "Sonic Glass — Real-Time Architectural Acoustics Wavefield & Live Binaural Concert Hall Studio",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-07",
+  "milestones": [
+    {
+      "id": "M1",
+      "phase": "v1",
+      "title": "ISO 354 Acoustic Materials Catalog",
+      "status": "completed",
+      "deliverables": ["src/materials.js"],
+      "notes": "8 architectural materials (Concrete, Marble, Oak Timber, Velvet Curtain, Acoustic Foam, Glass, Plaster, Bass Trap) across 8 octave bands (63Hz–8kHz) with NRC, broadband absorption, and FDTD Robin admittance mapping."
+    },
+    {
+      "id": "M2",
+      "phase": "v1",
+      "title": "2D Courant-Stable FDTD Acoustic Wave Solver",
+      "status": "completed",
+      "deliverables": ["src/fdtd.js"],
+      "notes": "Ping-pong Float32Array pressure grids (240x150), CFL=0.65 (< 1/sqrt(2)), locally-reacting Robin wall boundaries, quadratic PML outer sponge, standing-wave caustic energy accumulator, Ricker/Gaussian/Sine/Impulse excitation."
+    },
+    {
+      "id": "M3",
+      "phase": "v1",
+      "title": "Hybrid 2.5D/3D Specular Ray Tracer & ISO 3382 Metrics",
+      "status": "completed",
+      "deliverables": ["src/raytracer.js"],
+      "notes": "Direct path + exact 1st-order ISM + dense angular 4-bounce ray fan + 2.5D floor/ceiling reflections, Sabine & Eyring RT60 across 8 bands, stereo HRTF IR synthesis, Schroeder EDC, Clarity C80, EDT, STI, and room FR spectrum."
+    },
+    {
+      "id": "M4",
+      "phase": "v1",
+      "title": "Live Offline Web Audio Binaural Convolution Engine",
+      "status": "completed",
+      "deliverables": ["src/binaural.js"],
+      "notes": "Zero-CDN procedural synthesis of 4 dry musical stems (Cello Arpeggio, Percussion Rimshot/Clap, Vocal Vowel Formants, Spatial Sweep), Woodworth ITD + ILD + head-shadow stereo convolver buffers, zero-click dual-convolver crossfading, one-shot Clap impulse."
+    },
+    {
+      "id": "M5",
+      "phase": "v1",
+      "title": "5 Iconic Architectural Presets with Treated/Untreated Profiles",
+      "status": "completed",
+      "deliverables": ["src/presets.js"],
+      "notes": "Gothic Cathedral Nave, Mastering Studio Control Room, Whispering Gallery Ellipse (exact focal math), Vienna Shoebox Concert Hall, Modern Glass Atrium (flutter echo retrofit)."
+    },
+    {
+      "id": "M6",
+      "phase": "v1",
+      "title": "Museum-Grade Dark-Obsidian Viewport, CAD Tools & Split A/B Compare",
+      "status": "completed",
+      "deliverables": ["src/renderer.js", "src/app.js", "src/styles.css"],
+      "notes": "Full-bleed HDR cyan/indigo/amber wavefield + caustic heatmap + early-reflection ray ribbons, draggable Source & rotatable Listener Head, CAD Draw Wall / Material Brush / Erase / Emit Pulse tools, draggable Split-Screen Untreated vs. Treated A/B Compare, Schroeder EDC & FR/RT60 live HUD charts."
+    },
+    {
+      "id": "M7",
+      "phase": "v1",
+      "title": "Automated Acoustics Physics Test Suite",
+      "status": "completed",
+      "deliverables": ["tests/acoustics.test.mjs"],
+      "notes": "6 automated Node tests covering ISO 354 validation, 1,500-step FDTD CFL stability, absorptive vs. reflective decay, Whispering Gallery F1->F2 focal concentration, Sabine/Eyring RT60 + C80 + EDT + STI across all 5 presets, and stereo binaural IR bounds/lateralization."
+    },
+    {
+      "id": "M8",
+      "phase": "v1",
+      "title": "Zero-CDN Single-File Offline Build Pipeline",
+      "status": "completed",
+      "deliverables": ["build.mjs", "dist/sonic-glass.html"],
+      "notes": "Zero-dependency bundler outputting self-contained dist/sonic-glass.html with vm.Script syntax validation and zero external URL enforcement."
+    },
+    {
+      "id": "M9",
+      "phase": "v2",
+      "title": "WebGL2 GPU-Accelerated High-Resolution FDTD Solver (512x320)",
+      "status": "done",
+      "deliverables": ["src/fdtd-webgl.js", "src/renderer.js", "src/app.js", "src/styles.css", "build.mjs", "tests/acoustics.test.mjs"],
+      "notes": "Ping-pong RGBA32F/RGBA16F framebuffer fragment shaders (up to 512x320) storing p^n, p^(n-1), and caustic energy density with Robin wall admittance + cubic PML boundary texture, GPU HDR cyan/indigo/amber visualization + Split A/B shader, topbar & HUD GPU/CPU mode toggle, and automatic zero-error CPU 240x150 fallback."
+    },
+    {
+      "id": "M10",
+      "phase": "v2",
+      "title": "Multi-Band Parallel FDTD Dispersion & Frequency-Selective Diffraction",
+      "status": "done",
+      "deliverables": [
+        "src/fdtd-multiband.js",
+        "src/materials.js",
+        "src/fdtd.js",
+        "src/fdtd-webgl.js",
+        "src/renderer.js",
+        "src/app.js",
+        "src/styles.css",
+        "build.mjs",
+        "tests/acoustics.test.mjs"
+      ],
+      "notes": "Parallel 3-band FDTD solver (Low 125Hz Red/Amber, Mid 1kHz Cyan, High 4kHz Violet/Blue) running on both WebGL2 GPU (512x320) and CPU (240x150) with genuine ISO 354 band-specific Robin wall admittance, exact ISO 9613-1 atmospheric attenuation, wavelength-selective diffraction around pillars, phase-aligned tri-band Ricker pulses, Split A/B support, and instant RGB / 125Hz / 1kHz / 4kHz inspection."
+    },
+    {
+      "id": "M11",
+      "phase": "v2",
+      "title": "Measured KEMAR / MIT HRTF Elevation & Pinna Notch Filter Bank",
+      "status": "done",
+      "deliverables": [
+        "src/hrtf.js",
+        "src/raytracer.js",
+        "src/binaural.js",
+        "src/renderer.js",
+        "src/app.js",
+        "src/styles.css",
+        "build.mjs",
+        "tests/acoustics.test.mjs"
+      ],
+      "notes": "Physically modeled KEMAR / MIT structural 3D HRTF filter bank (Woodworth 3D spherical-head ITD with unity-magnitude Thiran allpass fractional delay, 1250 Hz head-shadow ILD shelf, elevation-tracking N1 primary pinna notch ~6.5 kHz at -30 deg to ~10.5 kHz at +60 deg, N2 secondary notch, 4 kHz concha resonance, front/back pinna-flange cue, and torso/shoulder reflection echo) convolved per early reflection ray (direct, walls, negative-elevation floor bounce, positive-elevation ceiling canopy bounce), zero-click direct-HRIR binaural dry path, live KEMAR 3D Pinna vs Simple ITD/ILD toggle, Source Elevation (-30 deg to +60 deg) slider, and mini Pinna L/R transfer-function HUD readout."
+    },
+    {
+      "id": "M12",
+      "phase": "v2",
+      "title": "Live Microphone / Drag-and-Drop WAV Audition Input",
+      "status": "done",
+      "deliverables": [
+        "src/audio-input.js",
+        "src/binaural.js",
+        "src/renderer.js",
+        "src/app.js",
+        "src/styles.css",
+        "build.mjs",
+        "tests/acoustics.test.mjs"
+      ],
+      "notes": "Pure-JS RIFF/WAV encoder & decoder (8/16/24/32-bit PCM, 32-bit IEEE float, WAVE_FORMAT_EXTENSIBLE, RIFF chunk walker, stereo/multi-channel mono downmix, linear resampling, peak normalization, peak waveform sparkline) with AudioContext.decodeAudioData fallback for MP3/OGG/FLAC/M4A; viewport & Binaural-panel drag-and-drop plus Load WAV/Audio picker looping live through KEMAR 3D room convolution; Live Microphone getUserMedia input (echoCancellation/noiseSuppression/autoGainControl disabled) with DynamicsCompressor soft limiter, headphone-safe output mute toggle, feedback surge guard, live Input RMS/Peak meter, voice-synchronized FDTD room wavefield pulsing, and zero-error headless/permission-denied fallback UI."
+    },
+    {
+      "id": "M13",
+      "phase": "v2",
+      "title": "Multi-Source Orchestra & Ensemble Positioning",
+      "status": "done",
+      "deliverables": [
+        "src/ensemble.js",
+        "src/fdtd.js",
+        "src/fdtd-webgl.js",
+        "src/fdtd-multiband.js",
+        "src/binaural.js",
+        "src/renderer.js",
+        "src/app.js",
+        "src/styles.css",
+        "build.mjs",
+        "tests/acoustics.test.mjs"
+      ],
+      "notes": "Up to 6 simultaneous independent acoustic sources (S1..S6 color-coded badges) with per-source (x, y) stage positioning validated strictly inside room walls, 3D elevation (-30 deg..+60 deg), 6 harmonically matched procedural orchestral stems (Cello, Violin/Harmonic, Percussion, Vocal Formant, Brass/Horn, Bass/Timpani) plus Spatial Sweep, relative gain/mute, phase (0-345 deg), delay (0-40 ms), and pitch controls; simultaneous multi-source FDTD wavefield injection across CPU & WebGL2 GPU (512x320) and Tri-Band RGB solvers producing live interference fringes & nodal lines; per-source KEMAR 3D early-reflection IR synthesis with incremental per-source caching and 6-channel zero-click binaural spatial mixer; compact Ensemble & Sources UI card (Solo / Quartet / Chamber / + Add Source, canvas click-to-select/drag S1..S6)."
+    },
+    {
+      "id": "M14",
+      "phase": "v2",
+      "title": "Quadratic Residue Diffuser (QRD) & Curved Arc CAD Primitives",
+      "status": "done",
+      "deliverables": [
+        "src/cad-primitives.js",
+        "src/fdtd.js",
+        "src/fdtd-webgl.js",
+        "src/raytracer.js",
+        "src/renderer.js",
+        "src/app.js",
+        "src/styles.css",
+        "build.mjs",
+        "tests/acoustics.test.mjs"
+      ],
+      "notes": "Parametric Schroeder Quadratic Residue Diffuser (QRD-7/11/13) generator computing exact well depths d_n = (n^2 mod N)/N * lambda_0/2 for target f_0 (500-2000 Hz) with dual physical geometry: exact stepped solid well-backing blocks + thin rigid septa fins in CPU & WebGL2 GPU FDTD (causing genuine wide-angle phase-grating scattering verified against flat rigid specular walls) and front aperture 8-band Lambertian/QRD angular scattering across [f_0, N*f_0/2] in the hybrid raytracer without Sabine/Eyring area inflation; parametric Circular & Parabolic Curved Arc generator (Convex polycylindrical diffuser & Concave caustic focusing shell with exact focal point F = Apex - sign(h)*f*n and C0 vertex continuity); interactive QRD Diffuser, Curved Arc, Snap-to-Vertex, group-aware Mat Brush/Erase Wall, and 25-step Undo (Ctrl+Z + button) CAD tools."
+    },
+    {
+      "id": "M15",
+      "phase": "v2",
+      "title": "Room Eigenmode & Standing-Wave Modal Calculator",
+      "status": "done",
+      "deliverables": [
+        "src/eigenmodes.js",
+        "src/fdtd.js",
+        "src/fdtd-webgl.js",
+        "src/renderer.js",
+        "src/app.js",
+        "src/styles.css",
+        "build.mjs",
+        "tests/acoustics.test.mjs"
+      ],
+      "notes": "Exact analytical 3D Axial/Tangential/Oblique room eigenmode calculator f(nx,ny,nz) = (c/2)*sqrt((nx/Lx)^2 + (ny/Ly)^2 + (nz/Lz)^2) across 20-300 Hz derived from active room effective acoustic bounding volume (Lx, Ly, Lz), Schroeder crossover frequency f_s = 2000*sqrt(RT60/V), ISO 266 1/3-octave Bonello modal density criterion (monotonic growth + degenerate/doubled cluster detection), Listener Seat modal coupling & damped Lorentzian response highlighting bass peaks/nulls at exact Listener coordinates, interior-air-masked 2D standing-wave pressure nodal map cos(nx*pi*x/Lx)*cos(ny*pi*y/Ly) with clipped glowing nodal lines, compact Room Modes HUD card + Bonello mini-chart + Modes layer toggle, and 1-click Excite Mode locking FDTD sine excitation onto the selected eigenfrequency."
+    },
+    {
+      "id": "M16",
+      "phase": "v3",
+      "title": "Acoustic Treatment Auto-Optimizer (Target RT60 Solver)",
+      "status": "done",
+      "deliverables": [
+        "src/treatment-optimizer.js",
+        "src/app.js",
+        "src/styles.css",
+        "build.mjs",
+        "tests/acoustics.test.mjs"
+      ],
+      "notes": "Physics-driven Acoustic Treatment Auto-Optimizer & Target RT60 Solver with 4 built-in architectural profiles (Mastering Studio 0.30s, Speech/Podcast 0.55s, Chamber Music 1.20s, Symphony Hall 1.95s) plus Custom RT60 (0.25s–3.00s). Computes exact 8-band Sabine/Eyring absorption deficit Delta A(f), detects high-pressure corners, parallel flutter-echo wall pairs, 1st-order ISM reflection points, and rear listener QRD diffuser zones; iteratively places corner/wall Bass Traps, first-reflection/flutter Foam & Velvet panels, overhead ceiling clouds, and rear Schroeder QRD-N diffusers with continuous heightRatio bisection, budget/area tracking (m^2 & USD), lossless Revert Untreated/Original snapshots, 25-step Undo integration, and full Split A/B Compare compatibility."
+    },
+    {
+      "id": "M17",
+      "phase": "v3",
+      "title": "Room IR WAV Export & Architectural JSON/SVG Blueprint Export",
+      "status": "done",
+      "deliverables": [
+        "src/export-io.js",
+        "src/app.js",
+        "src/styles.css",
+        "build.mjs",
+        "tests/acoustics.test.mjs"
+      ],
+      "notes": "Acoustic Deliverable & Blueprint Export/Import Engine: DAW-ready stereo 24-bit PCM & 32-bit IEEE Float Room IR WAV exporter (exportRoomIrWav) with 48 kHz / 44.1 kHz native KEMAR 3D synthesis or clean stereo resampling, joint-stereo -1.0 dBFS peak normalization and zero clipping; lossless Architectural Blueprint JSON export/import (exportRoomJson / importRoomJson) preserving walls, ISO 354 materials, Schroeder QRD-N diffusers (TypedArray-safe Float32Array bandScattering & well blocks), Curved Arcs, ellipse bounds, ceiling height, listener pose, ensemble sources S1..S6, and active HRTF/FDTD settings with strict non-throwing schema validation; publication-grade scaled vector Architectural SVG Blueprint exporter (exportRoomSvg, 1:20 / 36 px/m, Dark Blueprint & Print Light themes) with calibrated meter grid, 5m scale bar, color-coded ISO 354 legend, early-reflection ray overlay, QRD/arc focal callouts, source/listener orientation markers, and embedded ISO 3382 spec title block (RT60, C80, EDT, STI, Volume, Schroeder fs, 8-band RT60 chart); sleek Export / I/O modal with live inline SVG preview, file picker & paste JSON import, 1-click WAV/SVG/JSON downloads, 0 external requests, and 0px overflow on desktop (1440x900) and mobile (390x844)."
+    },
+    {
+      "id": "M18",
+      "phase": "v3",
+      "title": "3D Isometric / Walkthrough Hybrid Acoustic Ray Visualizer",
+      "status": "done",
+      "deliverables": [
+        "src/view3d.js",
+        "src/renderer.js",
+        "src/app.js",
+        "src/styles.css",
+        "build.mjs",
+        "tests/acoustics.test.mjs"
+      ],
+      "notes": "Interactive 3D Orbitable Isometric & 1st-Person Listener POV Walkthrough Hybrid Acoustic Ray Visualizer (src/view3d.js): extrudes active room perimeter walls, Gothic/concrete piers, stepped Schroeder QRD-N diffuser well blocks, curved acoustic arcs/shells, hanging acoustic baffles, floor slab, and translucent vaulted/domed/coffered ceiling canopy at true height H with automatic front-wall architectural cutaway in 3D Iso mode and singularity-free Sutherland-Hodgman near-plane clipping; projects live 2D FDTD wavefield & caustic heatmap (GPU 512x320 or CPU 240x150, Single-Band, Tri-Band RGB, and Split A/B) onto the translucent 3D floor plane (z = 0) via subdivided perspective-warped affine triangle meshing; traces true 3D specular & exact floor (z = 0) / ceiling canopy (z = H) + 2nd-order wall-ceiling/wall-floor acoustic ray ribbons color-coded by arrival time (white/cyan direct sound -> gold early reflections <80ms -> violet late reverberant tail) with animated glowing acoustic photon pulse beads gliding along every 3D trajectory; renders 3D Ensemble Sources S1..S6 at true elevation height z with floor drop-stalks and 3D Listener head + binaural ear capsules + look-direction arrow; synced View Mode Switcher (2D Plan | 3D Iso | POV Walk) in topbar & Wavefield panel with 2D Plan default, drag-orbit + scroll-zoom in 3D Iso, drag-look + WASD walkthrough in POV Walk, verified 0px overflow & zero topbar clipping on desktop (1440x900) and mobile (390x844), 0 external URLs, and 53/53 passing tests."
+    },
+    {
+      "id": "M19",
+      "phase": "v3",
+      "title": "Spatial Audience Coverage Heatmap (RT60 / C80 / STI Grid Scan)",
+      "status": "done",
+      "deliverables": [
+        "src/coverage.js",
+        "src/renderer.js",
+        "src/view3d.js",
+        "src/app.js",
+        "src/styles.css",
+        "build.mjs",
+        "tests/acoustics.test.mjs"
+      ],
+      "notes": "Fast 2D Spatial Audience Coverage Grid Scanner (src/coverage.js): evaluates a 28x18 regular interior audience grid across the active room footprint (strictly excluding exterior space, solid walls, treatment baffles, QRD well blocks, structural pillars, and FDTD solidMask cells) using geometric direct sound + exact 1st-order ISM wall reflections + 2.5D floor/ceiling bounces + Barron-Lee revised statistical diffuse tail across single or multi-source ensembles. Computes per-seat Clarity C80 (dB), closed-form 14-frequency Schroeder MTF Speech Transmission Index (STI, 0.05-0.989), SPL Uniformity (Delta SPL dB & DRR dB), analytical backward-integrated local Early Decay Time (EDT s), Best Seat sweet-spot coordinates, and Audience Coverage Grade (% seats within +-3 dB, % STI >= 0.60, % C80 >= 0 dB). Renders smooth bilinear-interpolated translucent heatmaps strictly masked to interior air cells in both 2D Plan (with Split A/B support, Marching-Squares iso-contour lines, Best Seat star marker, color-scale legend pill, and live bilinear hover telemetry tooltip) and projected onto the 3D floor slab in 3D Iso / POV Walk modes. Sleek compact Coverage Scan toggle + C80/STI/SPL/EDT selector + live KPI summary inside Wavefield & Layers (off by default on initial load), verified 0px overflow & zero topbar clipping on desktop (1440x900) and mobile (390x844), 0 external URLs, 0 console errors, and 58/58 passing tests."
+    },
+    {
+      "id": "M20",
+      "phase": "v3",
+      "title": "Interactive Guided Acoustics Masterclass & Acoustic Challenges",
+      "status": "done",
+      "deliverables": [
+        "src/challenges.js",
+        "src/app.js",
+        "src/styles.css",
+        "build.mjs",
+        "tests/acoustics.test.mjs"
+      ],
+      "notes": "Interactive Guided Acoustics Masterclass & Scored Challenge Engine (src/challenges.js): 5 curated real-world acoustic engineering challenges spanning every subsystem across M1–M19 — (1) Tame the Glass Atrium Flutter (bare 5.19s atrium -> RT60 <= 0.70s & STI >= 0.70 with Foam/Velvet/Bass Traps), (2) Whispering Gallery Caustic Discovery (exact conjugate foci F1/F2 lock -> +12 dB peak elliptic caustic gain & coherent arrival dispersion), (3) Mastering Room Bass-Mode Surgery (broadband RT60 [0.22, 0.42]s, 63-125Hz RT60 <= 0.50s with corner Bass Traps, C80 >= +8.0 dB & STI >= 0.85), (4) Diffuse Without Deadening (Vienna Hall Schroeder QRD Diffuser placement preserving concert RT60 [1.60, 2.35]s & >= 60% audience C80 sweet-spot coverage), and (5) Chamber Quartet Spatial Balance (multi-source ensemble >= 3 active sources with balanced L/R stereo spread + KEMAR 3D Pinna HRTF). Real-time live objective evaluator with bounded [0, 100] scoring, S/A/B/C grades & 0-3 stars, contextual acoustic-physics hints & mini-masterclass takeaways, safe memory + localStorage persistence, compact '★ Challenges' button in left CAD dock (topbar 100% unclipped at 1440x900), floating live objective telemetry banner, sleek toggleable Masterclass modal with 1-click Launch/Hint/Lesson/Reset, verified 0px overflow on desktop (1440x900) and mobile (390x844), 0 external URLs, 0 console errors, and 64/64 passing tests. All 20/20 milestones COMPLETE."
+    }
+  ]
+}

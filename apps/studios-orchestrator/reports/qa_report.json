@@ -1,0 +1,504 @@
+{
+  "generatedAt": "2026-12-08T04:45:17.491563Z",
+  "registry": "/home/antigravity/studios/orchestrator/registry.json",
+  "chromeExecutable": "/usr/bin/google-chrome",
+  "summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "missing": 0,
+    "allPassed": true,
+    "durationMs": 192732
+  },
+  "studios": [
+    {
+      "id": "sonic-glass",
+      "name": "Sonic Glass",
+      "distHtml": "/home/antigravity/studios/sonic-glass/dist/sonic-glass.html",
+      "timestamp": "2026-12-08T04:42:05.575898Z",
+      "status": "passed",
+      "passed": true,
+      "bundleSizeBytes": 1008326,
+      "gates": {
+        "bundleExists": true,
+        "zeroPageErrors": true,
+        "zeroConsoleErrors": true,
+        "zeroExternalRequests": true,
+        "primaryCanvasPresent": true,
+        "canvasNonTrivialPixels": true,
+        "postInteractionHealthy": true,
+        "mobileRendersCleanly": true
+      },
+      "desktop": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "title": "Sonic Glass \u2014 Architectural Acoustics Wavefield & Binaural Studio",
+        "framePacing": {
+          "frames": 1,
+          "fps": 0.6,
+          "avgFrameMs": 1583.3,
+          "p95FrameMs": 1583.3,
+          "maxFrameMs": 1583.3
+        },
+        "canvas": {
+          "index": 0,
+          "id": "acoustic-canvas",
+          "className": null,
+          "x": 0,
+          "y": 52,
+          "domWidth": 1440,
+          "domHeight": 848,
+          "clientWidth": 1440,
+          "clientHeight": 848,
+          "totalCanvases": 6
+        },
+        "canvasPixelStats": {
+          "width": 1440,
+          "height": 848,
+          "lumaMean": 31.72,
+          "lumaStddev": 38.64,
+          "rgbStddevAvg": 39.76,
+          "uniqueQuantizedColors": 1531,
+          "nonBgRatio": 0.6264,
+          "litPixelRatio": 0.3611
+        },
+        "postInteractionCanvasStats": {
+          "width": 1440,
+          "height": 848,
+          "lumaMean": 32.65,
+          "lumaStddev": 36.54,
+          "rgbStddevAvg": 38.06,
+          "uniqueQuantizedColors": 1432,
+          "nonBgRatio": 0.6481,
+          "litPixelRatio": 0.4091
+        },
+        "canvasNonTrivial": true,
+        "postInteractionCanvasNonTrivial": true,
+        "fullPagePixelStats": {
+          "width": 1440,
+          "height": 900,
+          "lumaMean": 31.33,
+          "lumaStddev": 37.96,
+          "rgbStddevAvg": 39.06,
+          "uniqueQuantizedColors": 1589,
+          "nonBgRatio": 0.3409,
+          "litPixelRatio": 0.3577
+        },
+        "interactions": {
+          "presetButtonsFound": 5,
+          "presetSelectsFound": 2,
+          "preset2Selected": "Whispering Gallery",
+          "preset2Captured": true,
+          "interactions": [
+            {
+              "type": "preset_button",
+              "label": "Whispering Gallery",
+              "ok": true
+            },
+            {
+              "type": "preset_button",
+              "label": "Cathedral",
+              "ok": true
+            },
+            {
+              "type": "preset_button",
+              "label": "Vienna Hall",
+              "ok": true
+            },
+            {
+              "type": "control_button",
+              "label": "\u25e7 Split A/B",
+              "ok": true
+            },
+            {
+              "type": "control_button",
+              "label": "\u2726 Clap Pulse",
+              "ok": true
+            },
+            {
+              "type": "control_button",
+              "label": "\u25ce Emit Pulse",
+              "ok": true
+            }
+          ]
+        },
+        "presetVisualDiffMean": 13.881
+      },
+      "mobile": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "canvasPresent": true,
+        "canvas": {
+          "index": 0,
+          "id": "acoustic-canvas",
+          "className": null,
+          "x": 0,
+          "y": 104,
+          "domWidth": 780,
+          "domHeight": 1480,
+          "clientWidth": 390,
+          "clientHeight": 740,
+          "totalCanvases": 6
+        },
+        "overflow": {
+          "innerWidth": 390,
+          "scrollWidth": 390,
+          "scrollHeight": 844
+        },
+        "horizontalOverflowPx": 0,
+        "pixelStats": {
+          "width": 780,
+          "height": 1688,
+          "lumaMean": 25.44,
+          "lumaStddev": 34.16,
+          "rgbStddevAvg": 35.1,
+          "uniqueQuantizedColors": 1023,
+          "nonBgRatio": 0.2302,
+          "litPixelRatio": 0.2297
+        }
+      },
+      "screenshots": {
+        "desktop": "/home/antigravity/studios/orchestrator/reports/screenshots/sonic-glass-desktop.png",
+        "preset2": "/home/antigravity/studios/orchestrator/reports/screenshots/sonic-glass-preset2.png",
+        "mobile": "/home/antigravity/studios/orchestrator/reports/screenshots/sonic-glass-mobile.png"
+      },
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "externalRequests": [],
+        "qaWarnings": []
+      },
+      "durationMs": 79538
+    },
+    {
+      "id": "lumen-forge",
+      "name": "LumenForge",
+      "distHtml": "/home/antigravity/studios/lumen-forge/dist/lumen-forge.html",
+      "timestamp": "2026-12-08T04:43:25.114606Z",
+      "status": "passed",
+      "passed": true,
+      "bundleSizeBytes": 997088,
+      "gates": {
+        "bundleExists": true,
+        "zeroPageErrors": true,
+        "zeroConsoleErrors": true,
+        "zeroExternalRequests": true,
+        "primaryCanvasPresent": true,
+        "canvasNonTrivialPixels": true,
+        "postInteractionHealthy": true,
+        "mobileRendersCleanly": true
+      },
+      "desktop": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "title": "LumenForge \u2014 Real-Time Spectral Optical Bench & Virtual Lens Foundry",
+        "framePacing": {
+          "frames": 29,
+          "fps": 43.5,
+          "avgFrameMs": 22.99,
+          "p95FrameMs": 16.8,
+          "maxFrameMs": 200.0
+        },
+        "canvas": {
+          "index": 0,
+          "id": "bench-canvas",
+          "className": null,
+          "x": 0,
+          "y": 84,
+          "domWidth": 1092,
+          "domHeight": 816,
+          "clientWidth": 1092,
+          "clientHeight": 816,
+          "totalCanvases": 21
+        },
+        "canvasPixelStats": {
+          "width": 1092,
+          "height": 816,
+          "lumaMean": 38.33,
+          "lumaStddev": 59.36,
+          "rgbStddevAvg": 59.32,
+          "uniqueQuantizedColors": 960,
+          "nonBgRatio": 0.3746,
+          "litPixelRatio": 0.2563
+        },
+        "postInteractionCanvasStats": {
+          "width": 1092,
+          "height": 816,
+          "lumaMean": 36.45,
+          "lumaStddev": 57.06,
+          "rgbStddevAvg": 56.97,
+          "uniqueQuantizedColors": 854,
+          "nonBgRatio": 0.381,
+          "litPixelRatio": 0.2545
+        },
+        "canvasNonTrivial": true,
+        "postInteractionCanvasNonTrivial": true,
+        "fullPagePixelStats": {
+          "width": 1440,
+          "height": 900,
+          "lumaMean": 35.35,
+          "lumaStddev": 51.2,
+          "rgbStddevAvg": 51.27,
+          "uniqueQuantizedColors": 1449,
+          "nonBgRatio": 0.9995,
+          "litPixelRatio": 0.3641
+        },
+        "interactions": {
+          "presetButtonsFound": 14,
+          "presetSelectsFound": 3,
+          "preset2Selected": "Petzval 85mm",
+          "preset2Captured": true,
+          "interactions": [
+            {
+              "type": "preset_button",
+              "label": "Petzval 85mm",
+              "ok": true
+            },
+            {
+              "type": "preset_button",
+              "label": "Double-Gauss f/1.2",
+              "ok": true
+            },
+            {
+              "type": "preset_button",
+              "label": "Achromat vs Singlet",
+              "ok": true
+            },
+            {
+              "type": "control_button",
+              "label": "Split AR",
+              "ok": true
+            },
+            {
+              "type": "control_button",
+              "label": "Collimated",
+              "ok": true
+            },
+            {
+              "type": "control_button",
+              "label": "Point",
+              "ok": true
+            }
+          ]
+        },
+        "presetVisualDiffMean": 11.218
+      },
+      "mobile": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "canvasPresent": true,
+        "canvas": {
+          "index": 0,
+          "id": "bench-canvas",
+          "className": null,
+          "x": 0,
+          "y": 134,
+          "domWidth": 780,
+          "domHeight": 776,
+          "clientWidth": 390,
+          "clientHeight": 388,
+          "totalCanvases": 21
+        },
+        "overflow": {
+          "innerWidth": 390,
+          "scrollWidth": 390,
+          "scrollHeight": 844
+        },
+        "horizontalOverflowPx": 0,
+        "pixelStats": {
+          "width": 780,
+          "height": 1688,
+          "lumaMean": 37.64,
+          "lumaStddev": 51.64,
+          "rgbStddevAvg": 51.69,
+          "uniqueQuantizedColors": 908,
+          "nonBgRatio": 0.9997,
+          "litPixelRatio": 0.5417
+        }
+      },
+      "screenshots": {
+        "desktop": "/home/antigravity/studios/orchestrator/reports/screenshots/lumen-forge-desktop.png",
+        "preset2": "/home/antigravity/studios/orchestrator/reports/screenshots/lumen-forge-preset2.png",
+        "mobile": "/home/antigravity/studios/orchestrator/reports/screenshots/lumen-forge-mobile.png"
+      },
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "externalRequests": [],
+        "qaWarnings": []
+      },
+      "durationMs": 20536
+    },
+    {
+      "id": "aerothermal-twin",
+      "name": "AeroThermal Twin",
+      "distHtml": "/home/antigravity/studios/aerothermal-twin/dist/aerothermal-twin.html",
+      "timestamp": "2026-12-08T04:43:45.651342Z",
+      "status": "passed",
+      "passed": true,
+      "bundleSizeBytes": 865775,
+      "gates": {
+        "bundleExists": true,
+        "zeroPageErrors": true,
+        "zeroConsoleErrors": true,
+        "zeroExternalRequests": true,
+        "primaryCanvasPresent": true,
+        "canvasNonTrivialPixels": true,
+        "postInteractionHealthy": true,
+        "mobileRendersCleanly": true
+      },
+      "desktop": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "title": "AeroThermal Twin \u2014 Urban Heat-Island & Wind-Tunnel Microclimate Sculptor",
+        "framePacing": {
+          "frames": 1,
+          "fps": 0.2,
+          "avgFrameMs": 4599.8,
+          "p95FrameMs": 4599.8,
+          "maxFrameMs": 4599.8
+        },
+        "canvas": {
+          "index": 0,
+          "id": "stage",
+          "className": null,
+          "x": 0,
+          "y": 0,
+          "domWidth": 1440,
+          "domHeight": 900,
+          "clientWidth": 1440,
+          "clientHeight": 900,
+          "totalCanvases": 3
+        },
+        "canvasPixelStats": {
+          "width": 1440,
+          "height": 900,
+          "lumaMean": 56.96,
+          "lumaStddev": 44.01,
+          "rgbStddevAvg": 45.45,
+          "uniqueQuantizedColors": 2755,
+          "nonBgRatio": 0.6506,
+          "litPixelRatio": 0.934
+        },
+        "postInteractionCanvasStats": {
+          "width": 1440,
+          "height": 900,
+          "lumaMean": 58.91,
+          "lumaStddev": 48.77,
+          "rgbStddevAvg": 52.8,
+          "uniqueQuantizedColors": 2784,
+          "nonBgRatio": 0.6441,
+          "litPixelRatio": 0.9296
+        },
+        "canvasNonTrivial": true,
+        "postInteractionCanvasNonTrivial": true,
+        "fullPagePixelStats": {
+          "width": 1440,
+          "height": 900,
+          "lumaMean": 56.96,
+          "lumaStddev": 44.01,
+          "rgbStddevAvg": 45.45,
+          "uniqueQuantizedColors": 2755,
+          "nonBgRatio": 0.6506,
+          "litPixelRatio": 0.934
+        },
+        "interactions": {
+          "presetButtonsFound": 4,
+          "presetSelectsFound": 0,
+          "preset2Selected": "Manhattan Canyon",
+          "preset2Captured": true,
+          "interactions": [
+            {
+              "type": "preset_button",
+              "label": "Manhattan Canyon",
+              "ok": true
+            },
+            {
+              "type": "preset_button",
+              "label": "Phoenix Plaza",
+              "ok": true
+            },
+            {
+              "type": "preset_button",
+              "label": "Med Courtyard",
+              "ok": true
+            },
+            {
+              "type": "control_button",
+              "label": "\u25e7 Split Compare",
+              "ok": true
+            },
+            {
+              "type": "control_button",
+              "label": "Wind",
+              "ok": true
+            },
+            {
+              "type": "control_button",
+              "label": "Wind Ribbons",
+              "ok": true
+            }
+          ]
+        },
+        "presetVisualDiffMean": 19.057
+      },
+      "mobile": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "canvasPresent": true,
+        "canvas": {
+          "index": 0,
+          "id": "stage",
+          "className": null,
+          "x": 0,
+          "y": 0,
+          "domWidth": 780,
+          "domHeight": 1688,
+          "clientWidth": 390,
+          "clientHeight": 844,
+          "totalCanvases": 3
+        },
+        "overflow": {
+          "innerWidth": 390,
+          "scrollWidth": 390,
+          "scrollHeight": 844
+        },
+        "horizontalOverflowPx": 0,
+        "pixelStats": {
+          "width": 780,
+          "height": 1688,
+          "lumaMean": 39.88,
+          "lumaStddev": 32.2,
+          "rgbStddevAvg": 32.74,
+          "uniqueQuantizedColors": 1221,
+          "nonBgRatio": 0.6659,
+          "litPixelRatio": 0.921
+        }
+      },
+      "screenshots": {
+        "desktop": "/home/antigravity/studios/orchestrator/reports/screenshots/aerothermal-twin-desktop.png",
+        "preset2": "/home/antigravity/studios/orchestrator/reports/screenshots/aerothermal-twin-preset2.png",
+        "mobile": "/home/antigravity/studios/orchestrator/reports/screenshots/aerothermal-twin-mobile.png"
+      },
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "externalRequests": [],
+        "qaWarnings": []
+      },
+      "durationMs": 87767
+    }
+  ]
+}
