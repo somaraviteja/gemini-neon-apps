@@ -2,36 +2,44 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DOCS="$ROOT/docs"
 
-mkdir -p "$ROOT/optics-studio" "$ROOT/acoustics-studio" "$ROOT/strata-4d" "$ROOT/aerothermal-twin"
-mkdir -p "$ROOT/photonic-bench" "$ROOT/lumen-forge" "$ROOT/resonance-architect" "$ROOT/sonic-glass"
+mkdir -p \
+  "$DOCS/optics-studio" \
+  "$DOCS/acoustics-studio" \
+  "$DOCS/strata-4d" \
+  "$DOCS/aerothermal-twin" \
+  "$DOCS/photonic-bench" \
+  "$DOCS/lumen-forge" \
+  "$DOCS/resonance-architect" \
+  "$DOCS/sonic-glass"
 
 # 1. Unified Optics Studio (Photonic Bench + LumenForge)
 if [[ -f "$ROOT/apps/photonic-bench/dist/index.html" ]]; then
-  cp "$ROOT/apps/photonic-bench/dist/index.html" "$ROOT/optics-studio/cinema-lab.html"
-  echo "Synced photonic-bench -> /optics-studio/cinema-lab.html"
+  cp "$ROOT/apps/photonic-bench/dist/index.html" "$DOCS/optics-studio/cinema-lab.html"
+  echo "Synced photonic-bench -> docs/optics-studio/cinema-lab.html"
 fi
 if [[ -f "$ROOT/apps/lumen-forge/dist/index.html" ]]; then
-  cp "$ROOT/apps/lumen-forge/dist/index.html" "$ROOT/optics-studio/cad-foundry.html"
-  echo "Synced lumen-forge -> /optics-studio/cad-foundry.html"
+  cp "$ROOT/apps/lumen-forge/dist/index.html" "$DOCS/optics-studio/cad-foundry.html"
+  echo "Synced lumen-forge -> docs/optics-studio/cad-foundry.html"
 fi
 
 # 2. Unified Acoustics Studio (Resonance Architect + Sonic Glass)
 if [[ -f "$ROOT/apps/resonance-architect/dist/index.html" ]]; then
-  cp "$ROOT/apps/resonance-architect/dist/index.html" "$ROOT/acoustics-studio/hall-3d.html"
-  echo "Synced resonance-architect -> /acoustics-studio/hall-3d.html"
+  cp "$ROOT/apps/resonance-architect/dist/index.html" "$DOCS/acoustics-studio/hall-3d.html"
+  echo "Synced resonance-architect -> docs/acoustics-studio/hall-3d.html"
 fi
 if [[ -f "$ROOT/apps/sonic-glass/dist/index.html" ]]; then
-  cp "$ROOT/apps/sonic-glass/dist/index.html" "$ROOT/acoustics-studio/cad-wavefield.html"
-  echo "Synced sonic-glass -> /acoustics-studio/cad-wavefield.html"
+  cp "$ROOT/apps/sonic-glass/dist/index.html" "$DOCS/acoustics-studio/cad-wavefield.html"
+  echo "Synced sonic-glass -> docs/acoustics-studio/cad-wavefield.html"
 fi
 
-# 3. Standalone Earth & Urban Microclimate Apps (with injected native Home button)
+# 3. Standalone Earth & Urban Microclimate Studios (with injected native Home button)
 for app in strata-4d aerothermal-twin; do
   src="$ROOT/apps/$app/dist/index.html"
   if [[ -f "$src" ]]; then
-    node "$ROOT/scripts/inject-home-button.mjs" "$src" "$ROOT/$app/index.html"
-    echo "Synced $app -> /$app/index.html (with Home button)"
+    node "$ROOT/scripts/inject-home-button.mjs" "$src" "$DOCS/$app/index.html"
+    echo "Synced $app -> docs/$app/index.html (with Home button)"
   fi
 done
 
@@ -40,7 +48,7 @@ write_redirect() {
   local dir="$1"
   local target="$2"
   local title="$3"
-  cat > "$ROOT/$dir/index.html" <<EOF
+  cat > "$DOCS/$dir/index.html" <<EOF
 <!doctype html>
 <html lang="en">
 <head>
@@ -67,4 +75,4 @@ write_redirect "photonic-bench" "../optics-studio/#cinema-lab" "Optics Studio (C
 write_redirect "lumen-forge" "../optics-studio/#cad-foundry" "Optics Studio (Zemax CAD & GRIN Foundry)"
 write_redirect "resonance-architect" "../acoustics-studio/#hall-3d" "Acoustics Studio (3D Parametric Hall)"
 write_redirect "sonic-glass" "../acoustics-studio/#cad-wavefield" "Acoustics Studio (CAD & GPU Wavefield)"
-echo "Wrote legacy URL redirects -> /optics-studio/ and /acoustics-studio/"
+echo "Wrote legacy URL redirects inside docs/"

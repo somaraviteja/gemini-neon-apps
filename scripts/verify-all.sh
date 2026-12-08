@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-LOG="$ROOT/progress.jsonl"
+LOG="$ROOT/tools/notes/progress.jsonl"
 PROJECTS=("photonic-bench" "resonance-architect" "strata-4d")
 
 for proj in "${PROJECTS[@]}"; do

@@ -88,7 +88,8 @@ You don't need to install Node packages just to run the apps locally:
 ```bash
 git clone https://github.com/somaraviteja/gemini-neon-apps.git
 cd gemini-neon-apps
-python3 -m http.server 8080
+npm run serve
+# or directly: python3 -m http.server 8080 --directory docs
 ```
 Then open `http://localhost:8080/` in your browser.
 
@@ -100,25 +101,32 @@ Every app is also pre-compiled into a self-contained single HTML file under `app
 ## Repository Structure
 
 ```text
-.
-├── index.html                 # Main landing page with previews & when/how-to-use guides
-├── assets/                    # Landing page CSS, JS, and live WebP app previews
-├── optics-studio/             # Unified Optics Studio (Photonic Bench + LumenForge)
-├── acoustics-studio/          # Unified Acoustics Studio (Resonance Architect + Sonic Glass)
-├── strata-4d/                 # Standalone Strata 4D subpage (with Home button)
-├── aerothermal-twin/          # Standalone AeroThermal Twin subpage (with Home button)
-├── showcase/                  # All-in-one 4-studio tabbed switcher
-├── scripts/
-│   ├── sync-pages.sh          # Copies built app bundles into public subpages + injects Home buttons
-│   ├── inject-home-button.mjs # Native zero-overflow Home button injector
-│   └── verify-all.sh          # Runs tests and builds for the Vite apps
-└── apps/                      # Full original source code & tests for all 6 engines
-    ├── photonic-bench/        # TypeScript + Vite (70/70 Vitest tests)
-    ├── resonance-architect/   # TypeScript + Three.js + Vite (58/58 Vitest tests)
-    ├── strata-4d/             # TypeScript + Three.js + Vite (40/40 Vitest tests)
-    ├── sonic-glass/           # Vanilla ES Modules + WebGL2 (64/64 Node tests)
-    ├── lumen-forge/           # Vanilla ES Modules + WebGL2 (62/62 Node tests)
-    └── aerothermal-twin/      # Vanilla ES Modules + WebGL2 (49/49 Node tests)
+gemini-neon-apps/
+├── README.md                    # Documentation, live URLs & quickstart guides
+├── package.json                 # Root convenience scripts (serve, sync, verify, test)
+├── .gitignore                   # Standard ignore rules
+├── apps/                        # Original source code & tests for all 6 engines
+│   ├── photonic-bench/          # Optics engine 1 — TypeScript + Vite (70/70 Vitest tests)
+│   ├── lumen-forge/             # Optics engine 2 — ES Modules + WebGL2 (62/62 Node tests)
+│   ├── resonance-architect/     # Acoustics engine 1 — TypeScript + Three.js + Vite (58/58 Vitest tests)
+│   ├── sonic-glass/             # Acoustics engine 2 — ES Modules + WebGL2 (64/64 Node tests)
+│   ├── strata-4d/               # Deep-time geology — TypeScript + Three.js + Vite (40/40 Vitest tests)
+│   └── aerothermal-twin/        # Urban microclimate — ES Modules + WebGL2 (49/49 Node tests)
+├── docs/                        # Published GitHub Pages website (branch: main, path: /docs)
+│   ├── index.html               # Main landing page with previews & guides
+│   ├── assets/                  # Landing page CSS, JS & WebP previews
+│   ├── optics-studio/           # Unified Optics Studio (Photonic Bench + LumenForge)
+│   ├── acoustics-studio/        # Unified Acoustics Studio (Resonance Architect + Sonic Glass)
+│   ├── strata-4d/               # Strata 4D standalone subpage (with Home button)
+│   ├── aerothermal-twin/        # AeroThermal Twin standalone subpage (with Home button)
+│   └── showcase/                # All-in-one 4-studio tabbed switcher
+├── scripts/                     # Build, sync & verification tooling
+│   ├── sync-pages.sh            # Syncs apps/*/dist/index.html -> docs/ (+ Home buttons)
+│   ├── inject-home-button.mjs   # Native zero-overflow Home button injector
+│   └── verify-all.sh            # Runs tests and builds for the Vite apps
+└── tools/                       # Internal orchestration tooling & engineering logs
+    ├── studios-orchestrator/    # Local fleet verification & visual QA tooling
+    └── notes/                   # Historical milestone & automation notes
 ```
 
 ---
@@ -137,13 +145,12 @@ npm run build
 
 ### Run tests & rebuild zero-dependency Node apps (`sonic-glass`, `lumen-forge`, `aerothermal-twin`)
 ```bash
-node --test apps/sonic-glass/tests/acoustics.test.mjs && node apps/sonic-glass/build.mjs
-node --test apps/lumen-forge/tests/optics.test.mjs    && node apps/lumen-forge/build.mjs
-node --test apps/aerothermal-twin/tests/microclimate.test.mjs && node apps/aerothermal-twin/build.mjs
+npm run test:node
+npm run build:node
 ```
 
-### Sync rebuilt bundles to the public website subpages
-After rebuilding any app, sync its `dist/index.html` into the GitHub Pages subpages (and re-inject the Home buttons on standalone apps):
+### Sync rebuilt bundles to the public website (`docs/`)
+After rebuilding any app, sync its `dist/index.html` into `docs/` (and re-inject the Home buttons on standalone studios):
 ```bash
-./scripts/sync-pages.sh
+npm run sync
 ```
