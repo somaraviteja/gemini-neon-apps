@@ -62,12 +62,10 @@ jobs:
           chmod +x scripts/verify-all.sh
           ./scripts/verify-all.sh
 
-      - name: Refresh showcase bundles & commit checkpoint if changed
+      - name: Refresh showcase & subpage bundles & commit checkpoint if changed
         run: |
-          mkdir -p showcase
-          cp apps/photonic-bench/dist/index.html showcase/photonic-bench.html
-          cp apps/resonance-architect/dist/index.html showcase/resonance-architect.html
-          cp apps/strata-4d/dist/index.html showcase/strata-4d.html
+          chmod +x scripts/sync-pages.sh
+          ./scripts/sync-pages.sh
           git config user.name "gemini-neon-bot"
           git config user.email "gemini-neon-bot@users.noreply.github.com"
           git add -A

@@ -16,9 +16,21 @@ Three original, zero-external-asset, museum-grade interactive graphical visualiz
    - Deterministic 500 Ma → Present deep-time tectonic evolution, 7 conserved folded stratigraphic horizons, causal orographic rain-shadow climate & D8 river incision, interactive 3D Geological Cake-Slicer (`X-Cut`, `Z-Cut`, `Azimuth`, `90° Wedge`, Dual-Slice `Fence` Diagram), true 3D volumetric magma diapirs & plunging cold oceanic slab ribbons in *Subsurface Magma X-Ray* mode, Click-to-Drill Borehole Core Sample Log, Live Hydraulic Erosion & Rainstorm Runoff Replay, Eustatic Sea-Level & Glaciation Slider (`-140 m` to `+80 m`), pulsing 3D Wadati-Benioff Seismic Hypocenters, Paleontological Fossil Horizon Explorer, Spherical Planetary Wedge Curvature, 3D Atmospheric Jetstream & Orographic Adiabatic Ribbon Trails, Annotated Vector SVG Cross-Section Plate & 2× HiDPI PNG Snapshot Export, Structural Geology Dip/Strike Compass Rosette & Fold Wavelength Analyzer, Custom Plate Tectonic Sketch Editor (`Evolve 500 Ma`), Guided Deep-Time Narrative Museum Tours, Real-Time Performance HUD, Live Mantle Convection & Geothermal Heat-Flow Vector Field, Interactive Paleoclimate & Biome Analytics Dock, Dynamic Strahler River Watershed Explorer, Airy Isostatic Moho Crustal Root & Glacial Rebound Visualizer, Aki-Richards Double-Couple Earthquake Focal Mechanism Vector SVG "Beachball" Inspector, Multi-Epoch `500 Ma vs. Present` Split Cross-Section Comparator, Shareable `#world=...` Seeded Planet URLs & JSON World Export/Import, Cinematic Exhibition Camera Presets & Auto-Flyover, Interactive Geology Field-Work Challenges (`Labs`), and Edge-Case Earth-Science Stress Suite.
    - **Self-Contained Bundle**: [`apps/strata-4d/dist/index.html`](./apps/strata-4d/dist/index.html) (`864 KB`)
 
+## Live Public Website (GitHub Pages)
+
+- **Main Landing Page & Guides**: `https://somaraviteja.github.io/gemini-neon-apps/` ([`index.html`](./index.html))
+- **App Subpages**:
+  - **Photonic Bench**: `https://somaraviteja.github.io/gemini-neon-apps/photonic-bench/` ([`photonic-bench/index.html`](./photonic-bench/index.html))
+  - **Resonance Architect**: `https://somaraviteja.github.io/gemini-neon-apps/resonance-architect/` ([`resonance-architect/index.html`](./resonance-architect/index.html))
+  - **Strata 4D**: `https://somaraviteja.github.io/gemini-neon-apps/strata-4d/` ([`strata-4d/index.html`](./strata-4d/index.html))
+  - **Unified Tabbed Suite**: `https://somaraviteja.github.io/gemini-neon-apps/showcase/` ([`showcase/index.html`](./showcase/index.html))
+
 ## Unified Showcase & Development
 
-- **Unified Tabbed Showcase**: Open [`showcase/index.html`](./showcase/index.html) (or serve `showcase/` via any static HTTP server / GitHub Pages).
+- **Sync built bundles to subpages & showcase**:
+  ```bash
+  ./scripts/sync-pages.sh
+  ```
 - **Run tests & builds for any app**:
   ```bash
   cd apps/photonic-bench && npm install && npm test && npm run build

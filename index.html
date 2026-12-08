@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Neon Apps — Interactive 3D Physics &amp; Science Simulators</title>
+  <meta name="description" content="Three zero-install browser instruments for optical ray-tracing, architectural acoustics, and 500-million-year planetary geology. Includes when-to-use guides, step-by-step instructions, and direct app subpages." />
+  <meta name="theme-color" content="#070a10" />
+  <meta property="og:title" content="Gemini Neon Apps — Interactive 3D Physics &amp; Science Simulators" />
+  <meta property="og:description" content="Launch Photonic Bench, Resonance Architect, and Strata 4D directly in your browser with full when-to-use and how-to-use guides." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./assets/previews/strata-4d.webp" />
+  <link rel="stylesheet" href="./assets/landing.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap nav-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Gemini Neon Apps</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="./photonic-bench/"><span class="dot dot--optics" aria-hidden="true"></span>Photonic Bench</a></li>
+          <li><a href="./resonance-architect/"><span class="dot dot--acoustics" aria-hidden="true"></span>Resonance Architect</a></li>
+          <li><a href="./strata-4d/"><span class="dot dot--geology" aria-hidden="true"></span>Strata 4D</a></li>
+          <li><a href="#when-to-use">When to Use</a></li>
+          <li><a href="#suite">6-App Roadmap</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn--secondary btn--sm" href="./showcase/">Open Tabbed Suite</a>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open navigation menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation">
+    <ul>
+      <li><a href="./photonic-bench/"><span class="dot dot--optics" aria-hidden="true"></span>Open Photonic Bench</a></li>
+      <li><a href="./resonance-architect/"><span class="dot dot--acoustics" aria-hidden="true"></span>Open Resonance Architect</a></li>
+      <li><a href="./strata-4d/"><span class="dot dot--geology" aria-hidden="true"></span>Open Strata 4D</a></li>
+      <li><a href="#when-to-use">When to Use Which App</a></li>
+      <li><a href="#suite">6-App Suite Roadmap</a></li>
+      <li><a href="./showcase/">Open Tabbed Suite</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <!-- Hero & Direct App Launcher -->
+    <section class="hero">
+      <div class="wrap hero-enter">
+        <div class="hero-head">
+          <div class="eyebrow">
+            <strong>3 of 6 Apps Live</strong>
+            <span>·</span>
+            <span>168 Automated Physics Tests Passing</span>
+            <span>·</span>
+            <span>Zero Install</span>
+          </div>
+          <h1>Interactive 3D Physics &amp; Science Simulators</h1>
+          <p class="hero-lead">
+            Three browser-native instruments for optical ray-tracing, architectural acoustics, and 500-million-year planetary geology. Every app runs locally at 60 fps with live diagnostics, guided museum tours, and direct export tools.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn--primary" href="#when-to-use">Compare the 3 Apps</a>
+            <a class="btn btn--secondary" href="./showcase/">Open Tabbed Suite</a>
+          </div>
+        </div>
+
+        <div class="launcher-grid" aria-label="Direct links to live apps">
+          <a class="launcher-card" href="./photonic-bench/">
+            <div class="launcher-media">
+              <img src="./assets/previews/photonic-bench.webp" alt="Photonic Bench showing spectral ray-tracing through a Cooke 50mm triplet, bokeh sensor preview, Schott glass map, and MTF diagnostics" width="1280" height="760" />
+            </div>
+            <div class="launcher-body">
+              <div class="launcher-meta">
+                <span class="launcher-tag"><span class="dot dot--optics" aria-hidden="true"></span>App 01 · Optics</span>
+                <span>70/70 Tests</span>
+              </div>
+              <h2 class="launcher-title">Photonic Bench</h2>
+              <p class="launcher-desc">Spectral ray-tracing, 3D cinema lens barrel cutaway, thin-film coatings, polarization, and FFT wavefront diagnostics.</p>
+              <div class="launcher-foot">
+                <span>Open App →</span>
+                <span class="launcher-path">/photonic-bench/</span>
+              </div>
+            </div>
+          </a>
+
+          <a class="launcher-card" href="./resonance-architect/">
+            <div class="launcher-media">
+              <img src="./assets/previews/resonance-architect.webp" alt="Resonance Architect showing a 3D vaulted cathedral room with acoustic reflection rays, floor heatmap, and live energy decay charts" width="1280" height="760" />
+            </div>
+            <div class="launcher-body">
+              <div class="launcher-meta">
+                <span class="launcher-tag"><span class="dot dot--acoustics" aria-hidden="true"></span>App 02 · Acoustics</span>
+                <span>58/58 Tests</span>
+              </div>
+              <h2 class="launcher-title">Resonance Architect</h2>
+              <p class="launcher-desc">3D room acoustics studio with live Web Audio convolution reverb, FDTD wave diffraction, eigenmodes, and WAV RIR export.</p>
+              <div class="launcher-foot">
+                <span>Open App →</span>
+                <span class="launcher-path">/resonance-architect/</span>
+              </div>
+            </div>
+          </a>
+
+          <a class="launcher-card" href="./strata-4d/">
+            <div class="launcher-media">
+              <img src="./assets/previews/strata-4d.webp" alt="Strata 4D showing a sliced Himalayan collision 3D geological diorama with seven folded rock layers, magma plume, and 500 Ma timeline" width="1280" height="760" />
+            </div>
+            <div class="launcher-body">
+              <div class="launcher-meta">
+                <span class="launcher-tag"><span class="dot dot--geology" aria-hidden="true"></span>App 03 · Geology</span>
+                <span>40/40 Tests</span>
+              </div>
+              <h2 class="launcher-title">Strata 4D</h2>
+              <p class="launcher-desc">Deep-time tectonic evolution from 500 Ma to Present with interactive 3D cake-slicing, borehole core drilling, and rain-shadow climate.</p>
+              <div class="launcher-foot">
+                <span>Open App →</span>
+                <span class="launcher-path">/strata-4d/</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Picker: When to Use Which App -->
+    <section id="when-to-use" class="band band--alt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>When to Use Which App</h2>
+          <p class="section-lead">Pick the simulator that matches the physical question you want to test, teach, or demonstrate.</p>
+        </div>
+
+        <div class="matrix-grid">
+          <article class="matrix-card">
+            <div class="matrix-head">
+              <h3><span class="dot dot--optics" aria-hidden="true"></span>Photonic Bench</h3>
+            </div>
+            <dl class="matrix-dl">
+              <div>
+                <dt>Best for</dt>
+                <dd>Optical engineering, cinema lens study, photography optics, and university wave-optics courses.</dd>
+              </div>
+              <div>
+                <dt>Open when you want to</dt>
+                <dd>Compare lens glass dispersions, tame chromatic aberration, visualize lens flare and polarization, or test thermal focus drift.</dd>
+              </div>
+              <div>
+                <dt>Key exports</dt>
+                <dd>2560×1440 HDR spectral poster PNG, vector SVG schematic, and <code>photonic-bench/v1</code> JSON prescription.</dd>
+              </div>
+            </dl>
+            <div class="matrix-actions">
+              <a class="btn btn--optics btn--sm" href="./photonic-bench/">Open App →</a>
+              <a class="btn btn--secondary btn--sm" href="#photonic-bench">Read How-To Guide</a>
+            </div>
+          </article>
+
+          <article class="matrix-card">
+            <div class="matrix-head">
+              <h3><span class="dot dot--acoustics" aria-hidden="true"></span>Resonance Architect</h3>
+            </div>
+            <dl class="matrix-dl">
+              <div>
+                <dt>Best for</dt>
+                <dd>Audio engineers, studio builders, architects, sound designers, and acoustic physics demonstrations.</dd>
+              </div>
+              <div>
+                <dt>Open when you want to</dt>
+                <dd>Hear how room size, ceiling shape, bass traps, or clouds change reverb time (RT60), speech clarity (STI), and standing waves.</dd>
+              </div>
+              <div>
+                <dt>Key exports</dt>
+                <dd>24-bit stereo PCM <code>.wav</code> impulse response (RIR), shareable <code>#room=...</code> URL, and printable spec report.</dd>
+              </div>
+            </dl>
+            <div class="matrix-actions">
+              <a class="btn btn--acoustics btn--sm" href="./resonance-architect/">Open App →</a>
+              <a class="btn btn--secondary btn--sm" href="#resonance-architect">Read How-To Guide</a>
+            </div>
+          </article>
+
+          <article class="matrix-card">
+            <div class="matrix-head">
+              <h3><span class="dot dot--geology" aria-hidden="true"></span>Strata 4D</h3>
+            </div>
+            <dl class="matrix-dl">
+              <div>
+                <dt>Best for</dt>
+                <dd>Earth science teachers, geology students, worldbuilders, and interactive science museum exhibits.</dd>
+              </div>
+              <div>
+                <dt>Open when you want to</dt>
+                <dd>Watch tectonic plates build mountains over 500 Ma, slice open folded rock strata, drill borehole cores, or inspect earthquakes and rain shadows.</dd>
+              </div>
+              <div>
+                <dt>Key exports</dt>
+                <dd>Shareable <code>#world=...</code> planet URL, JSON world state, annotated vector SVG cross-section plate, and 2× PNG snapshot.</dd>
+              </div>
+            </dl>
+            <div class="matrix-actions">
+              <a class="btn btn--geology btn--sm" href="./strata-4d/">Open App →</a>
+              <a class="btn btn--secondary btn--sm" href="#strata-4d">Read How-To Guide</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- App 1 Deep Dive: Photonic Bench -->
+    <section id="photonic-bench" class="band">
+      <div class="wrap">
+        <div class="app-guide">
+          <div class="app-visual-col">
+            <a class="app-visual-link" href="./photonic-bench/" aria-label="Launch Photonic Bench subpage">
+              <img src="./assets/previews/photonic-bench.webp" alt="Photonic Bench interface with Cooke 50mm ray bundle, live bokeh sensor preview, Schott glass map, and Spot/MTF plots" width="1280" height="760" />
+            </a>
+            <div class="spec-row">
+              <span class="spec-pill">380–780 nm Sellmeier Dispersion</span>
+              <span class="spec-pill">6 Optical Glasses + GRIN &amp; DOE</span>
+              <span class="spec-pill">128×128 2D FFT PSF</span>
+              <span class="spec-pill">280 KB Single-File Bundle</span>
+            </div>
+          </div>
+
+          <div class="app-copy-col">
+            <div>
+              <div class="app-kicker"><span class="dot dot--optics" aria-hidden="true"></span>App 01 · Spectral Optics &amp; Cinema Lens Lab</div>
+              <h2>Photonic Bench</h2>
+              <p class="app-summary">
+                Design, optimize, and inspect multi-element optical systems in real time. Photonic Bench traces exact spectral rays through lenses, prisms, gradient-index rods, and diffractive elements while rendering live camera bokeh, thin-film reflections, interferograms, and a 270° 3D cutaway cinema barrel.
+              </p>
+            </div>
+
+            <div class="guide-block">
+              <h3>When to use Photonic Bench</h3>
+              <ul class="use-list">
+                <li><strong>Learning or teaching geometric &amp; wave optics:</strong> Visualize Snell refraction, total internal reflection, Brewster polarization, Seidel aberrations, and Airy diffraction patterns side by side.</li>
+                <li><strong>Comparing classic &amp; cinema lens designs:</strong> Inspect why a 1893 Cooke Triplet, 1840 Petzval Swirl portrait lens, Fraunhofer Achromat, or Anamorphic cinema stack renders bokeh and flare differently.</li>
+                <li><strong>Testing real engineering tolerances:</strong> Check focus breathing during a focus pull, simulate lens thermal drift from −40°C to +85°C across aluminum/titanium/Invar barrels, or run a 50-trial Monte Carlo yield simulation.</li>
+              </ul>
+            </div>
+
+            <div class="guide-block">
+              <h3>How to use it: quickstart</h3>
+              <ol class="steps-list">
+                <li><strong>Choose a preset &amp; view:</strong> Pick one of the 6 presets in the top bar (<em>Cooke 50mm</em>, <em>Petzval Swirl</em>, <em>Achromat</em>, <em>SF11 Prism</em>, <em>Anamorphic</em>, or <em>GRIN·DOE</em>), and toggle <strong>2D Bench</strong> ↔ <strong>3D Cutaway</strong> to orbit the cutaway lens barrel.</li>
+                <li><strong>Edit glass, coatings &amp; alignment:</strong> Drag lens elements, iris, or sensor directly on the bench, click glass materials on the interactive <strong>Schott Map</strong> in the right Inspector, switch coatings (Uncoated, MgF₂, BBAR, Dichroic Bragg), and click <strong>AF</strong> or <strong>Optimize</strong> to converge focus and spot size.</li>
+                <li><strong>Inspect sensor &amp; diagnostics:</strong> Switch the sensor between <em>Bokeh</em>, <em>USAF</em>, <em>Stars</em>, or upload your own <strong>Photo / Webcam</strong>. Click <strong>Pin A</strong> then modify the lens to drag the live <strong>A | B</strong> split-wipe comparator, and explore <strong>Spot·MTF·T/R</strong>, <strong>Fans·Seidel</strong>, <strong>Wavefront</strong>, and <strong>TF · IFG</strong> tabs.</li>
+                <li><strong>Follow guided labs or export:</strong> Click <strong>Tour</strong> for a 5-chapter cinema lens museum tour, open <strong>Labs</strong> for 4 scored optical physics challenges, or export an offline <strong>2560×1440 HD Poster</strong>, SVG schematic, or JSON prescription.</li>
+              </ol>
+            </div>
+
+            <div class="app-cta-row">
+              <a class="btn btn--optics" href="./photonic-bench/">Open Photonic Bench →</a>
+              <a class="btn btn--secondary" href="./showcase/#photonic-bench">Open in Tabbed Suite</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- App 2 Deep Dive: Resonance Architect -->
+    <section id="resonance-architect" class="band band--alt">
+      <div class="wrap">
+        <div class="app-guide app-guide--reverse">
+          <div class="app-visual-col">
+            <a class="app-visual-link" href="./resonance-architect/" aria-label="Launch Resonance Architect subpage">
+              <img src="./assets/previews/resonance-architect.webp" alt="Resonance Architect 3D cutaway studio showing Gothic Cathedral geometry, acoustic ray paths, floor heatmap, and live EDC and comb-filter plots" width="1280" height="760" />
+            </a>
+            <div class="spec-row">
+              <span class="spec-pill">Live Dual-Convolver Web Audio</span>
+              <span class="spec-pill">6-Band Octave Materials</span>
+              <span class="spec-pill">2D FDTD + 3D Eigenmodes</span>
+              <span class="spec-pill">24-bit Stereo WAV RIR Export</span>
+            </div>
+          </div>
+
+          <div class="app-copy-col">
+            <div>
+              <div class="app-kicker"><span class="dot dot--acoustics" aria-hidden="true"></span>App 02 · 3D Architectural Acoustics &amp; Convolution Studio</div>
+              <h2>Resonance Architect</h2>
+              <p class="app-summary">
+                Shape a 3D room and hear its acoustics update in real time. Resonance Architect combines image-source reflections, 2D FDTD wave diffraction, volumetric standing-wave eigenmodes, and a live Web Audio convolution engine so you can both measure and audition any architectural space.
+              </p>
+            </div>
+
+            <div class="guide-block">
+              <h3>When to use Resonance Architect</h3>
+              <ul class="use-list">
+                <li><strong>Planning acoustic treatment for a studio or room:</strong> Test the measured impact of 4× Corner Bass Traps, an Overhead Ceiling Cloud, and a 7-well QRD Diffuser before buying or mounting hardware.</li>
+                <li><strong>Auditioning dry audio in custom spaces:</strong> Drop your own dry vocal, guitar, or synth <code>.wav</code>/<code>.mp3</code> track (or enable Live Mic) to hear how it sounds in a vaulted cathedral, Japanese cedar hall, or whispering gallery dome.</li>
+                <li><strong>Analyzing concert halls &amp; speech clarity:</strong> Measure full ISO 3382-1 metrics (EDT, T30, C80, D50, IACC, LF80, STI/RASTI) under different HVAC noise floors (NC-15 to NC-45) and export 24-bit stereo impulse responses for your DAW.</li>
+              </ul>
+            </div>
+
+            <div class="guide-block">
+              <h3>How to use it: quickstart</h3>
+              <ol class="steps-list">
+                <li><strong>Pick a space &amp; audition audio:</strong> Choose one of 6 presets in the top bar (<em>Gothic Cathedral</em>, <em>Cedar Hall</em>, <em>Brutalist Gallery</em>, <em>Mastering Studio</em>, <em>Glass Atrium</em>, or <em>Whisper Dome</em>). Press <kbd>Space</kbd> (<strong>Clap</strong>) to fire an impulse or <kbd>P</kbd> (<strong>Play</strong>) to hear live convolution audio.</li>
+                <li><strong>Sculpt room geometry &amp; treatments:</strong> Use the left <strong>Architecture</strong> dock to resize Width/Height/Length, change the Ceiling Profile (Flat, Sloped, Vaulted, Dome), adjust <strong>Wall Splay</strong>, toggle the <strong>Coupled Reverb Chamber</strong>, or click <strong>Auto-Tune Room</strong> for target RT60/STI goals.</li>
+                <li><strong>Place sources &amp; walk the room:</strong> Switch to <strong>Sound &amp; Ensemble</strong> to position 1–4 spatial instruments (Solo to Quartet), drag the source orbs and listener head directly in 3D, or toggle <strong>Orbit</strong> ↔ <strong>Walk</strong> (<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + drag) to move at ear level.</li>
+                <li><strong>Compare, inspect &amp; export:</strong> Use <strong>Pin A / Pin B</strong> to A/B two room designs, switch diagnostics between <strong>Comb</strong>, <strong>CSD</strong>, <strong>FDTD</strong>, and <strong>Gonio</strong>, launch <strong>Tour</strong> for 5 chapters &amp; 3 tuning challenges, or export a <strong>24-bit WAV RIR</strong> and shareable <code>#room=...</code> link.</li>
+              </ol>
+            </div>
+
+            <div class="app-cta-row">
+              <a class="btn btn--acoustics" href="./resonance-architect/">Open Resonance Architect →</a>
+              <a class="btn btn--secondary" href="./showcase/#resonance-architect">Open in Tabbed Suite</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- App 3 Deep Dive: Strata 4D -->
+    <section id="strata-4d" class="band">
+      <div class="wrap">
+        <div class="app-guide">
+          <div class="app-visual-col">
+            <a class="app-visual-link" href="./strata-4d/" aria-label="Launch Strata 4D subpage">
+              <img src="./assets/previews/strata-4d.webp" alt="Strata 4D 3D geological block diagram showing snow-capped peaks, folded rock strata, magma intrusion, cross-section graph, and 500 Ma deep-time slider" width="1280" height="760" />
+            </a>
+            <div class="spec-row">
+              <span class="spec-pill">500 Ma → 0 Ma Deep-Time Engine</span>
+              <span class="spec-pill">7 Conserved Folded Strata</span>
+              <span class="spec-pill">Cake-Slicer + Borehole Core Drill</span>
+              <span class="spec-pill">SVG Plate &amp; #world=... Share</span>
+            </div>
+          </div>
+
+          <div class="app-copy-col">
+            <div>
+              <div class="app-kicker"><span class="dot dot--geology" aria-hidden="true"></span>App 03 · Deep-Time Tectonics &amp; Geological Cake-Slicer</div>
+              <h2>Strata 4D</h2>
+              <p class="app-summary">
+                Evolve a living chunk of planetary crust across 500 million years and slice right through it. Strata 4D couples plate tectonics, folded rock stratigraphy, mantle magma plumes, orographic rain-shadow climate, river erosion, and sea-level glaciation inside an interactive 3D diorama.
+              </p>
+            </div>
+
+            <div class="guide-block">
+              <h3>When to use Strata 4D</h3>
+              <ul class="use-list">
+                <li><strong>Visualizing mountain building &amp; stratigraphy:</strong> Show how marine limestone ends up on 8 km alpine summits, how Airy crustal roots support mountains, and how folds dip beneath the surface.</li>
+                <li><strong>Teaching climate, hydrology &amp; earthquakes together:</strong> Connect tectonic uplift directly to monsoon rain shadows, Strahler river watersheds, Wadati-Benioff seismic hypocenters, and focal-mechanism beachballs.</li>
+                <li><strong>Designing &amp; sharing custom tectonic worlds:</strong> Paint your own continental cratons, subduction trenches, and mantle hotspots, evolve them for 500 Ma, and share the exact seeded planet via URL or export publication-grade SVG cross-section plates.</li>
+              </ul>
+            </div>
+
+            <div class="guide-block">
+              <h3>How to use it: quickstart</h3>
+              <ol class="steps-list">
+                <li><strong>Pick a tectonic setting &amp; scrub time:</strong> Select a preset in the top bar (<em>Himalayan Collision</em>, <em>Pacific Subduction</em>, <em>East African Rift</em>, or <em>Supercontinent Breakup</em>), or click <strong>Sketch</strong> to paint your own plates. Press play or drag the bottom <strong>500 Ma → 0 Ma</strong> timeline.</li>
+                <li><strong>Slice open the 3D crust:</strong> Use the right <strong>Geological Cake-Slicer</strong> (<em>X-Cut</em>, <em>Z-Cut</em>, <em>Azimuth</em>, <em>Wedge</em>, <em>Fence</em>) or drag the golden 3D slice handle directly on the block to inspect the 7 stratigraphic layers, magma diapirs, and plunging slabs.</li>
+                <li><strong>Probe, drill &amp; test climate forces:</strong> Hover over terrain for elevation, rainfall, heat flow, and the <strong>Brunton Dip/Strike Compass</strong>. Click <strong>Core Drill</strong> (or <kbd>Alt+Click</kbd>) to extract a borehole rock core log, toggle <strong>Rainstorm</strong> for live hydraulic erosion, and slide <strong>Eustatic Sea Level</strong> (−140 m Ice Age to +80 m Greenhouse).</li>
+                <li><strong>Run field labs &amp; export plates:</strong> Use the bottom <strong>Views</strong> strip (<em>Alpine Peak</em>, <em>Abyssal Trench</em>, <em>Magma Cutaway</em>, <em>Orbital Wedge</em>, <em>Flyover</em>), launch <strong>Tour</strong> or <strong>Labs</strong> (4 scored field challenges), and click <strong>Share</strong> (<code>#world=...</code>), <strong>SVG Plate</strong>, or <strong>PNG</strong>.</li>
+              </ol>
+            </div>
+
+            <div class="app-cta-row">
+              <a class="btn btn--geology" href="./strata-4d/">Open Strata 4D →</a>
+              <a class="btn btn--secondary" href="./showcase/#strata-4d">Open in Tabbed Suite</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Suite Roadmap (3 Live + 3 Slots Ready for 6-App Hub) & Shared Engineering -->
+    <section id="suite" class="band band--alt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>6-App Suite Directory &amp; Shared Capabilities</h2>
+          <p class="section-lead">Three interactive simulators are published and playable now; three additional slots are ready for the remaining apps in this project.</p>
+        </div>
+
+        <div class="roadmap-grid">
+          <div class="slot-card">
+            <span class="slot-status slot-status--live"><span class="dot dot--optics" aria-hidden="true"></span>Live Subpage · 01</span>
+            <h3>Photonic Bench</h3>
+            <p>Spectral ray-tracing, 3D cinema barrel cutaway, coatings, polarization, and FFT wavefront diagnostics.</p>
+            <a class="slot-link" href="./photonic-bench/">Open /photonic-bench/ →</a>
+          </div>
+
+          <div class="slot-card">
+            <span class="slot-status slot-status--live"><span class="dot dot--acoustics" aria-hidden="true"></span>Live Subpage · 02</span>
+            <h3>Resonance Architect</h3>
+            <p>3D architectural acoustics, live Web Audio convolution reverb, FDTD diffraction, and WAV RIR export.</p>
+            <a class="slot-link" href="./resonance-architect/">Open /resonance-architect/ →</a>
+          </div>
+
+          <div class="slot-card">
+            <span class="slot-status slot-status--live"><span class="dot dot--geology" aria-hidden="true"></span>Live Subpage · 03</span>
+            <h3>Strata 4D</h3>
+            <p>500 Ma planetary tectonics, folded stratigraphy, borehole core drilling, and rain-shadow climate.</p>
+            <a class="slot-link" href="./strata-4d/">Open /strata-4d/ →</a>
+          </div>
+
+          <div class="slot-card slot-card--upcoming">
+            <span class="slot-status">Slot 04 · Pending Push</span>
+            <h3>App 04 (Coming Next)</h3>
+            <p>Ready to plug into the landing page, navigation bar, and tabbed suite as soon as pushed to this repository.</p>
+          </div>
+
+          <div class="slot-card slot-card--upcoming">
+            <span class="slot-status">Slot 05 · Pending Push</span>
+            <h3>App 05 (Coming Next)</h3>
+            <p>Ready to plug into the landing page, navigation bar, and tabbed suite as soon as pushed to this repository.</p>
+          </div>
+
+          <div class="slot-card slot-card--upcoming">
+            <span class="slot-status">Slot 06 · Pending Push</span>
+            <h3>App 06 (Coming Next)</h3>
+            <p>Ready to plug into the landing page, navigation bar, and tabbed suite as soon as pushed to this repository.</p>
+          </div>
+        </div>
+
+        <div class="guarantees">
+          <div class="guarantee-item">
+            <h3>100% Client-Side &amp; Zero CDN</h3>
+            <p>Each app is compiled into a single self-contained HTML bundle with no sign-in walls, trackers, or external runtime dependencies.</p>
+          </div>
+          <div class="guarantee-item">
+            <h3>168/168 Physics Tests Verified</h3>
+            <p>Automated Vitest suites verify Sellmeier optics, Sabine/Eyring &amp; FDTD acoustics, and stratigraphic &amp; isostatic geology invariants.</p>
+          </div>
+          <div class="guarantee-item">
+            <h3>Built-In Tours &amp; Scored Labs</h3>
+            <p>Every simulator includes narrated museum-style tours and interactive physics challenges with live real-time scoring.</p>
+          </div>
+          <div class="guarantee-item">
+            <h3>Direct Export &amp; Shareable Links</h3>
+            <p>Export HDR PNG posters, vector SVG plates, 24-bit WAV impulse responses, JSON state files, and URL-encoded room or planet links.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a class="brand" href="./">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>Gemini Neon Apps</span>
+          </a>
+          <p>
+            Public interactive 3D visualization suite hosted on GitHub Pages. Every simulator opens as a dedicated full-screen subpage or inside the unified tabbed switcher.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Live App Subpages</h3>
+          <ul>
+            <li><a href="./photonic-bench/"><span class="dot dot--optics" aria-hidden="true"></span>Photonic Bench</a></li>
+            <li><a href="./resonance-architect/"><span class="dot dot--acoustics" aria-hidden="true"></span>Resonance Architect</a></li>
+            <li><a href="./strata-4d/"><span class="dot dot--geology" aria-hidden="true"></span>Strata 4D</a></li>
+            <li><a href="./showcase/">Unified Tabbed Suite</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Guides &amp; Source</h3>
+          <ul>
+            <li><a href="#when-to-use">When to Use Which App</a></li>
+            <li><a href="#photonic-bench">Photonic Bench Guide</a></li>
+            <li><a href="#resonance-architect">Resonance Architect Guide</a></li>
+            <li><a href="#strata-4d">Strata 4D Guide</a></li>
+            <li><a href="https://github.com/somaraviteja/gemini-neon-apps" target="_blank" rel="noopener">GitHub Repository ↗</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Gemini Neon Apps · 2026</span>
+        <span>3 Live Simulators · M01–M30 Complete · 168/168 Tests Passing</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/landing.js" defer></script>
+</body>
+</html>

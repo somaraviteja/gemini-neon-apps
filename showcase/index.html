@@ -24,8 +24,10 @@
       background: var(--panel); border-bottom: 1px solid var(--border);
       backdrop-filter: blur(12px); z-index: 10; flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: #f8fafc; white-space: nowrap; flex-shrink: 0; }
-    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #a78bfa, #f59e0b); box-shadow: 0 0 10px rgba(56, 189, 248, 0.7); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: #f8fafc; white-space: nowrap; flex-shrink: 0; }
+    .home-link { color: var(--muted); text-decoration: none; border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 500; text-transform: none; letter-spacing: 0; transition: all 150ms ease; }
+    .home-link:hover { color: #fff; border-color: rgba(255,255,255,0.32); background: rgba(255,255,255,0.06); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #2dd4bf, #f59e0b); box-shadow: 0 0 10px rgba(56, 189, 248, 0.7); }
     .tabs { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
@@ -36,7 +38,7 @@
     .tab:hover { color: #fff; background: rgba(255,255,255,0.07); }
     .tab .swatch { width: 7px; height: 7px; border-radius: 50%; }
     .tab[data-app="photonic-bench"] .swatch { background: var(--accent-1); }
-    .tab[data-app="resonance-architect"] .swatch { background: var(--accent-2); }
+    .tab[data-app="resonance-architect"] .swatch { background: #2dd4bf; }
     .tab[data-app="strata-4d"] .swatch { background: var(--accent-3); }
     .tab.active { color: #fff; background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.34); box-shadow: 0 0 18px rgba(56,189,248,0.15); }
     .meta { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0; }
@@ -50,43 +52,49 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
+        <a class="home-link" href="../">← Home</a>
         <span class="brand-dot"></span>
         <span>Visualization Suite</span>
       </div>
       <nav class="tabs" role="tablist">
-        <button class="tab active" data-app="photonic-bench" data-src="./photonic-bench.html" role="tab" aria-selected="true">
+        <button class="tab active" data-app="photonic-bench" data-src="../photonic-bench/" role="tab" aria-selected="true">
           <span class="swatch"></span>Photonic Bench · Optics
         </button>
-        <button class="tab" data-app="resonance-architect" data-src="./resonance-architect.html" role="tab" aria-selected="false">
+        <button class="tab" data-app="resonance-architect" data-src="../resonance-architect/" role="tab" aria-selected="false">
           <span class="swatch"></span>Resonance Architect · 3D Acoustics
         </button>
-        <button class="tab" data-app="strata-4d" data-src="./strata-4d.html" role="tab" aria-selected="false">
+        <button class="tab" data-app="strata-4d" data-src="../strata-4d/" role="tab" aria-selected="false">
           <span class="swatch"></span>Strata 4D · Geological Slicer
         </button>
       </nav>
       <div class="meta">
-        <span id="status-label">M01–M30 Complete · 168/168 Tests</span>
-        <a id="direct-link" class="open-link" href="./photonic-bench.html" target="_blank" rel="noopener">Open Full Tab ↗</a>
+        <span id="status-label">3 Live Apps · 168/168 Tests</span>
+        <a id="direct-link" class="open-link" href="../photonic-bench/" target="_blank" rel="noopener">Open Full Page ↗</a>
       </div>
     </header>
     <main class="stage">
-      <iframe id="viewer" src="./photonic-bench.html" title="Interactive Visualization Viewer" allow="autoplay"></iframe>
+      <iframe id="viewer" src="../photonic-bench/" title="Interactive Visualization Viewer" allow="autoplay; microphone; camera"></iframe>
     </main>
   </div>
   <script>
     const tabs = document.querySelectorAll('.tab');
     const viewer = document.getElementById('viewer');
     const directLink = document.getElementById('direct-link');
+    function selectApp(appId, updateHash = true) {
+      const target = Array.from(tabs).find((t) => t.dataset.app === appId) || tabs[0];
+      tabs.forEach((t) => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+      target.classList.add('active');
+      target.setAttribute('aria-selected', 'true');
+      const src = target.dataset.src;
+      viewer.src = src;
+      directLink.href = src;
+      if (updateHash) history.replaceState(null, '', '#' + target.dataset.app);
+    }
     tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        tabs.forEach((t) => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
-        tab.classList.add('active');
-        tab.setAttribute('aria-selected', 'true');
-        const src = tab.dataset.src;
-        viewer.src = src;
-        directLink.href = src;
-      });
+      tab.addEventListener('click', () => selectApp(tab.dataset.app, true));
     });
+    const initialHash = window.location.hash.replace(/^#/, '');
+    if (initialHash) selectApp(initialHash, false);
   </script>
 </body>
 </html>
