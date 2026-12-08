@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Photonic Bench — Spectral Optical Ray-Tracing & Cinema Lens Lab</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Top Studio Header Bar -->
+      <header class="top-bar">
+        <div class="brand">
+          <div class="brand-prism" aria-hidden="true"></div>
+          <div class="brand-copy">
+            <h1>PHOTONIC BENCH</h1>
+            <span class="brand-sub">SPECTRAL RAY-TRACING &amp; CINEMA LENS LAB</span>
+          </div>
+        </div>
+
+        <nav class="preset-bar" id="preset-bar" aria-label="Optical Presets"></nav>
+
+        <div class="top-actions">
+          <div class="view-toggle" id="view-toggle" role="group" aria-label="View Mode">
+            <button class="view-btn active" data-view="2d" title="2D Optical Bench">2D Bench</button>
+            <button class="view-btn" data-view="3d" title="Interactive 3D Cutaway Cinema Barrel (M14)">3D Cutaway</button>
+          </div>
+          <button id="btn-tour" class="tool-btn tour" title="Guided 5-Chapter Cinema Lens Museum Tour (M27)">
+            Tour
+          </button>
+          <button id="btn-labs" class="tool-btn labs" title="Guided Optical Physics Challenges & Lab Notebooks (M19)">
+            Labs <span class="labs-count" id="labs-badge">0/4</span>
+          </button>
+          <button id="btn-optimize" class="tool-btn optimize" title="Damped Least Squares auto-optimizer (M11)">
+            Optimize
+          </button>
+          <button id="btn-autofocus" class="tool-btn accent" title="Snap sensor plane to paraxial focus">
+            AF
+          </button>
+          <button id="btn-sweep" class="tool-btn" title="Animate incident source angle">
+            Sweep
+          </button>
+          <button id="btn-caustics" class="tool-btn active" title="Toggle spectral caustic glow">
+            Caustics
+          </button>
+          <button id="btn-ghosts" class="tool-btn active" title="Toggle Fresnel ghosts &amp; M16 sensor lens flare">
+            Ghosts
+          </button>
+          <button id="btn-pol" class="tool-btn pol" title="Toggle Polarization Overlay, Brewster angle &amp; stress-birefringence (M10)">
+            Pol
+          </button>
+          <button id="btn-perf" class="tool-btn perf" title="Toggle Real-Time Frame-Budget &amp; Ray-Throughput Performance HUD (M29)">
+            Perf
+          </button>
+          <button id="btn-reset-view" class="tool-btn" title="Reset view zoom/pan or 3D orbit">
+            Reset
+          </button>
+          <button id="btn-inspector" class="tool-btn active" title="Toggle optical inspector panel">
+            Inspector
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <div class="workspace" id="workspace">
+        <!-- M19 Guided Optical Physics Challenges & Lab Notebooks Drawer -->
+        <aside class="labs-drawer hidden" id="labs-drawer" aria-label="Optical Physics Challenges">
+          <div class="labs-drawer-head">
+            <div>
+              <div class="labs-drawer-title">OPTICAL PHYSICS LABS</div>
+              <div class="labs-drawer-sub" id="labs-drawer-sub">0 of 4 challenges verified</div>
+            </div>
+            <button id="btn-close-labs" class="mini-btn" title="Close Labs drawer">×</button>
+          </div>
+          <div class="labs-drawer-list" id="labs-list"></div>
+        </aside>
+
+        <!-- Primary Split Area: Optical Bench + Virtual Sensor / Diagnostics -->
+        <div class="stage-grid">
+          <!-- Optical Bench Canvas Pane -->
+          <section class="pane bench-pane">
+            <canvas id="bench-canvas"></canvas>
+
+            <div class="bench-hud-top">
+              <div class="preset-title-block">
+                <div class="preset-name" id="hud-preset-name">Cooke Triplet (Classic 50mm)</div>
+                <div class="preset-desc" id="hud-preset-desc"></div>
+              </div>
+              <div class="metric-strip" id="hud-metrics">
+                <div class="metric-chip">
+                  <span class="k">EFL</span>
+                  <span class="v" id="m-efl">--</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="k">F-STOP</span>
+                  <span class="v" id="m-fnum">--</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="k">RMS SPOT</span>
+                  <span class="v" id="m-rms">--</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="k">LCA</span>
+                  <span class="v" id="m-lca">--</span>
+                </div>
+                <div class="metric-chip">
+                  <span class="k">TRANS</span>
+                  <span class="v" id="m-trans">--</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="opt-toast hidden" id="opt-toast"></div>
+
+            <!-- M27 Guided Cinema Lens Museum Tour Unobtrusive Bottom-Centered Card -->
+            <div class="tour-card hidden" id="tour-card" role="region" aria-label="Guided Cinema Lens Museum Tour">
+              <div class="tour-card-top">
+                <div class="tour-meta-row">
+                  <span class="tour-step-pill" id="tour-step">1 / 5</span>
+                  <span class="tour-era" id="tour-era">1893 · H.D. Taylor</span>
+                  <span class="tour-badge" id="tour-badge">Seidel Balanced</span>
+                </div>
+                <div class="tour-controls">
+                  <button id="btn-tour-prev" class="mini-btn" title="Previous chapter">Prev</button>
+                  <button id="btn-tour-play" class="mini-btn tour-play-btn" title="Play or pause auto-advance">Pause</button>
+                  <button id="btn-tour-next" class="mini-btn" title="Next chapter">Next</button>
+                  <button id="btn-tour-exit" class="mini-btn danger" title="Exit museum tour">Exit</button>
+                </div>
+              </div>
+              <div class="tour-title" id="tour-title">1893 Cooke Triplet</div>
+              <div class="tour-narration" id="tour-narration"></div>
+              <div class="tour-progress-track">
+                <div class="tour-progress-fill" id="tour-progress-fill"></div>
+              </div>
+            </div>
+
+            <!-- M29 Real-Time Frame-Budget & Ray-Throughput Performance HUD Pill -->
+            <div class="perf-hud hidden" id="perf-hud" role="status" aria-label="Performance Telemetry">
+              <div class="perf-hud-row">
+                <span class="perf-fps" id="perf-fps">60 FPS</span>
+                <span class="perf-ms" id="perf-ms">16.6 ms</span>
+                <span class="perf-rays" id="perf-rays">0/s</span>
+              </div>
+              <canvas id="perf-sparkline" class="perf-sparkline"></canvas>
+              <div class="perf-hud-foot">
+                <span id="perf-caustics">Caustics 0/6k</span>
+                <span id="perf-fft">FFT -- ms</span>
+              </div>
+            </div>
+
+            <div class="bench-hud-bottom">
+              <span class="hint-pill" id="hud-hint">Drag lenses, prism, iris or sensor · Scroll to zoom · Right-drag to pan</span>
+              <span class="coord-pill" id="hud-cursor">z: 0.0 mm · y: 0.0 mm</span>
+            </div>
+          </section>
+
+          <!-- Right Split: Virtual Camera Sensor Preview + Live Optical Diagnostics -->
+          <section class="pane sensor-diagnostics-pane">
+            <div class="sensor-header">
+              <div class="pane-title">
+                <span class="live-dot"></span>
+                <span>SENSOR</span>
+                <div class="ab-controls" role="group" aria-label="A/B Lens Comparator">
+                  <button id="btn-pin-a" class="scene-tab ab-btn" title="Pin current lens prescription as Reference A (M21)">Pin A</button>
+                  <button id="btn-ab-toggle" class="scene-tab ab-btn" title="Toggle live A|B Split-Wipe &amp; MTF comparison (M21)">A|B</button>
+                </div>
+              </div>
+              <div class="scene-tabs" id="scene-tabs">
+                <button class="scene-tab active" data-scene="city-bokeh">Bokeh</button>
+                <button class="scene-tab" data-scene="resolution-target">USAF</button>
+                <button class="scene-tab" data-scene="filament-stars">Stars</button>
+                <button class="scene-tab" data-scene="user-photo" title="Drop/upload custom photo or live webcam feed (M17)">Photo</button>
+              </div>
+            </div>
+
+            <div class="sensor-canvas-wrap" id="sensor-drop-zone">
+              <canvas id="sensor-canvas"></canvas>
+              <!-- M17 Photo Upload & Guarded Webcam Floating Controls -->
+              <div class="photo-toolbar hidden" id="photo-toolbar">
+                <span class="photo-source-tag" id="photo-source-tag">Studio Sample</span>
+                <button id="btn-upload-photo" class="mini-btn" title="Upload PNG/JPG/WebP photo">Upload</button>
+                <button id="btn-webcam" class="mini-btn webcam-btn" title="Toggle live webcam optical convolution">Webcam</button>
+              </div>
+              <div class="sensor-drop-overlay hidden" id="sensor-drop-overlay">
+                <span>Drop PNG / JPG / WebP to convolve through lens</span>
+              </div>
+              <input type="file" id="input-sensor-photo" accept="image/png,image/jpeg,image/webp,image/*" style="display: none" />
+              <video id="sensor-webcam-video" autoplay playsinline muted style="display: none"></video>
+            </div>
+
+            <div class="diag-header">
+              <span class="diag-title">DIAGNOSTICS</span>
+              <div class="diag-tabs" id="diag-tabs">
+                <button class="scene-tab active" data-diag="core">Spot·MTF·T/R</button>
+                <button class="scene-tab" data-diag="aberrations">Fans·Seidel</button>
+                <button class="scene-tab" data-diag="wavefront">Wavefront</button>
+                <button class="scene-tab" data-diag="focus-ifg" title="Through-Focus MTF &amp; DoF, Live Twyman-Green Interferogram &amp; Multi-Field 0°/7°/14° Matrix (M24–M26)">TF · IFG</button>
+              </div>
+            </div>
+
+            <div class="diagnostics-strip">
+              <div class="diag-card">
+                <canvas id="diag-spot"></canvas>
+              </div>
+              <div class="diag-card">
+                <canvas id="diag-mtf"></canvas>
+              </div>
+              <div class="diag-card">
+                <canvas id="diag-spectral"></canvas>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Collapsible Precision Studio Inspector -->
+        <aside class="inspector" id="inspector-panel">
+          <div class="inspector-scroll">
+            <!-- Element Strip & Editor -->
+            <div class="panel-section">
+              <div class="section-head">
+                <span>OPTICAL ELEMENTS</span>
+              </div>
+              <div class="add-el-row">
+                <button id="btn-add-lens" class="mini-btn" title="Add spherical lens">+ Lens</button>
+                <button id="btn-add-prism" class="mini-btn" title="Add dispersion prism">+ Prism</button>
+                <button id="btn-add-grin" class="mini-btn grin-btn" title="Add RK4 radial GRIN rod lens (M15)">+ GRIN</button>
+                <button id="btn-add-doe" class="mini-btn doe-btn" title="Add Fresnel DOE phase-grating lens (M15)">+ DOE</button>
+              </div>
+              <div class="element-chips" id="element-chips"></div>
+              <div id="element-editor" class="control-stack"></div>
+            </div>
+
+            <!-- Aperture & Sensor -->
+            <div class="panel-section">
+              <div class="section-head">
+                <span>APERTURE &amp; SENSOR</span>
+                <label class="inline-toggle">
+                  <input type="checkbox" id="ctrl-ap-enabled" checked />
+                  <span>Iris</span>
+                </label>
+              </div>
+              <div class="control-stack">
+                <div class="slider-row">
+                  <div class="slider-label">
+                    <span>Aperture Radius</span>
+                    <span class="val" id="val-ap-radius">10.5 mm</span>
+                  </div>
+                  <input type="range" id="ctrl-ap-radius" min="2" max="24" step="0.2" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label">
+                    <span>Iris Blades</span>
+                    <span class="val" id="val-ap-blades">8</span>
+                  </div>
+                  <input type="range" id="ctrl-ap-blades" min="5" max="12" step="1" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label">
+                    <span>Iris Axial Position (z)</span>
+                    <span class="val" id="val-ap-z">0.5 mm</span>
+                  </div>
+                  <input type="range" id="ctrl-ap-z" min="-65" max="45" step="0.5" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label">
+                    <span>Sensor Plane (z)</span>
+                    <span class="val" id="val-sensor-z">56.8 mm</span>
+                  </div>
+                  <input type="range" id="ctrl-sensor-z" min="15" max="115" step="0.2" />
+                </div>
+              </div>
+            </div>
+
+            <!-- M22 Cinema Focus-Pull Rack Animator & Focus Breathing Analyzer -->
+            <div class="panel-section">
+              <div class="section-head">
+                <span>FOCUS PULL (M22)</span>
+                <button id="btn-focus-pull" class="mini-btn focus-pull-btn" title="Animate smooth cinema rack focus (0.8 m ↔ ∞)">
+                  Focus Pull
+                </button>
+              </div>
+              <div class="control-stack">
+                <div class="slider-row">
+                  <div class="slider-label">
+                    <span>Object Distance</span>
+                    <span class="val" id="val-focus-dist">∞</span>
+                  </div>
+                  <input type="range" id="ctrl-focus-dist" min="0" max="1" step="0.005" value="1" />
+                </div>
+                <div class="glass-meta focus-meta" id="val-focus-meta">Δz +0.00 mm · ΔFOV 0.0% · 1.00×</div>
+              </div>
+            </div>
+
+            <!-- Spectral Beam Source -->
+            <div class="panel-section">
+              <div class="section-head">
+                <span>SPECTRAL LIGHT SOURCE</span>
+              </div>
+              <div class="control-stack">
+                <div class="segmented" id="ctrl-source-mode">
+                  <button data-mode="collimated" class="seg-btn active">Collimated</button>
+                  <button data-mode="point" class="seg-btn">Point</button>
+                  <button data-mode="dual-field" class="seg-btn">Dual Field</button>
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label">
+                    <span>Source Field Angle</span>
+                    <span class="val" id="val-src-angle">0.0°</span>
+                  </div>
+                  <input type="range" id="ctrl-src-angle" min="-34" max="34" step="0.5" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label">
+                    <span>Beam Half-Height</span>
+                    <span class="val" id="val-beam-h">13.5 mm</span>
+                  </div>
+                  <input type="range" id="ctrl-beam-h" min="3" max="22" step="0.5" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label">
+                    <span>Ray Fan Density</span>
+                    <span class="val" id="val-ray-count">15</span>
+                  </div>
+                  <input type="range" id="ctrl-ray-count" min="5" max="27" step="2" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label">
+                    <span>Spectral Channels (λ)</span>
+                    <span class="val" id="val-wl-count">7</span>
+                  </div>
+                  <input type="range" id="ctrl-wl-count" min="1" max="15" step="1" />
+                </div>
+              </div>
+            </div>
+
+            <!-- M18 Thermal & Environmental Optical Drift Simulator -->
+            <div class="panel-section">
+              <div class="section-head">
+                <span>THERMAL DRIFT (M18)</span>
+                <button id="btn-thermal-reset" class="mini-btn" title="Reset to nominal 20°C laboratory temperature">20°C</button>
+              </div>
+              <div class="control-stack">
+                <div class="slider-row">
+                  <div class="slider-label">
+                    <span>Temperature (T)</span>
+                    <span class="val" id="val-thermal-temp">20°C (Δ0K)</span>
+                  </div>
+                  <input type="range" id="ctrl-thermal-temp" min="-20" max="60" step="1" value="20" />
+                </div>
+                <select id="ctrl-barrel-mat" class="studio-select" aria-label="Barrel Material">
+                  <option value="aluminum">Aluminum 6061 (23 ppm/K)</option>
+                  <option value="titanium">Titanium Ti-6Al-4V (8.6 ppm/K)</option>
+                  <option value="invar">Invar 36 (1.2 ppm/K)</option>
+                </select>
+                <div class="glass-meta thermal-meta" id="val-thermal-meta">ΔBFL +0.0 µm · Defocus +0.0 µm</div>
+              </div>
+            </div>
+
+            <!-- M10 Polarization Optics & Stress-Birefringence -->
+            <div class="panel-section">
+              <div class="section-head">
+                <span>POLARIZATION &amp; STRESS</span>
+                <label class="inline-toggle">
+                  <input type="checkbox" id="ctrl-pol-enabled" />
+                  <span>Overlay</span>
+                </label>
+              </div>
+              <div class="control-stack">
+                <div class="slider-row">
+                  <div class="slider-label">
+                    <span>Polarizer Angle</span>
+                    <span class="val" id="val-pol-angle">0° (p-pol)</span>
+                  </div>
+                  <input type="range" id="ctrl-pol-angle" min="0" max="180" step="1" value="0" />
+                </div>
+                <div class="slider-label">
+                  <span>Quarter-Wave Plate (λ/4)</span>
+                  <label class="inline-toggle">
+                    <input type="checkbox" id="ctrl-pol-qwp" />
+                    <span>Circular</span>
+                  </label>
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label">
+                    <span>Stress Birefringence</span>
+                    <span class="val" id="val-pol-stress">65%</span>
+                  </div>
+                  <input type="range" id="ctrl-pol-stress" min="0" max="1" step="0.05" value="0.65" />
+                </div>
+                <div class="glass-meta" id="val-pol-meta">Brewster θB = 56.6° · Rp = 0 at θB</div>
+              </div>
+            </div>
+
+            <!-- M28 Monte Carlo Manufacturing Tolerancing Analyzer -->
+            <div class="panel-section">
+              <div class="section-head">
+                <span>TOLERANCING (M28)</span>
+                <button id="btn-run-tolerance" class="mini-btn tol-btn" title="Run 50 seeded Monte Carlo manufacturing trials (R ±0.5%, d ±25µm, n ±0.0005)">
+                  Run 50× Tolerance
+                </button>
+              </div>
+              <div class="control-stack">
+                <div class="tol-canvas-wrap">
+                  <canvas id="tol-canvas" class="tol-canvas"></canvas>
+                </div>
+                <div class="glass-meta tol-meta" id="val-tol-meta">R ±0.5% · d ±25µm · n ±0.0005 · 50 trials</div>
+              </div>
+            </div>
+
+            <!-- M12 Optical Prescription JSON & M20 HD Poster Export -->
+            <div class="panel-section">
+              <div class="section-head">
+                <span>PRESCRIPTION &amp; EXPORT</span>
+              </div>
+              <div class="export-grid">
+                <button id="btn-export-json" class="seg-btn" title="Download optical prescription as JSON">
+                  Export JSON
+                </button>
+                <button id="btn-import-json" class="seg-btn" title="Load optical prescription from JSON file">
+                  Import JSON
+                </button>
+                <button id="btn-export-png" class="seg-btn" title="Download high-res PNG bench snapshot">
+                  Save PNG
+                </button>
+                <button id="btn-export-svg" class="seg-btn" title="Download vector SVG optical schematic">
+                  Save SVG
+                </button>
+              </div>
+              <button id="btn-export-poster" class="seg-btn poster-btn" title="Render 2560×1440 50,000-ray HDR spectral path-traced exhibition poster (M20)">
+                HD Poster · 2560×1440 (50k Rays)
+              </button>
+              <div class="poster-progress hidden" id="poster-progress-wrap">
+                <div class="poster-progress-bar">
+                  <div class="poster-progress-fill" id="poster-progress-fill"></div>
+                </div>
+                <div class="poster-progress-text" id="poster-progress-text">Tracing 0 / 50,000 rays…</div>
+              </div>
+              <input type="file" id="input-import-json" accept=".json,application/json" style="display: none" />
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Strata 4D — Deep-Time Planetary Tectonics &amp; Geological Cake-Slicer</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- 3D Full-Bleed WebGL Viewport -->
+      <div id="viewport"></div>
+
+      <!-- Top Header & Presets Bar -->
+      <header class="hud-top glass-panel">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+              <path d="M3 9.5L12 4.5L21 9.5L12 14.5L3 9.5Z" fill="#fbbf24" fill-opacity="0.9" />
+              <path d="M3 13.5L12 18.5L21 13.5" stroke="#dfd5b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M3 17.5L12 22.5L21 17.5" stroke="#ff6a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>STRATA <span>4D</span></h1>
+            <p class="brand-sub">Deep-Time Tectonics &amp; Geological Cake-Slicer</p>
+          </div>
+        </div>
+
+        <nav class="preset-bar" id="preset-bar" aria-label="Geological Presets"></nav>
+
+        <div class="top-actions">
+          <button class="icon-btn sketch-btn" id="btn-sketch" title="Open Custom Plate Tectonic Sketch Studio (M14)">
+            Sketch
+          </button>
+          <button class="icon-btn tour-btn" id="btn-tour" title="Launch Guided Deep-Time Narrative Museum Tour (M18)">
+            Tour
+          </button>
+          <button class="icon-btn rain-btn" id="btn-rainstorm" title="Toggle Live Hydraulic Rainstorm Erosion & Runoff Replay">
+            Rainstorm
+          </button>
+          <button class="icon-btn drill-btn" id="btn-drill" title="Toggle Click-to-Drill Borehole Core Tool (or Alt+Click terrain)">
+            Core Drill
+          </button>
+          <button class="icon-btn climate-btn" id="btn-climate" title="Toggle Paleoclimate &amp; Biome Distribution Analytics Dock (M22)">
+            Climate
+          </button>
+          <button class="icon-btn labs-btn" id="btn-labs" title="Toggle Interactive Geology Field-Work Challenges &amp; Labs (M29)">
+            Labs <span class="labs-pill-score mono" id="labs-btn-score">0/4</span>
+          </button>
+          <button class="icon-btn perf-btn" id="btn-perf" title="Toggle Real-Time WebGL Performance Telemetry HUD (M20)">
+            Perf
+          </button>
+          <button class="icon-btn" id="btn-seed" title="Reroll planetary seed">
+            <span class="mono" id="seed-label">#4201</span>
+          </button>
+          <button class="icon-btn" id="btn-reset-cam" title="Reset camera framing">Reset</button>
+          <button class="icon-btn" id="btn-toggle-panel" title="Toggle inspector panel">Inspector</button>
+        </div>
+      </header>
+
+      <!-- Left Floating View Modes, Placard & Live Hover Probe -->
+      <aside class="hud-left">
+        <div class="view-rail glass-panel" id="view-rail" aria-label="Visualization Modes"></div>
+
+        <div class="placard glass-panel" id="preset-placard">
+          <div class="placard-title" id="placard-title"></div>
+          <div class="placard-sub" id="placard-sub"></div>
+          <p class="placard-desc" id="placard-desc"></p>
+          <div class="stat-strip" id="stat-strip"></div>
+          <button type="button" class="seismic-strip hidden" id="seismic-strip" title="Click to inspect &amp; cycle Earthquake Moment-Tensor Focal Mechanism (M25)"></button>
+          <div class="erosion-strip hidden" id="erosion-strip">
+            <div class="erosion-row">
+              <span>Eroded: <strong class="mono" id="val-eroded-vol">0 km³</strong></span>
+              <button class="reset-relief-btn" id="btn-reset-relief" title="Restore untouched terrain relief">Reset Relief</button>
+            </div>
+            <div class="erosion-sub mono" id="val-erosion-meta">Canyon 0.00 km · Deltas 0</div>
+          </div>
+        </div>
+
+        <div class="probe-card glass-panel hidden" id="probe-card">
+          <div class="probe-head">
+            <span class="probe-biome-dot" id="probe-dot"></span>
+            <span class="probe-biome" id="probe-biome">—</span>
+            <span class="probe-elev mono" id="probe-elev">0 m</span>
+          </div>
+          <div class="probe-metrics">
+            <div><span class="lbl">Rain</span><span class="val mono" id="probe-rain">—</span></div>
+            <div><span class="lbl">Temp</span><span class="val mono" id="probe-temp">—</span></div>
+            <div><span class="lbl">Strain</span><span class="val mono" id="probe-strain">—</span></div>
+            <div><span class="lbl">Magma</span><span class="val mono" id="probe-magma">—</span></div>
+            <div><span class="lbl">Heat Flow</span><span class="val mono" id="probe-heat">—</span></div>
+            <div><span class="lbl">Stream</span><span class="val mono" id="probe-stream">—</span></div>
+            <div><span class="lbl">Crust Root</span><span class="val mono" id="probe-root">—</span></div>
+            <div><span class="lbl">Rebound</span><span class="val mono" id="probe-rebound">—</span></div>
+          </div>
+          <!-- M19 Live Dip/Strike Structural Compass Rosette -->
+          <div class="probe-struct" id="probe-struct">
+            <div class="struct-rosette" id="probe-rosette" aria-hidden="true"></div>
+            <div class="struct-readout">
+              <div class="struct-top">
+                <span class="struct-notation mono" id="probe-dip-strike">000° / 0° Flat</span>
+              </div>
+              <div class="struct-badge" id="probe-fold-class">Horizontal Strata</div>
+              <div class="struct-meta mono" id="probe-fold-meta">λ — · Intact</div>
+            </div>
+          </div>
+          <div class="probe-bar" id="probe-bar" title="Local Stratigraphic Column"></div>
+        </div>
+      </aside>
+
+      <!-- M08 Floating Borehole Core Sample Log Drawer -->
+      <aside class="core-drawer glass-panel hidden" id="core-drawer" aria-label="Borehole Core Sample Log">
+        <div class="core-head">
+          <div>
+            <h2>Borehole Core Log</h2>
+            <span class="core-meta mono" id="core-meta">Surface +0.0 km</span>
+          </div>
+          <button class="close-btn" id="btn-close-core" title="Close borehole core log">×</button>
+        </div>
+        <canvas id="core-log-canvas" class="core-canvas"></canvas>
+        <div class="core-alerts" id="core-alerts"></div>
+        <div class="core-fossils" id="core-fossils"></div>
+      </aside>
+
+      <!-- M13 Floating Paleontological Fossil Specimen Card -->
+      <aside class="fossil-card glass-panel hidden" id="fossil-card" aria-label="Paleontological Fossil Specimen">
+        <div class="fossil-head">
+          <div class="fossil-title-wrap">
+            <span class="fossil-badge" id="fossil-period">Late Jurassic · 154 Ma</span>
+            <h2 class="fossil-species" id="fossil-species">Perisphinctes himalayensis</h2>
+            <div class="fossil-common" id="fossil-common">Tethyan Ammonite</div>
+          </div>
+          <button class="close-btn" id="btn-close-fossil" title="Close fossil specimen card">×</button>
+        </div>
+        <div class="fossil-hero">
+          <div class="fossil-icon" id="fossil-svg" aria-hidden="true"></div>
+          <div class="fossil-uplift-callout">
+            <span class="uplift-k">Tectonic Uplift</span>
+            <span class="uplift-v mono" id="fossil-uplift">+4,820 m</span>
+            <span class="uplift-sub" id="fossil-formation">Tethyan Shelf Limestone</span>
+          </div>
+        </div>
+        <div class="fossil-metrics">
+          <div class="fm-chip"><span class="k">Horizon Alt</span><span class="v mono" id="fossil-alt">—</span></div>
+          <div class="fm-chip"><span class="k">Seafloor Depth</span><span class="v mono" id="fossil-depth">—</span></div>
+          <div class="fm-chip"><span class="k">Radiometric Age</span><span class="v mono" id="fossil-age">—</span></div>
+          <div class="fm-chip"><span class="k">Burial Depth</span><span class="v mono" id="fossil-burial">—</span></div>
+        </div>
+        <p class="fossil-note" id="fossil-note"></p>
+        <div class="fossil-nav">
+          <button class="mini-btn" id="btn-fossil-prev">‹ Prev</button>
+          <span class="mono muted" id="fossil-counter">1 / 8</span>
+          <button class="mini-btn" id="btn-fossil-next">Next ›</button>
+        </div>
+      </aside>
+
+      <!-- M25 Floating Earthquake Moment-Tensor Focal Mechanism ("Beachball") Inspector -->
+      <aside class="focal-card glass-panel hidden" id="focal-card" aria-label="Earthquake Focal Mechanism Inspector">
+        <div class="focal-head">
+          <div class="focal-title-wrap">
+            <span class="focal-regime-badge" id="focal-regime">Megathrust Subduction</span>
+            <h2 class="focal-title mono" id="focal-title">Mw 7.8 · 4.6 km</h2>
+          </div>
+          <button class="close-btn" id="btn-close-focal" title="Close focal mechanism inspector">×</button>
+        </div>
+        <div class="focal-hero">
+          <div class="focal-beachball" id="focal-beachball" aria-label="Focal mechanism beachball diagram"></div>
+          <div class="focal-axes mono">
+            <div class="focal-axis-row"><span class="k">Moment M₀</span><span class="v" id="focal-moment">—</span></div>
+            <div class="focal-axis-row"><span class="k">P-Axis (Comp)</span><span class="v" id="focal-p-axis">—</span></div>
+            <div class="focal-axis-row"><span class="k">T-Axis (Ext)</span><span class="v" id="focal-t-axis">—</span></div>
+          </div>
+        </div>
+        <div class="focal-planes mono">
+          <div class="fp-chip"><span class="k">Nodal Plane 1 (Str/Dip/Rak)</span><span class="v" id="focal-np1">—</span></div>
+          <div class="fp-chip"><span class="k">Nodal Plane 2 (Aux)</span><span class="v" id="focal-np2">—</span></div>
+        </div>
+        <p class="focal-summary" id="focal-summary"></p>
+        <div class="focal-nav">
+          <button class="mini-btn" id="btn-focal-prev">‹ Prev</button>
+          <span class="mono muted" id="focal-counter">1 / 24</span>
+          <button class="mini-btn" id="btn-focal-next">Next ›</button>
+        </div>
+      </aside>
+
+      <!-- Right Floating Cake-Slicer, Curvature, Eustatic Sea-Level & Cross-Section Inspector -->
+      <aside class="hud-right glass-panel" id="inspector-panel">
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Geological Cake-Slicer</h2>
+            <span class="hint-tag">Drag 3D Handle</span>
+          </div>
+
+          <div class="seg-control" id="slice-mode-bar"></div>
+
+          <div class="slider-group" id="slice-pos-group">
+            <div class="slider-label">
+              <span>Cut Position</span>
+              <span class="mono" id="val-slice-pos">+8%</span>
+            </div>
+            <input type="range" id="input-slice-pos" min="-0.92" max="0.92" step="0.01" value="0.08" />
+          </div>
+
+          <div class="slider-group hidden" id="slice-az-group">
+            <div class="slider-label">
+              <span>Cut Azimuth</span>
+              <span class="mono" id="val-slice-az">0°</span>
+            </div>
+            <input type="range" id="input-slice-az" min="0" max="359" step="1" value="0" />
+          </div>
+
+          <div class="slider-group hidden" id="slice-corner-group">
+            <div class="slider-label">
+              <span id="lbl-corner-x">Wedge Corner X</span>
+              <span class="mono" id="val-corner-x">+10%</span>
+            </div>
+            <input type="range" id="input-corner-x" min="-0.8" max="0.8" step="0.02" value="0.1" />
+            <div class="slider-label" style="margin-top: 3px">
+              <span id="lbl-corner-z">Wedge Corner Z</span>
+              <span class="mono" id="val-corner-z">+5%</span>
+            </div>
+            <input type="range" id="input-corner-z" min="-0.8" max="0.8" step="0.02" value="0.05" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Vertical Exaggeration</span>
+              <span class="mono" id="val-exag">1.35×</span>
+            </div>
+            <input type="range" id="input-exag" min="0.8" max="2.4" step="0.05" value="1.35" />
+          </div>
+
+          <!-- M15 Spherical Planetary Wedge Curvature Toggle & Smooth Morph Slider -->
+          <div class="slider-group curvature-group">
+            <div class="slider-label">
+              <span>Planetary Curvature</span>
+              <button class="inline-chip-btn mono" id="btn-curvature-toggle" title="Toggle Flat Diorama ↔ Curved Lithosphere Wedge">Flat Diorama</button>
+            </div>
+            <input type="range" id="input-curvature" class="curv-slider" min="0" max="100" step="1" value="0" />
+          </div>
+
+          <!-- M10 Eustatic Sea-Level & Glaciation Control -->
+          <div class="slider-group eustatic-group">
+            <div class="slider-label">
+              <span>Eustatic Sea Level</span>
+              <span class="mono" id="val-sealevel">0 m · Modern</span>
+            </div>
+            <input type="range" id="input-sealevel" class="sea-slider" min="-140" max="80" step="2" value="0" />
+            <div class="sea-scale">
+              <span>-140m Ice Age</span>
+              <span>0m</span>
+              <span>+80m Greenhouse</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h2 id="cross-section-heading">Cross-Section</h2>
+            <div class="export-actions">
+              <button class="export-chip compare-chip" id="btn-compare-epoch" title="Overlay primordial 500 Ma paleo-topography &amp; reference horizon (Shift+Click to pin current epoch)">Compare</button>
+              <button class="export-chip" id="btn-export-svg" title="Export Publication-Grade Vector SVG Geological Cross-Section Plate">SVG Plate</button>
+              <button class="export-chip" id="btn-export-png" title="Export 2× HiDPI PNG 3D Diorama Snapshot">PNG</button>
+            </div>
+          </div>
+          <canvas id="cross-section-canvas" class="cross-canvas" title="Hover along cross-section to inspect bedding dip &amp; strike"></canvas>
+          <div class="compare-strip hidden mono" id="compare-strip">
+            <span id="compare-delta-label">ΔPeak +0.0 km since 500 Ma</span>
+            <button class="compare-pin-btn" id="btn-compare-pin" title="Pin current epoch as baseline (or reset to 500 Ma)">Pin</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Overlay Layers</h2>
+          </div>
+          <div class="toggle-grid" id="overlay-toggles"></div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Stratigraphic Column</h2>
+            <div class="export-actions">
+              <button class="export-chip share-chip" id="btn-share-world" title="Copy shareable #world=... seeded planet URL to clipboard (M27)">Share</button>
+              <button class="export-chip" id="btn-export-json" title="Download current planet &amp; custom sketch as JSON (M27)">JSON ↓</button>
+              <button class="export-chip" id="btn-import-json" title="Import saved Strata 4D planet JSON file (M27)">JSON ↑</button>
+            </div>
+          </div>
+          <div class="strata-legend" id="strata-legend"></div>
+          <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+        </section>
+      </aside>
+
+      <!-- Bottom Deep-Time Scrubber Dock (500 Ma -> 0 Ma) -->
+      <footer class="hud-bottom glass-panel">
+        <div class="time-controls">
+          <button class="play-btn" id="btn-play" title="Play / Pause 500 Ma Deep-Time Simulation">
+            <span id="play-icon">▶</span>
+          </button>
+          <button class="mini-btn" id="btn-rewind" title="Jump to 500 Ma">500 Ma</button>
+          <button class="mini-btn mono" id="btn-speed" title="Playback speed">1×</button>
+        </div>
+
+        <div class="time-track-wrap">
+          <div class="time-meta">
+            <div class="age-readout">
+              <span class="age-num mono" id="age-value">0</span>
+              <span class="age-unit">Ma</span>
+              <span class="epoch-badge" id="epoch-badge">Modern Relief</span>
+            </div>
+            <span class="epoch-summary" id="epoch-summary"></span>
+          </div>
+          <input
+            type="range"
+            id="input-age"
+            class="time-slider"
+            min="0"
+            max="500"
+            step="1"
+            value="500"
+            aria-label="Geological Deep-Time Progress (500 Ma to Present)"
+          />
+          <div class="epoch-ticks" id="epoch-ticks"></div>
+        </div>
+      </footer>
+
+      <!-- M20 Compact Toggleable Performance Telemetry HUD Badge -->
+      <aside class="perf-hud glass-panel hidden" id="perf-hud" aria-label="Performance Telemetry HUD">
+        <div class="perf-head">
+          <span class="perf-fps-pill mono optimal" id="perf-fps">60 FPS</span>
+          <span class="perf-ms mono" id="perf-ms">16.7 ms · p95 16.7</span>
+        </div>
+        <canvas id="perf-sparkline" class="perf-sparkline"></canvas>
+        <div class="perf-grid mono">
+          <div><span class="pk">Calls</span><span class="pv" id="perf-calls">0</span></div>
+          <div><span class="pk">Tris</span><span class="pv" id="perf-tris">0</span></div>
+          <div><span class="pk">Grid</span><span class="pv" id="perf-grid">96²·7L</span></div>
+        </div>
+      </aside>
+
+      <!-- M22 Floating Paleoclimate & Biome Distribution Analytics Dock -->
+      <aside class="climate-dock glass-panel hidden" id="climate-dock" aria-label="Paleoclimate & Biome Distribution Analytics">
+        <div class="climate-head">
+          <div>
+            <h2>Paleoclimate &amp; Biomes</h2>
+            <span class="climate-meta mono" id="climate-meta">0 Ma · Sea 0 m</span>
+          </div>
+          <button class="close-btn" id="btn-close-climate" title="Close Paleoclimate Analytics">×</button>
+        </div>
+        <div class="biome-bar" id="climate-biome-bar" title="Surface Biome Distribution (100%)"></div>
+        <div class="biome-legend" id="climate-biome-legend"></div>
+        <div class="climate-chart-head">
+          <span class="climate-chart-title">500 Ma → 0 Ma Paleoclimate</span>
+          <div class="climate-series-keys">
+            <span><i style="background:#fbbf24"></i>Elev</span>
+            <span><i style="background:#bae6fd"></i>Ice%</span>
+            <span><i style="background:#f97316"></i>Arid%</span>
+          </div>
+        </div>
+        <canvas id="climate-chart-canvas" class="climate-chart-canvas" title="Click or drag to scrub deep time"></canvas>
+      </aside>
+
+      <!-- M23 Compact Watershed & Strahler Stream-Order Telemetry Badge -->
+      <aside class="watershed-badge glass-panel hidden" id="watershed-badge" aria-label="River Watershed Basin Explorer">
+        <div class="ws-head">
+          <div class="ws-title-row">
+            <span class="ws-dot" id="ws-dot"></span>
+            <div class="ws-title-wrap">
+              <span class="ws-kicker">Strahler Watershed Explorer</span>
+              <h2 class="ws-name" id="ws-name">All Major Basins</h2>
+            </div>
+          </div>
+          <button class="close-btn" id="btn-close-ws" title="Hide Watershed Overlay">×</button>
+        </div>
+        <div class="ws-metrics mono" id="ws-metrics">
+          <div class="ws-chip"><span class="k">Order</span><span class="v" id="ws-order">—</span></div>
+          <div class="ws-chip"><span class="k">Catchment</span><span class="v" id="ws-area">—</span></div>
+          <div class="ws-chip"><span class="k">Discharge</span><span class="v" id="ws-discharge">—</span></div>
+          <div class="ws-chip"><span class="k">Head→Delta</span><span class="v" id="ws-relief">—</span></div>
+        </div>
+        <div class="ws-nav">
+          <button class="ws-nav-btn" id="btn-ws-all" title="Show all top major basins">All</button>
+          <div class="ws-cycle">
+            <button class="ws-nav-btn" id="btn-ws-prev" title="Previous river basin">‹</button>
+            <span class="mono ws-counter" id="ws-counter">All · 6</span>
+            <button class="ws-nav-btn" id="btn-ws-next" title="Next river basin">›</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- M18 Guided Deep-Time Narrative Museum Tour Caption Card -->
+      <section class="tour-card glass-panel hidden" id="tour-card" aria-label="Guided Deep-Time Narrative Museum Tour">
+        <div class="tour-top">
+          <div class="tour-meta-badges">
+            <span class="tour-step-badge mono" id="tour-step">Chapter 1 / 5</span>
+            <span class="tour-era-badge" id="tour-era">500 → 330 Ma</span>
+          </div>
+          <div class="tour-controls">
+            <button class="tour-ctrl-btn" id="btn-tour-prev" title="Previous chapter">‹ Prev</button>
+            <button class="tour-ctrl-btn primary" id="btn-tour-play" title="Pause / Resume guided tour">❚❚ Pause</button>
+            <button class="tour-ctrl-btn" id="btn-tour-next" title="Next chapter">Next ›</button>
+            <button class="tour-ctrl-btn exit" id="btn-tour-exit" title="Exit guided tour">Exit</button>
+          </div>
+        </div>
+        <div class="tour-progress-track">
+          <div class="tour-progress-fill" id="tour-progress-fill"></div>
+        </div>
+        <h3 class="tour-title" id="tour-title"></h3>
+        <p class="tour-narration" id="tour-narration"></p>
+      </section>
+
+      <!-- M28 Cinematic Exhibition Camera Views Strip & Auto-Flyover -->
+      <nav class="camera-strip glass-panel" id="camera-strip" aria-label="Exhibition Camera Views">
+        <span class="cam-strip-label">Views</span>
+        <div class="cam-strip-btns" id="camera-preset-btns"></div>
+        <button class="cam-fly-btn" id="btn-camera-flyover" title="Toggle continuous exhibition Auto-Flyover camera spline (M28)">
+          Flyover
+        </button>
+      </nav>
+
+      <!-- M29 Interactive Geology Field-Work Challenges & Scored Identification Labs Drawer -->
+      <aside class="labs-drawer glass-panel hidden" id="labs-drawer" aria-label="Geology Field-Work Challenges">
+        <div class="labs-head">
+          <div class="labs-title-wrap">
+            <span class="labs-kicker">Field-Work Identification Labs</span>
+            <h2>Earth-Science Challenges</h2>
+          </div>
+          <div class="labs-head-right">
+            <span class="labs-score-badge mono" id="labs-score-badge">0 / 4</span>
+            <button class="mini-btn labs-reset-btn" id="btn-labs-reset" title="Reset field-work lab badges">Reset</button>
+            <button class="close-btn" id="btn-close-labs" title="Close Field-Work Labs">×</button>
+          </div>
+        </div>
+        <div class="labs-list" id="labs-list"></div>
+      </aside>
+
+      <!-- M27 Transient Obsidian Toast Notification -->
+      <div class="toast-banner glass-panel hidden" id="toast-banner" role="status" aria-live="polite"></div>
+
+      <!-- M14 Plate Tectonic Sketch Studio Modal -->
+      <div class="sketch-backdrop hidden" id="sketch-modal" role="dialog" aria-modal="true" aria-labelledby="sketch-heading">
+        <div class="sketch-dialog glass-panel">
+          <div class="sketch-head">
+            <div>
+              <h2 id="sketch-heading">Plate Tectonic Sketch Studio</h2>
+              <p class="sketch-sub">Paint continental cratons, subduction trenches, hotspots, rifts &amp; winds — then evolve 500 Ma</p>
+            </div>
+            <button class="close-btn" id="btn-close-sketch" title="Close Sketch Studio">×</button>
+          </div>
+
+          <div class="sketch-body">
+            <div class="sketch-tools">
+              <div class="sketch-section-label">Tectonic Brushes</div>
+              <div class="sketch-brush-list" id="sketch-brush-list"></div>
+
+              <div class="slider-group" style="margin-top: 6px">
+                <div class="slider-label">
+                  <span>Brush Radius</span>
+                  <span class="mono" id="val-sketch-radius">20%</span>
+                </div>
+                <input type="range" id="input-sketch-radius" min="8" max="42" step="1" value="20" />
+              </div>
+
+              <p class="sketch-hint" id="sketch-brush-hint"></p>
+
+              <div class="sketch-stats mono" id="sketch-stats">Craton 0% · Wind 0°</div>
+
+              <div class="sketch-util-row">
+                <button class="mini-btn" id="btn-sketch-clear" title="Clear all painted tectonic features">Clear</button>
+                <button class="mini-btn" id="btn-sketch-random" title="Generate a fresh procedural tectonic layout">Randomize</button>
+              </div>
+
+              <button class="sketch-evolve-btn" id="btn-sketch-evolve" title="Compile painted planet & evolve 500 Ma forward">
+                Evolve 500 Ma →
+              </button>
+            </div>
+
+            <div class="sketch-canvas-wrap">
+              <canvas id="sketch-map-canvas" class="sketch-map-canvas" title="Click & drag to paint tectonic plates or drag prevailing wind vector"></canvas>
+              <div class="sketch-legend-strip">
+                <span><i style="background:#d6a26e"></i>Craton</span>
+                <span><i style="background:#38bdf8"></i>Trench</span>
+                <span><i style="background:#ff6a1a"></i>Hotspot</span>
+                <span><i style="background:#c084fc"></i>Rift</span>
+                <span><i style="background:#fbbf24"></i>Wind</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resonance Architect — 3D Architectural Acoustics &amp; Live Convolution Studio</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Full-bleed 3D Architectural Viewport -->
+      <div id="viewport-3d" aria-label="3D Architectural Acoustics Studio Viewport"></div>
+
+      <!-- Top Floating Bar: Brand + Architectural Presets + Transport -->
+      <header class="top-bar glass">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="ring r1"></span>
+            <span class="ring r2"></span>
+            <span class="dot"></span>
+          </div>
+          <div class="brand-text">
+            <h1>RESONANCE ARCHITECT</h1>
+            <p>3D Acoustics · Volumetric Soundfield · Live Convolution</p>
+          </div>
+        </div>
+
+        <nav class="preset-strip" id="preset-strip" aria-label="Architectural Presets"></nav>
+
+        <div class="transport-actions">
+          <div class="cam-mode-pill" id="cam-mode-seg" role="group" aria-label="Camera Mode">
+            <button data-mode="orbit" class="active" title="Cutaway architectural orbit camera">Orbit</button>
+            <button data-mode="walk" title="First-person ear-level walkthrough (WASD/Arrows + Drag look)">Walk</button>
+          </div>
+          <button id="btn-tour" class="btn btn-violet" title="Guided 5-chapter Acoustic Museum Tour & 3 Scored Challenges">
+            <span class="btn-icon">◉</span> Tour
+          </button>
+          <button id="btn-perf" class="btn btn-perf" title="Toggle Real-Time WebGL & DSP Performance Telemetry HUD">
+            Perf
+          </button>
+          <button id="btn-clap" class="btn btn-amber" title="Fire acoustic hand-clap impulse (Space)">
+            <span class="btn-icon">✦</span> Clap
+          </button>
+          <button id="btn-play" class="btn btn-cyan" title="Play/Stop procedural dry audio through live room RIR (P)">
+            <span id="play-icon" class="btn-icon">▶</span> <span id="play-label">Play</span>
+          </button>
+          <button id="btn-frame" class="btn btn-ghost" title="Re-center 3D architectural camera">
+            ⌖
+          </button>
+        </div>
+      </header>
+
+      <!-- Left Dock: Architecture, Materials, Baffle & Soundfield Controls -->
+      <aside class="dock dock-left glass" id="dock-left">
+        <div class="dock-header">
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" data-tab="arch" role="tab" aria-selected="true">
+              Architecture
+            </button>
+            <button class="tab-btn" data-tab="sound" role="tab" aria-selected="false">
+              Sound &amp; Ensemble
+            </button>
+          </div>
+          <button class="dock-toggle" data-target="dock-left" title="Toggle Left Panel">‹</button>
+        </div>
+
+        <div class="dock-body">
+          <!-- TAB 1: ARCHITECTURE & MATERIALS -->
+          <div class="tab-panel active" id="tab-arch">
+            <section class="panel-section">
+              <div class="section-title">
+                <span>Room Envelope</span>
+                <span class="mono-dim" id="dim-summary">14 × 11 × 28 m</span>
+              </div>
+
+              <div class="slider-row">
+                <label>Width (X) <span class="val" id="val-width">14.0 m</span></label>
+                <input type="range" id="inp-width" min="4" max="24" step="0.2" />
+              </div>
+              <div class="slider-row">
+                <label>Height (Y) <span class="val" id="val-height">11.0 m</span></label>
+                <input type="range" id="inp-height" min="2.6" max="16" step="0.2" />
+              </div>
+              <div class="slider-row">
+                <label>Length (Z) <span class="val" id="val-length">28.0 m</span></label>
+                <input type="range" id="inp-length" min="5" max="34" step="0.2" />
+              </div>
+
+              <div class="sub-label-row">
+                <span class="sub-label">Ceiling Profile</span>
+                <span class="caustic-badge" id="dome-caustic-badge" style="display: none">Focus +0.0 dB</span>
+              </div>
+              <div class="segmented compact" id="ceiling-style-seg">
+                <button data-style="flat">Flat</button>
+                <button data-style="sloped">Sloped</button>
+                <button data-style="vaulted">Vaulted</button>
+                <button data-style="dome">Dome</button>
+              </div>
+              <div class="slider-row" id="row-ceiling-rise">
+                <label>Ceiling Rise <span class="val" id="val-rise">6.5 m</span></label>
+                <input type="range" id="inp-rise" min="0" max="8" step="0.1" />
+              </div>
+              <div class="slider-row">
+                <label>Wall Splay (Fan Hall) <span class="val" id="val-splay">0°</span></label>
+                <input type="range" id="inp-splay" min="0" max="24" step="1" value="0" />
+              </div>
+              <div class="treat-row compact-toggle-row">
+                <div class="treat-info">
+                  <span class="treat-name">Coupled Reverb Chamber</span>
+                  <span class="treat-sub">Double-slope stone volume (T<sub>30</sub> &gt; EDT)</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="inp-coupled-chamber" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </section>
+
+            <section class="panel-section">
+              <div class="section-title">
+                <span>Modular Treatments</span>
+                <span class="mono-dim" id="treat-scatter-badge">Scat 18%</span>
+              </div>
+              <div class="treat-list">
+                <div class="treat-row">
+                  <div class="treat-info">
+                    <span class="treat-name">4× Corner Bass Traps</span>
+                    <span class="treat-sub">125–250 Hz modal damping</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="inp-treat-basstraps" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <div class="treat-row">
+                  <div class="treat-info">
+                    <span class="treat-name">Acoustic Ceiling Cloud</span>
+                    <span class="treat-sub">Broadband overhead panel</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="inp-treat-cloud" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <div class="treat-row">
+                  <div class="treat-info">
+                    <span class="treat-name">QRD N=7 Diffuser</span>
+                    <span class="treat-sub">Rear-wall 7-well scattering</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="inp-treat-qrd" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- M21: Acoustic Treatment Auto-Optimizer -->
+            <section class="panel-section">
+              <div class="section-title">
+                <span>Auto-Tune Optimizer</span>
+                <span class="mono-dim" id="opt-status-badge">Ready</span>
+              </div>
+              <div class="segmented compact" id="opt-goal-seg">
+                <button data-goal="mastering" class="active" title="Mastering Studio 0.30s — flat decay, bass traps & low comb ripple">Studio 0.3s</button>
+                <button data-goal="chamber" title="Chamber Hall 1.40s — warm natural timber & QRD diffusion">Chamber 1.4s</button>
+                <button data-goal="lecture" title="Lecture Hall Max STI — maximize speech intelligibility ≥ 0.75">Max STI</button>
+              </div>
+              <button id="btn-autotune" class="opt-run-btn" title="Run animated multi-objective acoustic treatment optimizer on current room">
+                <span id="opt-btn-label">✦ Auto-Tune Room</span>
+              </button>
+              <div class="opt-progress-wrap" id="opt-progress-wrap" style="display: none">
+                <div class="opt-progress-bar">
+                  <div class="opt-progress-fill" id="opt-progress-fill"></div>
+                </div>
+                <div class="opt-step-label" id="opt-step-label">
+                  <span class="opt-step-action" id="opt-step-action">Evaluating room…</span>
+                  <span class="opt-step-rt" id="opt-step-rt"></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel-section">
+              <div class="section-title section-title-select">
+                <span>Materials (6-Band <span style="text-transform:none">α</span>)</span>
+                <select id="apply-all-mat" class="mini-select" title="Apply one material to all walls">
+                  <option value="">All surfaces…</option>
+                </select>
+              </div>
+              <div class="surface-grid" id="surface-material-grid"></div>
+            </section>
+
+            <section class="panel-section">
+              <div class="section-title">
+                <span>Acoustic Baffle / Diffuser</span>
+                <label class="switch">
+                  <input type="checkbox" id="inp-baffle-enabled" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              <div id="baffle-controls" class="baffle-controls">
+                <div class="slider-row">
+                  <label>Position X <span class="val" id="val-baffle-x">0%</span></label>
+                  <input type="range" id="inp-baffle-x" min="-40" max="40" step="1" />
+                </div>
+                <div class="slider-row">
+                  <label>Position Z <span class="val" id="val-baffle-z">0%</span></label>
+                  <input type="range" id="inp-baffle-z" min="-40" max="40" step="1" />
+                </div>
+                <div class="slider-row">
+                  <label>Yaw Angle <span class="val" id="val-baffle-angle">0°</span></label>
+                  <input type="range" id="inp-baffle-angle" min="-80" max="80" step="1" />
+                </div>
+                <div class="slider-row">
+                  <label>Panel Width <span class="val" id="val-baffle-w">35%</span></label>
+                  <input type="range" id="inp-baffle-w" min="15" max="65" step="1" />
+                </div>
+                <div class="surface-row">
+                  <span>Material</span>
+                  <select id="inp-baffle-mat" class="mat-select"></select>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- TAB 2: SOUND ENGINE, MULTI-SOURCE ENSEMBLE, BINAURAL HRTF & VOLUMETRIC LAYERS -->
+          <div class="tab-panel" id="tab-sound">
+            <section class="panel-section">
+              <div class="section-title">
+                <span>Spatial Ensemble (1–4)</span>
+                <span class="mono-dim" id="ensemble-count-badge">1 Active</span>
+              </div>
+              <div class="segmented compact" id="ensemble-preset-seg">
+                <button data-count="1" class="active">Solo 1×</button>
+                <button data-count="2">Duo 2×</button>
+                <button data-count="3">Trio 3×</button>
+                <button data-count="4">Quartet 4×</button>
+              </div>
+              <div class="ensemble-list" id="ensemble-list"></div>
+              <p class="hint-text" style="margin-top: 6px; margin-bottom: 0">
+                Drag any colored Source orb or the <span class="txt-cyan">Listener head</span> in 3D.
+                Hold <kbd>Shift</kbd> to change height.
+              </p>
+            </section>
+
+            <section class="panel-section">
+              <div class="section-title">
+                <span>Binaural HRTF &amp; Yaw</span>
+                <span class="mono" id="coord-lst">1.2, 1.7, 5.5</span>
+              </div>
+              <div class="slider-row">
+                <div class="yaw-label-row">
+                  <label for="inp-yaw">Listener Head Yaw <span class="val" id="val-yaw">0°</span></label>
+                  <button id="btn-sweep-head" class="mini-action-btn sweep-btn" title="Animate listener head yaw sweep (-60° ↔ +60°) to audition binaural HRTF & stereo width">
+                    ⇄ Sweep Head
+                  </button>
+                </div>
+                <input type="range" id="inp-yaw" min="0" max="360" step="1" value="0" />
+              </div>
+              <div class="segmented compact" id="yaw-snap-seg">
+                <button data-yaw="0" class="active">0° Stg</button>
+                <button data-yaw="90">90° R</button>
+                <button data-yaw="180">180° Rr</button>
+                <button data-yaw="270">270° L</button>
+              </div>
+              <div class="hrtf-telemetry">
+                <div class="hrtf-chip">
+                  <span class="hrtf-k">ITD</span>
+                  <span class="hrtf-v" id="hrtf-itd">0.00 ms</span>
+                </div>
+                <div class="hrtf-chip">
+                  <span class="hrtf-k">Pinna</span>
+                  <span class="hrtf-v" id="hrtf-pinna">7.6 kHz</span>
+                </div>
+                <div class="hrtf-chip">
+                  <span class="hrtf-k">Az / El</span>
+                  <span class="hrtf-v" id="hrtf-angles">0° / 0°</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel-section">
+              <div class="section-title">
+                <span>Live Soundfield Layers</span>
+              </div>
+              <label class="check-row">
+                <input type="checkbox" id="lyr-wavefronts" checked />
+                <span>3D Expanding Acoustic Wavefronts</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="lyr-rays" checked />
+                <span>Early-Reflection Specular Rays</span>
+              </label>
+              <div class="segmented compact" id="ray-order-seg">
+                <button data-order="1">1st Order</button>
+                <button data-order="2" class="active">Up to 2nd</button>
+                <button data-order="3">Up to 3rd</button>
+              </div>
+
+              <label class="check-row" style="margin-top: 8px">
+                <input type="checkbox" id="lyr-floor-heatmap" />
+                <span>Floor Acoustic Heatmap (2D Sweep)</span>
+              </label>
+              <div class="segmented compact quad" id="floor-heatmap-metric-seg">
+                <button data-metric="c80" class="active">C80</button>
+                <button data-metric="strengthG">Gain G</button>
+                <button data-metric="modalBass">Modal</button>
+                <button data-metric="sti">STI</button>
+              </div>
+
+              <div class="fdtd-row">
+                <label class="check-row" style="margin-bottom: 0">
+                  <input type="checkbox" id="lyr-fdtd-wave" />
+                  <span>2D FDTD Wave Diffraction</span>
+                </label>
+                <button id="btn-fdtd-pulse" class="mini-action-btn" title="Trigger active waveform into 2D FDTD wave solver">
+                  Pulse
+                </button>
+              </div>
+              <div class="fdtd-wave-controls">
+                <div class="segmented compact" id="fdtd-waveform-seg" style="margin-bottom: 0; flex: 1">
+                  <button data-wf="gaussian" class="active" title="Broadband Gaussian acoustic impulse">Impulse</button>
+                  <button data-wf="sine" title="Continuous sine wave tuned to selected 3D Eigenmode">Sine</button>
+                  <button data-wf="ricker" title="Zero-DC Ricker wavelet centered on selected 3D Eigenmode">Ricker</button>
+                </div>
+                <span class="mono-dim fdtd-freq-pill" id="fdtd-freq-badge" title="Active FDTD drive frequency synced to selected 3D Eigenmode">120 Hz</span>
+              </div>
+
+              <label class="check-row" style="margin-top: 8px">
+                <input type="checkbox" id="lyr-eigen" checked />
+                <span>Standing-Wave Eigenmode Field</span>
+              </label>
+              <div class="segmented compact" id="eigen-mode-seg">
+                <button data-mode="slices" class="active">Slices</button>
+                <button data-mode="volumetric">Volumetric 3D</button>
+              </div>
+              <label class="check-row sub-check">
+                <input type="checkbox" id="lyr-eigen-anim" checked />
+                <span>Animate Standing-Wave Phase</span>
+              </label>
+              <label class="check-row sub-check" id="row-eigen-x">
+                <input type="checkbox" id="lyr-eigen-x" checked />
+                <span>Longitudinal Cross-Section Plane</span>
+              </label>
+              <div class="slider-row" id="row-slice-y">
+                <label>Horizontal Slice Y <span class="val" id="val-slice-y">34%</span></label>
+                <input type="range" id="inp-slice-y" min="4" max="94" step="1" value="34" />
+              </div>
+              <div class="slider-row" id="row-eigen-cutaway" style="display: none">
+                <label>Volumetric Cutaway <span class="val" id="val-eigen-cutaway">88%</span></label>
+                <input type="range" id="inp-eigen-cutaway" min="12" max="100" step="1" value="88" />
+              </div>
+            </section>
+
+            <section class="panel-section">
+              <div class="section-title">
+                <span>Dry Source &amp; Signals</span>
+                <div class="vu-meter"><div class="vu-fill" id="vu-fill"></div></div>
+              </div>
+              <div class="source-grid" id="source-grid">
+                <button class="source-card" data-source="clap">
+                  <span class="sc-title">Hand-Clap</span>
+                  <span class="sc-sub">Transient Impulse</span>
+                </button>
+                <button class="source-card active" data-source="arpeggio">
+                  <span class="sc-title">Harp / Guitar</span>
+                  <span class="sc-sub">Plucked Arpeggio</span>
+                </button>
+                <button class="source-card" data-source="cello">
+                  <span class="sc-title">Cello Drone</span>
+                  <span class="sc-sub">Bowed Harmonics</span>
+                </button>
+                <button class="source-card" data-source="rimshot">
+                  <span class="sc-title">Snare Rimshot</span>
+                  <span class="sc-sub">Percussive Groove</span>
+                </button>
+                <button class="source-card" data-source="sweep">
+                  <span class="sc-title">Sine Sweep</span>
+                  <span class="sc-sub">20 Hz–12 kHz Exp</span>
+                </button>
+                <button class="source-card" data-source="speech">
+                  <span class="sc-title">Speech Phrase</span>
+                  <span class="sc-sub">Formant STI Test</span>
+                </button>
+                <button class="source-card quartet-card" data-source="quartet" title="Route 4 simultaneous procedural instruments (Lead Harp, Violin I, Warm Cello, Balcony Chime) to the 4 independent 3D stage positions">
+                  <div class="quartet-card-head">
+                    <span class="sc-title">Spatial Quartet</span>
+                    <span class="quartet-dots" aria-hidden="true">
+                      <span style="background:#ffb84d"></span>
+                      <span style="background:#34d399"></span>
+                      <span style="background:#fb7185"></span>
+                      <span style="background:#a78bfa"></span>
+                    </span>
+                  </div>
+                  <span class="sc-sub">4-Part Stage Mix · Harp · Violin · Cello · Chime</span>
+                </button>
+              </div>
+
+              <!-- M09: Custom Dry Audio Drop & Guarded Live Mic -->
+              <div class="custom-audio-row">
+                <div
+                  id="audio-dropzone"
+                  class="audio-dropzone"
+                  role="button"
+                  tabindex="0"
+                  title="Drop a dry .wav / .mp3 / .ogg sample or click to load into live convolver"
+                >
+                  <input type="file" id="inp-custom-audio" accept=".wav,.mp3,.ogg,audio/*" hidden />
+                  <span class="dz-icon">↥</span>
+                  <span class="dz-label" id="custom-audio-label">Drop .wav / .mp3 / .ogg</span>
+                </div>
+                <button
+                  id="btn-live-mic"
+                  class="mic-toggle-btn"
+                  title="Live Microphone input with feedback-protection limiter (use headphones)"
+                >
+                  <span class="mic-dot"></span>
+                  <span id="mic-label">Mic</span>
+                </button>
+              </div>
+              <div class="mic-status-line" id="custom-audio-status" style="display: none"></div>
+
+              <div class="slider-row">
+                <label>Dry / Wet Convolution <span class="val" id="val-wet">72%</span></label>
+                <input type="range" id="inp-wet" min="0" max="100" step="1" value="72" />
+              </div>
+              <div class="slider-row">
+                <label>Master Output <span class="val" id="val-vol">85%</span></label>
+                <input type="range" id="inp-vol" min="0" max="100" step="1" value="85" />
+              </div>
+            </section>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Dock: Live Acoustic Diagnostics, ISO 3382-1, STI, A/B Compare, Spectral H(f)/CSD/FDTD, WAV Export & Eigenmodes -->
+      <aside class="dock dock-right glass" id="dock-right">
+        <div class="dock-header">
+          <span class="dock-title">Acoustic Diagnostics</span>
+          <div class="dock-head-actions">
+            <button id="btn-iso-toggle" class="iso-pill-btn" title="Toggle ISO 3382-1 Concert Hall Metrics Suite (EDT, T30, BR, Brilliance, ST1, LF80, IACC_E)">ISO 3382</button>
+            <button class="dock-toggle" data-target="dock-right" title="Toggle Diagnostics Panel">›</button>
+          </div>
+        </div>
+
+        <div class="dock-body">
+          <!-- KPI Metrics Grid -->
+          <div class="kpi-grid">
+            <div class="kpi-card primary">
+              <span class="kpi-label">Eyring RT<sub>60</sub></span>
+              <span class="kpi-val" id="kpi-eyring">4.34 s</span>
+              <span class="kpi-sub" id="kpi-sabine">Sabine 4.54 s</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Clarity C<sub>80</sub></span>
+              <span class="kpi-val" id="kpi-c80">+4.9 dB</span>
+              <span class="kpi-sub" id="kpi-d50">D50 76%</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Volume / MFP</span>
+              <span class="kpi-val" id="kpi-vol">5,866 m³</span>
+              <span class="kpi-sub" id="kpi-schroeder">f<sub>s</sub> 54 Hz</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Direct Path</span>
+              <span class="kpi-val" id="kpi-direct">15.1 m</span>
+              <span class="kpi-sub" id="kpi-edt">EDT 1.50 s</span>
+            </div>
+          </div>
+
+          <!-- M26: Toggleable ISO 3382-1 Full Concert Hall Metrics Drawer -->
+          <section class="chart-card iso-drawer" id="iso-drawer" style="display: none" aria-label="ISO 3382-1 Concert Hall Metrics">
+            <div class="chart-head iso-head">
+              <span>ISO 3382-1 Concert Suite</span>
+              <span class="mono-dim" id="iso-slope-badge">T30/EDT 1.0×</span>
+            </div>
+            <div class="iso-grid">
+              <div class="iso-chip">
+                <span class="iso-k">EDT / T<sub>30</sub></span>
+                <span class="iso-v" id="iso-edt-t30">1.5 / 4.3s</span>
+                <span class="iso-sub" id="iso-slope-sub">Single slope</span>
+              </div>
+              <div class="iso-chip">
+                <span class="iso-k">Bass Ratio</span>
+                <span class="iso-v" id="iso-br">1.15</span>
+                <span class="iso-sub" id="iso-br-sub">Warm bass</span>
+              </div>
+              <div class="iso-chip">
+                <span class="iso-k">Brilliance</span>
+                <span class="iso-v" id="iso-bril">0.88</span>
+                <span class="iso-sub">2k–4k / Mid</span>
+              </div>
+              <div class="iso-chip">
+                <span class="iso-k">Stage ST<sub>1</sub></span>
+                <span class="iso-v" id="iso-st1">-13.4 dB</span>
+                <span class="iso-sub">1m support</span>
+              </div>
+              <div class="iso-chip">
+                <span class="iso-k">Lateral LF<sub>80</sub></span>
+                <span class="iso-v" id="iso-lf80">0.24</span>
+                <span class="iso-sub">Envelopment</span>
+              </div>
+              <div class="iso-chip">
+                <span class="iso-k">IACC<sub>E</sub></span>
+                <span class="iso-v" id="iso-iacc">0.44</span>
+                <span class="iso-sub" id="iso-asw-sub">ASW 0.56</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- M15: Speech Intelligibility (STI / RASTI) & Ambient HVAC Noise Floor -->
+          <section class="chart-card sti-card">
+            <div class="sti-top-row">
+              <div class="sti-metric">
+                <span class="kpi-label">STI</span>
+                <span class="sti-val" id="kpi-sti">0.34</span>
+                <span class="sti-badge poor" id="kpi-sti-rating">Poor</span>
+              </div>
+              <span class="mono-dim" id="kpi-rasti">RASTI 0.35 · 30 dBA</span>
+            </div>
+            <div class="segmented compact nc-seg" id="hvac-nc-seg" title="Ambient HVAC Noise Floor (ASHRAE NC Curve)">
+              <button data-nc="nc15" title="NC-15 Studio (~20 dBA)">NC-15</button>
+              <button data-nc="nc25" class="active" title="NC-25 Concert Hall (~30 dBA)">NC-25</button>
+              <button data-nc="nc35" title="NC-35 Lecture Room (~40 dBA)">NC-35</button>
+              <button data-nc="nc45" title="NC-45 Atrium (~50 dBA)">NC-45</button>
+            </div>
+          </section>
+
+          <!-- M17: A/B Room Snapshot Comparator -->
+          <section class="chart-card ab-card">
+            <div class="chart-head ab-head">
+              <span>A / B Room Compare</span>
+              <span class="mono-dim" id="ab-status-badge">Pin A &amp; B</span>
+            </div>
+            <div class="ab-btn-row">
+              <button id="btn-pin-a" class="ab-btn pin-a" title="Pin current room & RIR as Snapshot A">Pin A</button>
+              <button id="btn-pin-b" class="ab-btn pin-b" title="Pin current room & RIR as Snapshot B">Pin B</button>
+              <button id="btn-ab-toggle" class="ab-btn ab-switch" disabled title="Instant click-free A ↔ B room & audio toggle">A ↔ B</button>
+              <button id="btn-ab-overlay" class="ab-btn ab-overlay" disabled title="Overlay Snapshot A (dashed cyan) vs B (solid amber) on EDC & RT60 charts">Overlay</button>
+            </div>
+            <div class="ab-delta-strip" id="ab-delta-strip" style="display: none">
+              <span class="ab-delta-chip" id="delta-rt60">ΔRT60 0.00s</span>
+              <span class="ab-delta-chip" id="delta-c80">ΔC80 +0.0</span>
+              <span class="ab-delta-chip" id="delta-sti">ΔSTI +0.00</span>
+            </div>
+          </section>
+
+          <!-- Schroeder Energy Decay Curve -->
+          <section class="chart-card">
+            <div class="chart-head">
+              <span>Energy Decay Curve (EDC)</span>
+              <div class="legend-inline" id="edc-legend">
+                <span class="lg-dot low">Low</span>
+                <span class="lg-dot mid">Mid</span>
+                <span class="lg-dot high">High</span>
+              </div>
+            </div>
+            <canvas id="canvas-edc" class="diag-canvas" height="104"></canvas>
+          </section>
+
+          <!-- Comb-Filter Transfer Function H(f) (M11), 3D CSD Waterfall (M22), FDTD Probe FFT (M25) & Stereo Goniometer (M27) -->
+          <section class="chart-card">
+            <div class="chart-head chart-head-tabs">
+              <div class="mini-tab-pill spec-tabs-4" id="spec-view-seg" role="group" aria-label="Spectral View">
+                <button data-view="comb" class="active" title="Phase-Coherent Comb-Filter Transfer Function H(f) (20 Hz – 2 kHz)">Comb</button>
+                <button data-view="csd" title="3D Perspective Cumulative Spectral Decay Waterfall (30 Hz – 4 kHz, 0 – 600 ms)">CSD</button>
+                <button data-view="fdtd" title="Live 2D FDTD Virtual Probe Microphone Waveform p(t) & Real-Time FFT Spectrum">FDTD</button>
+                <button data-view="gonio" title="Stereo Lissajous Goniometer & Phase Correlation Meter (-1 ↔ +1) showing spatial width (1 - IACC_E)">Gonio</button>
+              </div>
+              <span class="mono-dim" id="comb-ripple-badge">Ripple 14.2 dB</span>
+            </div>
+            <canvas id="canvas-tf" class="diag-canvas" height="104"></canvas>
+          </section>
+
+          <!-- Octave-Band RT60 Bar Chart -->
+          <section class="chart-card">
+            <div class="chart-head">
+              <span>Octave-Band RT<sub>60</sub> (Hz)</span>
+              <span class="mono-dim" id="rt60-legend">■ Eyring · ◆ Sabine</span>
+            </div>
+            <canvas id="canvas-rt60" class="diag-canvas" height="104"></canvas>
+          </section>
+
+          <!-- Live Synthesized Stereo RIR Scope + WAV / Blueprint / Spec Export (M10 & M20) -->
+          <section class="chart-card compact">
+            <div class="chart-head">
+              <span>Stereo Convolver RIR</span>
+              <button id="btn-export-wav" class="mini-action-btn" title="Download synthesized 24-bit PCM stereo WAV Room Impulse Response">
+                ↓ 24-bit WAV
+              </button>
+            </div>
+            <canvas id="canvas-rir" class="diag-canvas" height="58"></canvas>
+            <div class="export-share-row">
+              <button id="btn-share-url" class="export-action-btn" title="Encode full room blueprint into #room=... URL hash and copy to clipboard">
+                ⎘ Share URL
+              </button>
+              <button id="btn-spec-report" class="export-action-btn amber" title="Download printable SVG/HTML architectural acoustic specification sheet">
+                ▤ Spec Report
+              </button>
+            </div>
+          </section>
+
+          <!-- Interactive 3D Standing-Wave Eigenmode Picker -->
+          <section class="chart-card eigen-card">
+            <div class="chart-head">
+              <span>3D Eigenmodes</span>
+              <span class="mono-dim" id="active-mode-badge">(1,0,1)</span>
+            </div>
+            <div class="eigen-list" id="eigen-list"></div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- M23: Compact Floating Guided Acoustic Museum Tour & Scored Challenges Overlay -->
+      <section class="tour-panel glass" id="tour-panel" style="display: none" aria-label="Guided Acoustic Museum Tour">
+        <div class="tour-top-bar">
+          <div class="mini-tab-pill" id="tour-mode-seg" role="group" aria-label="Tour Mode">
+            <button data-mode="tour" class="active">Guided Tour (5)</button>
+            <button data-mode="challenges">Challenges (3)</button>
+          </div>
+          <button id="btn-tour-close" class="tour-close-btn" title="Close Guided Tour">×</button>
+        </div>
+
+        <!-- 5-Chapter Guided Tour View -->
+        <div id="tour-view-guided">
+          <div class="tour-chapter-head">
+            <span class="tour-step-pill" id="tour-chapter-counter">Chapter 1 / 5</span>
+            <span class="tour-concept-pill" id="tour-concept-badge">Low Absorption · 4.3s Eyring Decay</span>
+          </div>
+          <h2 class="tour-title" id="tour-chapter-title">Gothic Cathedral Reverb</h2>
+          <p class="tour-narration" id="tour-chapter-narration"></p>
+          <div class="tour-footer">
+            <div class="tour-dots" id="tour-chapter-dots"></div>
+            <div class="tour-nav-btns">
+              <button id="btn-tour-prev" class="mini-action-btn">◀ Prev</button>
+              <button id="btn-tour-clap" class="mini-action-btn amber" title="Fire acoustic clap impulse in this exhibit">✦ Clap</button>
+              <button id="btn-tour-next" class="mini-action-btn">Next ▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Live-Scored Acoustic-Tuning Challenges View -->
+        <div id="tour-view-challenges" style="display: none">
+          <div class="challenge-pills" id="challenge-pills"></div>
+          <div class="challenge-head-row">
+            <h2 class="tour-title" id="challenge-title">Tame Cathedral RT60 &lt; 1.2s</h2>
+            <span class="challenge-score-pill" id="challenge-score-pill">0 / 100</span>
+          </div>
+          <p class="tour-narration" id="challenge-objective"></p>
+          <div class="challenge-meter-row">
+            <div class="challenge-meter-bar">
+              <div class="challenge-meter-fill" id="challenge-meter-fill"></div>
+            </div>
+            <span class="mono-dim" id="challenge-metric-readout">RT60 4.34s / &lt;1.20s</span>
+          </div>
+          <div class="tour-footer">
+            <span class="challenge-hint" id="challenge-feedback"></span>
+            <button id="btn-challenge-reset" class="mini-action-btn">↺ Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- M29: Toggleable Real-Time WebGL & DSP Performance Telemetry HUD -->
+      <aside class="perf-hud glass" id="perf-hud" style="display: none" aria-label="WebGL and DSP Performance Telemetry">
+        <div class="perf-head">
+          <div class="perf-title-wrap">
+            <span class="perf-dot"></span>
+            <span class="perf-title">WebGL · DSP Perf</span>
+          </div>
+          <span class="perf-fps" id="perf-fps">60 FPS</span>
+        </div>
+        <canvas id="canvas-perf-spark" class="perf-spark-canvas" height="36"></canvas>
+        <div class="perf-grid">
+          <div class="perf-cell">
+            <span class="perf-k">Frame</span>
+            <span class="perf-v" id="perf-frame">16.7 ms</span>
+          </div>
+          <div class="perf-cell">
+            <span class="perf-k">Draw Calls</span>
+            <span class="perf-v" id="perf-draws">0</span>
+          </div>
+          <div class="perf-cell">
+            <span class="perf-k">Ray Trace</span>
+            <span class="perf-v" id="perf-ray">0.0 ms</span>
+          </div>
+          <div class="perf-cell">
+            <span class="perf-k">FDTD Rate</span>
+            <span class="perf-v" id="perf-fdtd">Idle</span>
+          </div>
+          <div class="perf-cell perf-cell-wide">
+            <span class="perf-k">RIR Convolver</span>
+            <span class="perf-v" id="perf-rir">4.34 s · 191k smp</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- M20 Compact Toast Notification -->
+      <div class="toast-banner glass" id="toast-banner" role="status" aria-live="polite"></div>
+
+      <!-- M18 Walkthrough Navigation HUD Pill -->
+      <div class="walk-hud glass" id="walk-hud" style="display: none">
+        <span class="walk-dot"></span>
+        <span>Walkthrough · <kbd>WASD</kbd>/<kbd>Arrows</kbd> Move · Drag Look · <kbd>Esc</kbd> Orbit</span>
+      </div>
+
+      <!-- Compact Floating Floor Acoustic Heatmap Color Scale Legend (M16) -->
+      <div class="heatmap-legend glass" id="floor-heatmap-legend" style="display: none">
+        <span class="hm-title" id="hm-title">Clarity C80</span>
+        <span class="hm-tick" id="hm-min">-4.0</span>
+        <div class="hm-bar c80" id="hm-bar"></div>
+        <span class="hm-tick" id="hm-max">+14.0 dB</span>
+      </div>
+
+      <!-- Bottom Floating Status & Ray Legend Pill -->
+      <footer class="bottom-pill glass">
+        <div class="pill-item">
+          <span class="swatch direct"></span> Direct
+          <span class="swatch o1"></span> 1st
+          <span class="swatch o2"></span> 2nd
+          <span class="swatch o3"></span> 3rd
+        </div>
+        <div class="pill-sep"></div>
+        <div class="pill-item mono-dim" id="status-line">
+          Gothic Stone Cathedral · 64 reflections · Direct LOS clear
+        </div>
+        <div class="pill-sep"></div>
+        <div class="pill-item shortcuts">
+          <kbd>Space</kbd> Clap · <kbd>P</kbd> Play
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

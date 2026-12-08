@@ -1,0 +1,24 @@
+{
+  "name": "strata-4d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Strata 4D — Deep-Time Planetary Tectonics, Climate & Interactive 3D Geological Cake-Slicer",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vite-plugin-singlefile": "^2.1.0",
+    "vitest": "^3.0.5"
+  }
+}
