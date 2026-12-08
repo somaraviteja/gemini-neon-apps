@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini Neon Apps — 6 Interactive 3D Physics &amp; Science Simulators</title>
-  <meta name="description" content="Six zero-install browser instruments for optical ray-tracing, architectural acoustics, planetary geology, GPU wavefields, Zemax optical CAD, and urban microclimate engineering. Includes when-to-use and how-to-use guides plus direct app subpages." />
+  <title>Gemini Neon Apps — 4 Unified 3D Physics &amp; Science Studios</title>
+  <meta name="description" content="Four unified browser-native science studios combining 6 simulation engines with zero missing features: Optics Studio, Acoustics Studio, Strata 4D, and AeroThermal Twin." />
   <meta name="theme-color" content="#070a10" />
-  <meta property="og:title" content="Gemini Neon Apps — 6 Interactive 3D Physics &amp; Science Simulators" />
-  <meta property="og:description" content="Launch Photonic Bench, Resonance Architect, Strata 4D, Sonic Glass, LumenForge, and AeroThermal Twin directly in your browser with full when-to-use and how-to-use guides." />
+  <meta property="og:title" content="Gemini Neon Apps — 4 Unified 3D Physics &amp; Science Studios" />
+  <meta property="og:description" content="Launch Optics Studio (Photonic Bench + LumenForge), Acoustics Studio (Resonance Architect + Sonic Glass), Strata 4D, and AeroThermal Twin directly in your browser." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="./assets/previews/aerothermal-twin.webp" />
   <link rel="stylesheet" href="./assets/landing.css" />
@@ -24,12 +24,11 @@
 
       <nav aria-label="Primary">
         <ul class="nav-links">
-          <li><a href="#apps-grid">All 6 Apps</a></li>
+          <li><a href="./optics-studio/"><span class="dot dot--optics" aria-hidden="true"></span>Optics Studio</a></li>
+          <li><a href="./acoustics-studio/"><span class="dot dot--acoustics" aria-hidden="true"></span>Acoustics Studio</a></li>
+          <li><a href="./strata-4d/"><span class="dot dot--geology" aria-hidden="true"></span>Strata 4D</a></li>
+          <li><a href="./aerothermal-twin/"><span class="dot dot--climate" aria-hidden="true"></span>AeroThermal Twin</a></li>
           <li><a href="#when-to-use">When to Use</a></li>
-          <li><a href="#photonic-bench">Optics</a></li>
-          <li><a href="#resonance-architect">Acoustics</a></li>
-          <li><a href="#strata-4d">Earth &amp; Climate</a></li>
-          <li><a href="#suite">Directory</a></li>
         </ul>
       </nav>
 
@@ -42,143 +41,107 @@
 
   <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation">
     <ul>
-      <li><a href="./photonic-bench/"><span class="dot dot--optics" aria-hidden="true"></span>Open Photonic Bench</a></li>
-      <li><a href="./resonance-architect/"><span class="dot dot--acoustics" aria-hidden="true"></span>Open Resonance Architect</a></li>
+      <li><a href="./optics-studio/"><span class="dot dot--optics" aria-hidden="true"></span>Open Optics Studio (2-in-1)</a></li>
+      <li><a href="./acoustics-studio/"><span class="dot dot--acoustics" aria-hidden="true"></span>Open Acoustics Studio (2-in-1)</a></li>
       <li><a href="./strata-4d/"><span class="dot dot--geology" aria-hidden="true"></span>Open Strata 4D</a></li>
-      <li><a href="./sonic-glass/"><span class="dot dot--wavefield" aria-hidden="true"></span>Open Sonic Glass</a></li>
-      <li><a href="./lumen-forge/"><span class="dot dot--foundry" aria-hidden="true"></span>Open LumenForge</a></li>
       <li><a href="./aerothermal-twin/"><span class="dot dot--climate" aria-hidden="true"></span>Open AeroThermal Twin</a></li>
-      <li><a href="#when-to-use">When to Use Which App</a></li>
+      <li><a href="#when-to-use">When to Use Which Studio</a></li>
       <li><a href="./showcase/">Open Tabbed Suite</a></li>
     </ul>
   </nav>
 
   <main id="main-content">
-    <!-- Hero & 6-App Direct Launcher -->
+    <!-- Hero & 4 Unified Studios Launcher -->
     <section class="hero">
       <div class="wrap hero-enter">
         <div class="hero-head">
           <div class="eyebrow">
-            <strong>All 6 Apps Live</strong>
+            <strong>4 Unified Studios · 6 Engines Combined</strong>
             <span>·</span>
             <span>343 Automated Physics Tests Passing</span>
             <span>·</span>
             <span>Zero Install</span>
           </div>
-          <h1>Interactive 3D Physics &amp; Science Simulators</h1>
+          <h1>Interactive 3D Physics &amp; Science Studios</h1>
           <p class="hero-lead">
-            Six browser-native instruments spanning cinema optics, Zemax optical CAD, 3D room acoustics, GPU wavefields, 500-million-year planetary geology, and urban microclimate engineering. Every app runs locally with live diagnostics, guided challenges, and a Home button to return here anytime.
+            Four non-overlapping browser instruments covering optics, acoustics, planetary geology, and urban microclimate engineering. Both optics simulators are unified inside Optics Studio and both acoustics simulators are unified inside Acoustics Studio so zero features are missing and every studio includes a one-click Home button.
           </p>
           <div class="hero-cta">
-            <a class="btn btn--primary" href="#when-to-use">Compare All 6 Apps</a>
+            <a class="btn btn--primary" href="#when-to-use">Compare All 4 Studios</a>
             <a class="btn btn--secondary" href="./showcase/">Open Tabbed Suite</a>
           </div>
         </div>
 
-        <div id="apps-grid" class="launcher-grid" aria-label="Direct links to all 6 live apps">
-          <a class="launcher-card" href="./photonic-bench/">
-            <div class="launcher-media">
-              <img src="./assets/previews/photonic-bench.webp" alt="Photonic Bench showing spectral ray-tracing through a Cooke 50mm triplet, bokeh sensor preview, Schott glass map, and MTF diagnostics" width="1280" height="760" />
+        <div id="apps-grid" class="launcher-grid" aria-label="Direct links to all 4 unified studios">
+          <a class="launcher-card" href="./optics-studio/">
+            <div class="launcher-media launcher-media--dual">
+              <img src="./assets/previews/photonic-bench.webp" alt="Photonic Bench spectral ray-tracing and bokeh sensor inside Optics Studio" width="1280" height="760" />
+              <img src="./assets/previews/lumen-forge.webp" alt="LumenForge Double-Gauss asphere bench and 3D spot diagnostics inside Optics Studio" width="1280" height="800" />
             </div>
             <div class="launcher-body">
               <div class="launcher-meta">
-                <span class="launcher-tag"><span class="dot dot--optics" aria-hidden="true"></span>App 01 · Cinema Optics</span>
-                <span>70/70 Tests</span>
+                <span class="launcher-tag"><span class="dot dot--optics" aria-hidden="true"></span>Studio 01 · Optics (2-in-1)</span>
+                <span>132/132 Tests</span>
               </div>
-              <h2 class="launcher-title">Photonic Bench</h2>
-              <p class="launcher-desc">Spectral ray-tracing, 270° 3D cinema lens barrel cutaway, thin-film coatings, focus pull, and Twyman-Green interferograms.</p>
+              <h2 class="launcher-title">Optics Studio</h2>
+              <p class="launcher-desc">Combines <strong>Photonic Bench</strong> (270° 3D cinema barrel, focus pull, Schott glass map, interferograms) with <strong>LumenForge</strong> (Zemax <code>.zmx</code> CAD, ISO 10110 aspheres, gratings, GRIN/mirages, GPU camera).</p>
               <div class="launcher-foot">
-                <span>Open App →</span>
-                <span class="launcher-path">/photonic-bench/</span>
+                <span>Open Optics Studio →</span>
+                <span class="launcher-path">/optics-studio/</span>
               </div>
             </div>
           </a>
 
-          <a class="launcher-card" href="./resonance-architect/">
-            <div class="launcher-media">
-              <img src="./assets/previews/resonance-architect.webp" alt="Resonance Architect showing a 3D vaulted cathedral room with acoustic reflection rays, floor heatmap, and live energy decay charts" width="1280" height="760" />
+          <a class="launcher-card" href="./acoustics-studio/">
+            <div class="launcher-media launcher-media--dual">
+              <img src="./assets/previews/resonance-architect.webp" alt="Resonance Architect 3D vaulted cathedral hall inside Acoustics Studio" width="1280" height="760" />
+              <img src="./assets/previews/sonic-glass.webp" alt="Sonic Glass WebGL2 512x320 tri-band acoustic wavefield CAD editor inside Acoustics Studio" width="1280" height="800" />
             </div>
             <div class="launcher-body">
               <div class="launcher-meta">
-                <span class="launcher-tag"><span class="dot dot--acoustics" aria-hidden="true"></span>App 02 · 3D Acoustics</span>
-                <span>58/58 Tests</span>
+                <span class="launcher-tag"><span class="dot dot--acoustics" aria-hidden="true"></span>Studio 02 · Acoustics (2-in-1)</span>
+                <span>122/122 Tests</span>
               </div>
-              <h2 class="launcher-title">Resonance Architect</h2>
-              <p class="launcher-desc">Three.js 3D room acoustics studio with live dual-convolver reverb, coupled reverb chambers, eigenmodes, and WAV RIR export.</p>
+              <h2 class="launcher-title">Acoustics Studio</h2>
+              <p class="launcher-desc">Combines <strong>Resonance Architect</strong> (3D Three.js halls, coupled chambers, ISO 3382-1, live reverb) with <strong>Sonic Glass</strong> (freeform CAD walls, QRD diffusers, WebGL2 512×320 tri-band FDTD, KEMAR 3D HRTF).</p>
               <div class="launcher-foot">
-                <span>Open App →</span>
-                <span class="launcher-path">/resonance-architect/</span>
+                <span>Open Acoustics Studio →</span>
+                <span class="launcher-path">/acoustics-studio/</span>
               </div>
             </div>
           </a>
 
           <a class="launcher-card" href="./strata-4d/">
             <div class="launcher-media">
-              <img src="./assets/previews/strata-4d.webp" alt="Strata 4D showing a sliced Himalayan collision 3D geological diorama with seven folded rock layers, magma plume, and 500 Ma timeline" width="1280" height="760" />
+              <img src="./assets/previews/strata-4d.webp" alt="Strata 4D sliced Himalayan collision 3D geological diorama with seven folded rock layers and magma chamber" width="1280" height="760" />
             </div>
             <div class="launcher-body">
               <div class="launcher-meta">
-                <span class="launcher-tag"><span class="dot dot--geology" aria-hidden="true"></span>App 03 · Deep-Time Geology</span>
+                <span class="launcher-tag"><span class="dot dot--geology" aria-hidden="true"></span>Studio 03 · Deep-Time Geology</span>
                 <span>40/40 Tests</span>
               </div>
               <h2 class="launcher-title">Strata 4D</h2>
-              <p class="launcher-desc">500 Ma tectonic evolution with interactive 3D cake-slicing, borehole core drilling, rain-shadow climate, and earthquake beachballs.</p>
+              <p class="launcher-desc">500 Ma planetary tectonic evolution with interactive 3D cake-slicing, 7 folded strata, borehole core drilling, rain-shadow climate, and focal-mechanism earthquake beachballs.</p>
               <div class="launcher-foot">
-                <span>Open App →</span>
+                <span>Open Strata 4D →</span>
                 <span class="launcher-path">/strata-4d/</span>
-              </div>
-            </div>
-          </a>
-
-          <a class="launcher-card" href="./sonic-glass/">
-            <div class="launcher-media">
-              <img src="./assets/previews/sonic-glass.webp" alt="Sonic Glass showing a GPU multi-band acoustic wavefield inside a Gothic Cathedral Nave with marble piers, ray paths, and Auto-Treat RT60 diagnostics" width="1280" height="800" />
-            </div>
-            <div class="launcher-body">
-              <div class="launcher-meta">
-                <span class="launcher-tag"><span class="dot dot--wavefield" aria-hidden="true"></span>App 04 · Acoustic CAD &amp; GPU FDTD</span>
-                <span>64/64 Tests</span>
-              </div>
-              <h2 class="launcher-title">Sonic Glass</h2>
-              <p class="launcher-desc">WebGL2 512×320 tri-band wavefield solver with CAD QRD diffusers, parabolic shells, KEMAR 3D binaural audio, and coverage heatmaps.</p>
-              <div class="launcher-foot">
-                <span>Open App →</span>
-                <span class="launcher-path">/sonic-glass/</span>
-              </div>
-            </div>
-          </a>
-
-          <a class="launcher-card" href="./lumen-forge/">
-            <div class="launcher-media">
-              <img src="./assets/previews/lumen-forge.webp" alt="LumenForge showing a Double-Gauss f/1.2 optical bench with glowing lanthanum aspheres, live GPU bokeh sensor, 3D spot diagram, and chromatic LCA chart" width="1280" height="800" />
-            </div>
-            <div class="launcher-body">
-              <div class="launcher-meta">
-                <span class="launcher-tag"><span class="dot dot--foundry" aria-hidden="true"></span>App 05 · Optical CAD &amp; Zemax</span>
-                <span>62/62 Tests</span>
-              </div>
-              <h2 class="launcher-title">LumenForge</h2>
-              <p class="launcher-desc">Zemax .zmx lens foundry with ISO 10110 aspheres, diffraction gratings, SELFOC GRIN rods, atmospheric mirages, and GPU lens camera.</p>
-              <div class="launcher-foot">
-                <span>Open App →</span>
-                <span class="launcher-path">/lumen-forge/</span>
               </div>
             </div>
           </a>
 
           <a class="launcher-card" href="./aerothermal-twin/">
             <div class="launcher-media">
-              <img src="./assets/previews/aerothermal-twin.webp" alt="AeroThermal Twin showing a 2.5D isometric Phoenix Sun-Baked Plaza with UTCI heat stress colormap, wind streamline ribbons, sculptor brushes, and diurnal timeline" width="1280" height="800" />
+              <img src="./assets/previews/aerothermal-twin.webp" alt="AeroThermal Twin 2.5D isometric Phoenix Plaza showing UTCI heat stress and wind streamline ribbons" width="1280" height="800" />
             </div>
             <div class="launcher-body">
               <div class="launcher-meta">
-                <span class="launcher-tag"><span class="dot dot--climate" aria-hidden="true"></span>App 06 · Urban Microclimate</span>
+                <span class="launcher-tag"><span class="dot dot--climate" aria-hidden="true"></span>Studio 04 · Urban Microclimate</span>
                 <span>49/49 Tests</span>
               </div>
               <h2 class="launcher-title">AeroThermal Twin</h2>
-              <p class="launcher-desc">WebGL2 256×256 wind-tunnel digital twin simulating UTCI heat stress, EPA AQI smog, humidity plumes, Cool Path routing, and ROI budgets.</p>
+              <p class="launcher-desc">WebGL2 256×256 urban wind-tunnel digital twin simulating UTCI heat stress, PM2.5/NOx EPA AQI smog, humidity plumes, GeoJSON city import, Cool Path routing, and ROI budgets.</p>
               <div class="launcher-foot">
-                <span>Open App →</span>
+                <span>Open AeroThermal Twin →</span>
                 <span class="launcher-path">/aerothermal-twin/</span>
               </div>
             </div>
@@ -187,143 +150,99 @@
       </div>
     </section>
 
-    <!-- Quick Picker: When to Use Which App -->
+    <!-- Quick Picker: When to Use Which Studio -->
     <section id="when-to-use" class="band band--alt">
       <div class="wrap">
         <div class="section-head">
-          <h2>When to Use Which App</h2>
-          <p class="section-lead">Pick the simulator that matches your question, workflow, or lesson. Notice how the two optics apps and two acoustics apps each specialize in distinct workflows.</p>
+          <h2>When to Use Which Studio</h2>
+          <p class="section-lead">Every physical domain has one dedicated home. Inside Optics Studio and Acoustics Studio, switch in one click between their two complementary workbenches at the top bar.</p>
         </div>
 
         <div class="matrix-grid">
           <article class="matrix-card">
             <div class="matrix-head">
-              <h3><span class="dot dot--optics" aria-hidden="true"></span>Photonic Bench</h3>
+              <h3><span class="dot dot--optics" aria-hidden="true"></span>Optics Studio</h3>
+              <span class="matrix-badge">2 Workbenches</span>
             </div>
             <dl class="matrix-dl">
               <div>
                 <dt>Best for</dt>
-                <dd>Cinema lens study, photography optics, optical museum demos, and visual wave-optics teaching.</dd>
+                <dd>Optical engineering, Zemax <code>.zmx</code> CAD design, cinema lens study, photography bokeh testing, and wave-optics courses.</dd>
               </div>
               <div>
-                <dt>Open when you want to</dt>
-                <dd>Orbit a 270° 3D cutaway cinema barrel, animate focus pulls and focus breathing, pick glasses on a Schott map, or inspect Twyman-Green interferograms.</dd>
+                <dt>Included workbenches</dt>
+                <dd><strong>Cinema Lab &amp; 3D Barrel</strong> (Photonic Bench) for 270° lens barrel, focus pull, Schott glass map, polarization, interferograms &amp; museum tour; <strong>Zemax CAD &amp; GRIN Foundry</strong> (LumenForge) for <code>.zmx</code> I/O, even aspheres, gratings, GRIN/mirages &amp; GPU photo camera.</dd>
               </div>
               <div>
                 <dt>Key exports</dt>
-                <dd>2560×1440 HDR spectral poster PNG, SVG schematic, and <code>photonic-bench/v1</code> JSON prescription.</dd>
+                <dd>Sequential Zemax <code>.zmx</code>, 2560×1440 HDR spectral PNG poster, vector SVG schematic, and optical JSON prescriptions.</dd>
               </div>
             </dl>
             <div class="matrix-actions">
-              <a class="btn btn--optics btn--sm" href="./photonic-bench/">Open App →</a>
-              <a class="btn btn--secondary btn--sm" href="#photonic-bench">Read Guide</a>
+              <a class="btn btn--optics btn--sm" href="./optics-studio/">Open Studio →</a>
+              <a class="btn btn--secondary btn--sm" href="#optics-studio">Read Full Guide</a>
             </div>
           </article>
 
           <article class="matrix-card">
             <div class="matrix-head">
-              <h3><span class="dot dot--acoustics" aria-hidden="true"></span>Resonance Architect</h3>
+              <h3><span class="dot dot--acoustics" aria-hidden="true"></span>Acoustics Studio</h3>
+              <span class="matrix-badge">2 Workbenches</span>
             </div>
             <dl class="matrix-dl">
               <div>
                 <dt>Best for</dt>
-                <dd>3D architectural visualization, concert-hall geometry testing, and quick live room reverb auditioning.</dd>
+                <dd>Studio builders, audio engineers, architects, concert-hall designers, and acoustic physics demonstrations.</dd>
               </div>
               <div>
-                <dt>Open when you want to</dt>
-                <dd>Sculpt a 3D Three.js room (vaults, domes, splayed fan walls, coupled reverb chambers), walk through at ear level, or test a 4-instrument quartet mix.</dd>
+                <dt>Included workbenches</dt>
+                <dd><strong>3D Parametric Hall</strong> (Resonance Architect) for Three.js vaults/domes/splayed walls, coupled reverb chambers, HVAC NC curves &amp; full ISO 3382-1; <strong>CAD &amp; GPU Wavefield</strong> (Sonic Glass) for freeform walls, QRD diffusers, WebGL2 512×320 tri-band FDTD, KEMAR 3D HRTF &amp; seat coverage maps.</dd>
               </div>
               <div>
                 <dt>Key exports</dt>
-                <dd>24-bit stereo PCM <code>.wav</code> RIR, shareable <code>#room=...</code> URL, and printable HTML/SVG spec report.</dd>
+                <dd>24/32-bit stereo WAV impulse responses (RIR), 1:20 vector SVG architectural floorplan, shareable <code>#room=...</code> URL, and HTML spec report.</dd>
               </div>
             </dl>
             <div class="matrix-actions">
-              <a class="btn btn--acoustics btn--sm" href="./resonance-architect/">Open App →</a>
-              <a class="btn btn--secondary btn--sm" href="#resonance-architect">Read Guide</a>
+              <a class="btn btn--acoustics btn--sm" href="./acoustics-studio/">Open Studio →</a>
+              <a class="btn btn--secondary btn--sm" href="#acoustics-studio">Read Full Guide</a>
             </div>
           </article>
 
           <article class="matrix-card">
             <div class="matrix-head">
               <h3><span class="dot dot--geology" aria-hidden="true"></span>Strata 4D</h3>
+              <span class="matrix-badge">500 Ma → Present</span>
             </div>
             <dl class="matrix-dl">
               <div>
                 <dt>Best for</dt>
-                <dd>Earth science teaching, structural geology study, worldbuilding, and planetary science exhibits.</dd>
+                <dd>Earth science teachers, geology students, worldbuilders, and interactive science exhibits.</dd>
               </div>
               <div>
                 <dt>Open when you want to</dt>
-                <dd>Watch plates build mountains over 500 Ma, slice 7 folded rock strata, drill borehole cores, or connect uplift to rain shadows and earthquakes.</dd>
+                <dd>Evolve plate tectonics over 500 Ma, slice 7 folded rock strata with the 3D cake-slicer, drill borehole rock cores, or link uplift to monsoon rain shadows and earthquakes.</dd>
               </div>
               <div>
                 <dt>Key exports</dt>
-                <dd>Shareable <code>#world=...</code> URL, JSON world file, annotated SVG cross-section plate, and 2× PNG snapshot.</dd>
+                <dd>Shareable <code>#world=...</code> planet URL, JSON world state, annotated vector SVG cross-section plate, and 2× PNG snapshot.</dd>
               </div>
             </dl>
             <div class="matrix-actions">
-              <a class="btn btn--geology btn--sm" href="./strata-4d/">Open App →</a>
-              <a class="btn btn--secondary btn--sm" href="#strata-4d">Read Guide</a>
-            </div>
-          </article>
-
-          <article class="matrix-card">
-            <div class="matrix-head">
-              <h3><span class="dot dot--wavefield" aria-hidden="true"></span>Sonic Glass</h3>
-            </div>
-            <dl class="matrix-dl">
-              <div>
-                <dt>Best for</dt>
-                <dd>Acoustic CAD drafting, custom studio treatment planning, and multi-band wave physics analysis.</dd>
-              </div>
-              <div>
-                <dt>Open when you want to</dt>
-                <dd>Draw custom walls, place Schroeder QRD diffusers and curved shells, run a GPU 512×320 tri-band wavefield, scan audience seat coverage, or audition KEMAR 3D binaural audio.</dd>
-              </div>
-              <div>
-                <dt>Key exports</dt>
-                <dd>24-bit / 32-bit float stereo KEMAR <code>.wav</code> IR, 1:20 vector SVG architectural floorplan, and room JSON.</dd>
-              </div>
-            </dl>
-            <div class="matrix-actions">
-              <a class="btn btn--wavefield btn--sm" href="./sonic-glass/">Open App →</a>
-              <a class="btn btn--secondary btn--sm" href="#sonic-glass">Read Guide</a>
-            </div>
-          </article>
-
-          <article class="matrix-card">
-            <div class="matrix-head">
-              <h3><span class="dot dot--foundry" aria-hidden="true"></span>LumenForge</h3>
-            </div>
-            <dl class="matrix-dl">
-              <div>
-                <dt>Best for</dt>
-                <dd>Optical CAD engineering, Zemax prescription work, diffractive/GRIN research, and real photo lens simulation.</dd>
-              </div>
-              <div>
-                <dt>Open when you want to</dt>
-                <dd>Import or export Zemax <code>.zmx</code> files, design ISO 10110 even aspheres or custom thin-film stacks, test GRIN rods and desert/arctic mirages, or convolve your own photo on the GPU.</dd>
-              </div>
-              <div>
-                <dt>Key exports</dt>
-                <dd>Sequential Zemax <code>.zmx</code> file, full LumenForge JSON prescription, and thermal/tolerance analytics.</dd>
-              </div>
-            </dl>
-            <div class="matrix-actions">
-              <a class="btn btn--foundry btn--sm" href="./lumen-forge/">Open App →</a>
-              <a class="btn btn--secondary btn--sm" href="#lumen-forge">Read Guide</a>
+              <a class="btn btn--geology btn--sm" href="./strata-4d/">Open Studio →</a>
+              <a class="btn btn--secondary btn--sm" href="#strata-4d">Read Full Guide</a>
             </div>
           </article>
 
           <article class="matrix-card">
             <div class="matrix-head">
               <h3><span class="dot dot--climate" aria-hidden="true"></span>AeroThermal Twin</h3>
+              <span class="matrix-badge">WebGL2 256×256 LBM</span>
             </div>
             <dl class="matrix-dl">
               <div>
                 <dt>Best for</dt>
-                <dd>Urban planners, architects, sustainability analysts, and climate-adaptation design workshops.</dd>
+                <dd>Urban planners, architects, sustainability engineers, and climate-adaptation workshops.</dd>
               </div>
               <div>
                 <dt>Open when you want to</dt>
@@ -335,126 +254,138 @@
               </div>
             </dl>
             <div class="matrix-actions">
-              <a class="btn btn--climate btn--sm" href="./aerothermal-twin/">Open App →</a>
-              <a class="btn btn--secondary btn--sm" href="#aerothermal-twin">Read Guide</a>
+              <a class="btn btn--climate btn--sm" href="./aerothermal-twin/">Open Studio →</a>
+              <a class="btn btn--secondary btn--sm" href="#aerothermal-twin">Read Full Guide</a>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- App 1 Deep Dive: Photonic Bench -->
-    <section id="photonic-bench" class="band">
+    <!-- Studio 1 Deep Dive: Optics Studio (Photonic Bench + LumenForge) -->
+    <section id="optics-studio" class="band">
       <div class="wrap">
         <div class="app-guide">
           <div class="app-visual-col">
-            <a class="app-visual-link" href="./photonic-bench/" aria-label="Launch Photonic Bench subpage">
-              <img src="./assets/previews/photonic-bench.webp" alt="Photonic Bench interface with Cooke 50mm ray bundle, live bokeh sensor preview, Schott glass map, and Spot/MTF plots" width="1280" height="760" />
-            </a>
+            <div class="visual-stack">
+              <a class="app-visual-link" href="./optics-studio/#cinema-lab" aria-label="Open Optics Studio in Cinema Lab mode">
+                <img src="./assets/previews/photonic-bench.webp" alt="Optics Studio Cinema Lab mode showing Cooke 50mm ray bundle, bokeh preview, Schott glass map, and MTF diagnostics" width="1280" height="760" />
+              </a>
+              <a class="app-visual-link" href="./optics-studio/#cad-foundry" aria-label="Open Optics Studio in Zemax CAD and GRIN Foundry mode">
+                <img src="./assets/previews/lumen-forge.webp" alt="Optics Studio Zemax CAD mode showing Double-Gauss f/1.2 aspheric elements, GPU camera convolution, 3D spot diagram, and Lens Foundry" width="1280" height="800" />
+              </a>
+            </div>
             <div class="spec-row">
-              <span class="spec-pill">380–780 nm Sellmeier Dispersion</span>
-              <span class="spec-pill">270° 3D Cinema Barrel Cutaway</span>
-              <span class="spec-pill">128×128 2D FFT PSF + IFG</span>
-              <span class="spec-pill">70/70 Tests Passing</span>
+              <span class="spec-pill">270° 3D Cinema Barrel + Focus Pull</span>
+              <span class="spec-pill">Zemax .zmx Import &amp; Export</span>
+              <span class="spec-pill">ISO 10110 Aspheres + GRIN &amp; Mirages</span>
+              <span class="spec-pill">132/132 Tests Passing</span>
             </div>
           </div>
 
           <div class="app-copy-col">
             <div>
-              <div class="app-kicker"><span class="dot dot--optics" aria-hidden="true"></span>App 01 · Spectral Optics &amp; Cinema Lens Lab</div>
-              <h2>Photonic Bench</h2>
+              <div class="app-kicker"><span class="dot dot--optics" aria-hidden="true"></span>Studio 01 · Unified Spectral Optics &amp; Zemax CAD Suite</div>
+              <h2>Optics Studio</h2>
               <p class="app-summary">
-                Design, optimize, and inspect multi-element optical systems in real time. Photonic Bench traces exact spectral rays through lenses, prisms, gradient-index rods, and diffractive elements while rendering live camera bokeh, thin-film reflections, interferograms, and a 270° 3D cutaway cinema barrel.
+                Everything from cinema lens history and 3D barrel cutaways to sequential Zemax <code>.zmx</code> optical CAD in one workspace. Switch instantaneously between <strong>Cinema Lab &amp; 3D Barrel</strong> (Photonic Bench) and <strong>Zemax CAD &amp; GRIN Foundry</strong> (LumenForge) without losing your session state.
               </p>
             </div>
 
             <div class="guide-block">
-              <h3>When to use Photonic Bench</h3>
+              <h3>When to use each workbench</h3>
               <ul class="use-list">
-                <li><strong>Learning or teaching geometric &amp; wave optics:</strong> Visualize Snell refraction, total internal reflection, Brewster polarization, Seidel aberrations, and Airy diffraction patterns side by side.</li>
-                <li><strong>Comparing classic &amp; cinema lens designs:</strong> Inspect why an 1893 Cooke Triplet, 1840 Petzval Swirl portrait lens, Fraunhofer Achromat, or Anamorphic cinema stack renders bokeh and flare differently.</li>
-                <li><strong>Testing real engineering tolerances:</strong> Check focus breathing during a focus pull, simulate lens thermal drift from −40°C to +85°C across aluminum/titanium/Invar barrels, or run a 50-trial Monte Carlo yield simulation.</li>
+                <li><strong>Cinema Lab &amp; 3D Barrel (Photonic Bench):</strong> Orbit a 270° cutaway cinema barrel, animate focus pulls and focus breathing, pick glasses on the interactive Schott map, inspect Jones polarization and stress birefringence, view live Twyman-Green interferograms, take the 5-chapter lens museum tour, or export a 50k-ray 2560×1440 HD poster.</li>
+                <li><strong>Zemax CAD &amp; GRIN Foundry (LumenForge):</strong> Import or export sequential Zemax <code>.zmx</code> files, edit ISO 10110 even-order aspheres (k, A₄–A₁₀), build custom N-layer Abeles thin-film stacks, test diffraction gratings, SELFOC GRIN rods, and Desert/Arctic atmospheric mirages, or convolve your own photo on the GPU.</li>
+                <li><strong>Shared engineering precision:</strong> Both workbenches include Levenberg-Marquardt DLS auto-optimization, 2D FFT PSF &amp; Noll Zernike wavefronts, Seidel aberration &amp; ray-fan plots, thermal drift (−40°C to +85°C), and Monte-Carlo manufacturing yield histograms.</li>
               </ul>
             </div>
 
             <div class="guide-block">
               <h3>How to use it: quickstart</h3>
               <ol class="steps-list">
-                <li><strong>Choose a preset &amp; view:</strong> Pick one of the 6 presets in the top bar (<em>Cooke 50mm</em>, <em>Petzval Swirl</em>, <em>Achromat</em>, <em>SF11 Prism</em>, <em>Anamorphic</em>, or <em>GRIN·DOE</em>), and toggle <strong>2D Bench</strong> ↔ <strong>3D Cutaway</strong> to orbit the cutaway lens barrel.</li>
-                <li><strong>Edit glass, coatings &amp; alignment:</strong> Drag lens elements, iris, or sensor directly on the bench, click glass materials on the interactive <strong>Schott Map</strong> in the right Inspector, switch coatings (Uncoated, MgF₂, BBAR, Dichroic Bragg), and click <strong>AF</strong> or <strong>Optimize</strong> to converge focus and spot size.</li>
-                <li><strong>Inspect sensor &amp; diagnostics:</strong> Switch the sensor between <em>Bokeh</em>, <em>USAF</em>, <em>Stars</em>, or upload your own <strong>Photo / Webcam</strong>. Click <strong>Pin A</strong> then modify the lens to drag the live <strong>A | B</strong> split-wipe comparator, and explore <strong>Spot·MTF·T/R</strong>, <strong>Fans·Seidel</strong>, <strong>Wavefront</strong>, and <strong>TF · IFG</strong> tabs.</li>
-                <li><strong>Follow guided labs or export:</strong> Click <strong>Tour</strong> for a 5-chapter cinema lens museum tour, open <strong>Labs</strong> for 4 scored optical physics challenges, or export an offline <strong>2560×1440 HD Poster</strong>, SVG schematic, or JSON prescription.</li>
+                <li><strong>Pick your workbench in the top bar:</strong> Start in <strong>Cinema Lab &amp; 3D Barrel</strong> for visual cinema optics or switch to <strong>Zemax CAD &amp; GRIN Foundry</strong> for <code>.zmx</code> files, aspheres, gratings, and mirages. Click <strong>? Mode Guide</strong> anytime to compare tools.</li>
+                <li><strong>Explore Cinema Lab tools:</strong> Select from 6 presets (<em>Cooke 50mm</em>, <em>Petzval Swirl</em>, <em>Achromat</em>, <em>SF11 Prism</em>, <em>Anamorphic</em>, <em>GRIN·DOE</em>), toggle <strong>2D Bench</strong> ↔ <strong>3D Cutaway</strong>, click glasses on the <strong>Schott Map</strong>, press <strong>Optimize</strong>, or drag the <strong>Pin A / A | B</strong> split wipe.</li>
+                <li><strong>Explore Zemax CAD &amp; GRIN tools:</strong> Open <strong>.ZMX I/O</strong> to import/export Zemax prescriptions, click <strong>GRIN / Mirage</strong> for SELFOC and atmospheric mirage physics, add elements in <strong>Lens Foundry</strong>, and click <strong>Upload Photo</strong> in Virtual Sensor for WebGL2 lens convolution.</li>
+                <li><strong>Learn, stress-test &amp; export:</strong> Launch <strong>Tour</strong> (5 chapters) or <strong>Labs</strong> (4 scored optical challenges) in Cinema Lab, open <strong>Thermal / Tol</strong> in Zemax CAD for Commercial/Precision/Aerospace yield sweeps, and export <code>.zmx</code>, SVG, JSON, or 2560×1440 HD posters.</li>
               </ol>
             </div>
 
             <div class="app-cta-row">
-              <a class="btn btn--optics" href="./photonic-bench/">Open Photonic Bench →</a>
-              <a class="btn btn--secondary" href="./showcase/#photonic-bench">Open in Tabbed Suite</a>
+              <a class="btn btn--optics" href="./optics-studio/">Open Optics Studio →</a>
+              <a class="btn btn--secondary" href="./optics-studio/#cinema-lab">Jump to Cinema Lab</a>
+              <a class="btn btn--secondary" href="./optics-studio/#cad-foundry">Jump to Zemax CAD</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- App 2 Deep Dive: Resonance Architect -->
-    <section id="resonance-architect" class="band band--alt">
+    <!-- Studio 2 Deep Dive: Acoustics Studio (Resonance Architect + Sonic Glass) -->
+    <section id="acoustics-studio" class="band band--alt">
       <div class="wrap">
         <div class="app-guide app-guide--reverse">
           <div class="app-visual-col">
-            <a class="app-visual-link" href="./resonance-architect/" aria-label="Launch Resonance Architect subpage">
-              <img src="./assets/previews/resonance-architect.webp" alt="Resonance Architect 3D cutaway studio showing Gothic Cathedral geometry, acoustic ray paths, floor heatmap, and live EDC and comb-filter plots" width="1280" height="760" />
-            </a>
+            <div class="visual-stack">
+              <a class="app-visual-link" href="./acoustics-studio/#hall-3d" aria-label="Open Acoustics Studio in 3D Parametric Hall mode">
+                <img src="./assets/previews/resonance-architect.webp" alt="Acoustics Studio 3D Parametric Hall mode showing Gothic Cathedral reflections, floor heatmap, and live EDC diagnostics" width="1280" height="760" />
+              </a>
+              <a class="app-visual-link" href="./acoustics-studio/#cad-wavefield" aria-label="Open Acoustics Studio in CAD and GPU Wavefield mode">
+                <img src="./assets/previews/sonic-glass.webp" alt="Acoustics Studio CAD and GPU Wavefield mode showing 512x320 tri-band FDTD inside a Gothic Cathedral with QRD and Auto-Treat tools" width="1280" height="800" />
+              </a>
+            </div>
             <div class="spec-row">
-              <span class="spec-pill">Live Dual-Convolver Web Audio</span>
-              <span class="spec-pill">Three.js 3D Cutaway Hall</span>
-              <span class="spec-pill">2D FDTD + 3D Eigenmodes</span>
-              <span class="spec-pill">58/58 Tests Passing</span>
+              <span class="spec-pill">Three.js 3D Halls + Coupled Chambers</span>
+              <span class="spec-pill">WebGL2 512×320 Tri-Band FDTD</span>
+              <span class="spec-pill">KEMAR 3D Pinna HRTF + Live Mic</span>
+              <span class="spec-pill">122/122 Tests Passing</span>
             </div>
           </div>
 
           <div class="app-copy-col">
             <div>
-              <div class="app-kicker"><span class="dot dot--acoustics" aria-hidden="true"></span>App 02 · 3D Architectural Acoustics &amp; Convolution Studio</div>
-              <h2>Resonance Architect</h2>
+              <div class="app-kicker"><span class="dot dot--acoustics" aria-hidden="true"></span>Studio 02 · Unified 3D Architectural Acoustics &amp; CAD Wavefield Suite</div>
+              <h2>Acoustics Studio</h2>
               <p class="app-summary">
-                Shape a 3D room and hear its acoustics update in real time. Resonance Architect combines image-source reflections, 2D FDTD wave diffraction, volumetric standing-wave eigenmodes, and a live Web Audio convolution engine so you can both measure and audition any architectural space.
+                Design, measure, and hear architectural spaces from every angle. Switch smoothly between <strong>3D Parametric Hall</strong> (Resonance Architect) for Three.js concert-hall sculpting and full ISO 3382-1 analysis, and <strong>CAD &amp; GPU Wavefield</strong> (Sonic Glass) for freeform wall/diffuser drafting and high-res tri-band GPU wave simulation.
               </p>
             </div>
 
             <div class="guide-block">
-              <h3>When to use Resonance Architect</h3>
+              <h3>When to use each workbench</h3>
               <ul class="use-list">
-                <li><strong>Planning acoustic treatment for a studio or room:</strong> Test the measured impact of 4× Corner Bass Traps, an Overhead Ceiling Cloud, and a 7-well QRD Diffuser before buying or mounting hardware.</li>
-                <li><strong>Auditioning dry audio in custom spaces:</strong> Drop your own dry vocal, guitar, or synth <code>.wav</code>/<code>.mp3</code> track (or enable Live Mic) to hear how it sounds in a vaulted cathedral, Japanese cedar hall, or whispering gallery dome.</li>
-                <li><strong>Analyzing concert halls &amp; speech clarity:</strong> Measure full ISO 3382-1 metrics (EDT, T30, C80, D50, IACC, LF80, STI/RASTI) under different HVAC noise floors (NC-15 to NC-45) and export 24-bit stereo impulse responses for your DAW.</li>
+                <li><strong>3D Parametric Hall (Resonance Architect):</strong> Sculpt 3D room dimensions, vaulted/sloped/parabolic dome ceilings, Fan-Shaped Hall wall splay, and Coupled Reverb Chambers; inspect 3D volumetric eigenmodes, CSD waterfalls, Stereo Lissajous Goniometer, and ASHRAE NC-15..45 HVAC noise; or share exact rooms via <code>#room=...</code> URLs.</li>
+                <li><strong>CAD &amp; GPU Wavefield (Sonic Glass):</strong> Draw arbitrary custom room floorplans, brush 8 ISO 354 materials, place physical Schroeder QRD-7/11/13 stepped diffusers and curved parabolic shells, run WebGL2 512×320 Low/Mid/High RGB wavefields, scan seat-by-seat audience coverage heatmaps, and listen via KEMAR 3D Pinna HRTF with up to 6 orchestra sources.</li>
+                <li><strong>Shared live audio &amp; optimization:</strong> Both workbenches support dry <code>.wav</code>/<code>.mp3</code> drop-in auditioning, guarded Live Mic routing, automatic RT60 treatment optimization, A/B comparison, and DAW-ready stereo <code>.wav</code> impulse response export.</li>
               </ul>
             </div>
 
             <div class="guide-block">
               <h3>How to use it: quickstart</h3>
               <ol class="steps-list">
-                <li><strong>Pick a space &amp; audition audio:</strong> Choose one of 6 presets in the top bar (<em>Gothic Cathedral</em>, <em>Cedar Hall</em>, <em>Brutalist Gallery</em>, <em>Mastering Studio</em>, <em>Glass Atrium</em>, or <em>Whisper Dome</em>). Press <kbd>Space</kbd> (<strong>Clap</strong>) to fire an impulse or <kbd>P</kbd> (<strong>Play</strong>) to hear live convolution audio.</li>
-                <li><strong>Sculpt room geometry &amp; treatments:</strong> Use the left <strong>Architecture</strong> dock to resize Width/Height/Length, change the Ceiling Profile (Flat, Sloped, Vaulted, Dome), adjust <strong>Wall Splay</strong>, toggle the <strong>Coupled Reverb Chamber</strong>, or click <strong>Auto-Tune Room</strong> for target RT60/STI goals.</li>
-                <li><strong>Place sources &amp; walk the room:</strong> Switch to <strong>Sound &amp; Ensemble</strong> to position 1–4 spatial instruments (Solo to Quartet), drag the source orbs and listener head directly in 3D, or toggle <strong>Orbit</strong> ↔ <strong>Walk</strong> (<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + drag) to move at ear level.</li>
-                <li><strong>Compare, inspect &amp; export:</strong> Use <strong>Pin A / Pin B</strong> to A/B two room designs, switch diagnostics between <strong>Comb</strong>, <strong>CSD</strong>, <strong>FDTD</strong>, and <strong>Gonio</strong>, launch <strong>Tour</strong> for 5 chapters &amp; 3 tuning challenges, or export a <strong>24-bit WAV RIR</strong> and shareable <code>#room=...</code> link.</li>
+                <li><strong>Pick your workbench in the top bar:</strong> Start in <strong>3D Parametric Hall</strong> to sculpt full 3D rooms and walk through them, or switch to <strong>CAD &amp; GPU Wavefield</strong> to draft custom walls, diffusers, and multi-band GPU wavefields.</li>
+                <li><strong>Audition in 3D Parametric Hall:</strong> Pick one of 6 presets (<em>Gothic Cathedral</em>, <em>Cedar Hall</em>, <em>Brutalist Gallery</em>, <em>Mastering Studio</em>, <em>Glass Atrium</em>, <em>Whisper Dome</em>), press <kbd>Space</kbd> (<strong>Clap</strong>) or <kbd>P</kbd> (<strong>Play</strong>), adjust <strong>Wall Splay</strong> or <strong>Coupled Reverb Chamber</strong>, and toggle <strong>Orbit</strong> ↔ <strong>Walk</strong> (<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>).</li>
+                <li><strong>Draft &amp; optimize in CAD &amp; GPU Wavefield:</strong> Use <strong>Draw Wall</strong>, <strong>Mat Brush</strong>, <strong>QRD Diffuser</strong>, and <strong>Curved Arc</strong> on the left CAD dock, click <strong>+ Solve Treatment</strong> for budgeted RT60 targets, switch between <strong>2D Plan / 3D Iso / POV Walk</strong>, and click <strong>Listen Binaural</strong>.</li>
+                <li><strong>Take challenges &amp; export deliverables:</strong> Run the 5-chapter <strong>Tour</strong> in 3D Hall or the 5 scored <strong>★ Challenges</strong> in CAD &amp; Wavefield, then export 24/32-bit stereo WAV RIRs, 1:20 vector SVG floorplans, printable spec reports, or <code>#room=...</code> URLs.</li>
               </ol>
             </div>
 
             <div class="app-cta-row">
-              <a class="btn btn--acoustics" href="./resonance-architect/">Open Resonance Architect →</a>
-              <a class="btn btn--secondary" href="./showcase/#resonance-architect">Open in Tabbed Suite</a>
+              <a class="btn btn--acoustics" href="./acoustics-studio/">Open Acoustics Studio →</a>
+              <a class="btn btn--secondary" href="./acoustics-studio/#hall-3d">Jump to 3D Hall</a>
+              <a class="btn btn--secondary" href="./acoustics-studio/#cad-wavefield">Jump to CAD &amp; GPU FDTD</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- App 3 Deep Dive: Strata 4D -->
+    <!-- Studio 3 Deep Dive: Strata 4D -->
     <section id="strata-4d" class="band">
       <div class="wrap">
         <div class="app-guide">
           <div class="app-visual-col">
-            <a class="app-visual-link" href="./strata-4d/" aria-label="Launch Strata 4D subpage">
+            <a class="app-visual-link" href="./strata-4d/" aria-label="Launch Strata 4D">
               <img src="./assets/previews/strata-4d.webp" alt="Strata 4D 3D geological block diagram showing snow-capped peaks, folded rock strata, magma intrusion, cross-section graph, and 500 Ma deep-time slider" width="1280" height="760" />
             </a>
             <div class="spec-row">
@@ -467,7 +398,7 @@
 
           <div class="app-copy-col">
             <div>
-              <div class="app-kicker"><span class="dot dot--geology" aria-hidden="true"></span>App 03 · Deep-Time Tectonics &amp; Geological Cake-Slicer</div>
+              <div class="app-kicker"><span class="dot dot--geology" aria-hidden="true"></span>Studio 03 · Deep-Time Tectonics &amp; Geological Cake-Slicer</div>
               <h2>Strata 4D</h2>
               <p class="app-summary">
                 Evolve a living chunk of planetary crust across 500 million years and slice right through it. Strata 4D couples plate tectonics, folded rock stratigraphy, mantle magma plumes, orographic rain-shadow climate, river erosion, and sea-level glaciation inside an interactive 3D diorama.
@@ -502,118 +433,12 @@
       </div>
     </section>
 
-    <!-- App 4 Deep Dive: Sonic Glass -->
-    <section id="sonic-glass" class="band band--alt">
-      <div class="wrap">
-        <div class="app-guide app-guide--reverse">
-          <div class="app-visual-col">
-            <a class="app-visual-link" href="./sonic-glass/" aria-label="Launch Sonic Glass subpage">
-              <img src="./assets/previews/sonic-glass.webp" alt="Sonic Glass GPU 512x320 acoustic wavefield simulation inside a Gothic Cathedral Nave with CAD tools, ISO 354 materials, Schroeder EDC, and Auto-Treat RT60 optimizer" width="1280" height="800" />
-            </a>
-            <div class="spec-row">
-              <span class="spec-pill">WebGL2 512×320 Tri-Band FDTD</span>
-              <span class="spec-pill">CAD QRD Diffusers &amp; Arcs</span>
-              <span class="spec-pill">KEMAR 3D Pinna HRTF</span>
-              <span class="spec-pill">64/64 Tests Passing</span>
-            </div>
-          </div>
-
-          <div class="app-copy-col">
-            <div>
-              <div class="app-kicker"><span class="dot dot--wavefield" aria-hidden="true"></span>App 04 · Acoustic CAD, Multi-Band Wavefield &amp; Binaural Studio</div>
-              <h2>Sonic Glass</h2>
-              <p class="app-summary">
-                Draft architectural floorplans, watch high-resolution GPU sound waves refract in three frequency bands at once, and listen through physically modeled KEMAR 3D pinna HRTF headphones. Sonic Glass pairs CAD wall/diffuser drawing with budget-tracked RT60 optimization and 2D audience coverage heatmaps.
-              </p>
-            </div>
-
-            <div class="guide-block">
-              <h3>When to use Sonic Glass</h3>
-              <ul class="use-list">
-                <li><strong>Drafting custom rooms &amp; acoustic hardware:</strong> Sketch walls, paint 8 ISO 354 materials (Concrete, Marble, Oak, Velvet, Foam, Glass, Plaster, Bass Trap), and place physical Schroeder QRD-7/11/13 diffusers or concave/convex parabolic shells.</li>
-                <li><strong>Visualizing low/mid/high wave physics:</strong> Watch 125 Hz, 1 kHz, and 4 kHz waves propagate simultaneously on a 512×320 WebGL2 grid, inspect Bonello 1/3-octave room modes, and map seat-by-seat C80/STI/SPL audience coverage.</li>
-                <li><strong>Solving real studio &amp; hall challenges:</strong> Run the Auto-Treat RT60 solver for Mastering, Speech, Chamber, or Symphony targets, compare Treated vs. Untreated in Split A/B mode, or tackle 5 scored engineering challenges.</li>
-              </ul>
-            </div>
-
-            <div class="guide-block">
-              <h3>How to use it: quickstart</h3>
-              <ol class="steps-list">
-                <li><strong>Choose a preset &amp; viewpoint:</strong> Pick from 5 spaces in the top bar (<em>Whispering Gallery</em>, <em>Cathedral</em>, <em>Vienna Hall</em>, <em>Mastering Studio</em>, or <em>Glass Atrium</em>) and switch between <strong>2D Plan</strong>, <strong>3D Iso</strong> (drag-orbit), and <strong>POV Walk</strong> (<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + drag).</li>
-                <li><strong>Edit geometry &amp; materials:</strong> Use the left <strong>CAD &amp; Probe Tools</strong> (<em>Interact</em>, <em>Emit Pulse</em>, <em>Draw Wall</em>, <em>Mat Brush</em>, <em>QRD Diffuser</em>, <em>Curved Arc</em>) with the <strong>ISO 354 Materials</strong> palette, or click <strong>+ Solve Treatment</strong> in the right <strong>Auto-Treat RT60</strong> card.</li>
-                <li><strong>Listen in KEMAR 3D binaural audio:</strong> Click <strong>Clap Pulse</strong> or <strong>Listen Binaural</strong> in the top bar, expand <strong>Ensemble &amp; Sources</strong> to arrange up to 6 instruments (<em>Solo</em> / <em>Quartet</em> / <em>Chamber</em>), or drop your own <code>.wav</code>/<code>.mp3</code> track or enable Live Mic.</li>
-                <li><strong>Run challenges or export blueprints:</strong> Click <strong>★ Challenges</strong> in the left dock for 5 live-scored acoustics masterclass missions, toggle <strong>Split A/B</strong> to compare untreated vs. treated wavefields, and open <strong>Export / I/O</strong> for 24/32-bit stereo WAV IRs, 1:20 vector SVG floorplans, or JSON blueprints.</li>
-              </ol>
-            </div>
-
-            <div class="app-cta-row">
-              <a class="btn btn--wavefield" href="./sonic-glass/">Open Sonic Glass →</a>
-              <a class="btn btn--secondary" href="./showcase/#sonic-glass">Open in Tabbed Suite</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- App 5 Deep Dive: LumenForge -->
-    <section id="lumen-forge" class="band">
-      <div class="wrap">
-        <div class="app-guide">
-          <div class="app-visual-col">
-            <a class="app-visual-link" href="./lumen-forge/" aria-label="Launch LumenForge subpage">
-              <img src="./assets/previews/lumen-forge.webp" alt="LumenForge optical CAD bench with Double-Gauss f/1.2 aspheric elements, GPU bokeh sensor preview, 3D spot diagram, chromatic LCA curve, and Lens Foundry controls" width="1280" height="800" />
-            </a>
-            <div class="spec-row">
-              <span class="spec-pill">Zemax .zmx Import &amp; Export</span>
-              <span class="spec-pill">ISO 10110 Aspheres + DOE + GRIN</span>
-              <span class="spec-pill">WebGL2 Spatially-Varying Camera</span>
-              <span class="spec-pill">62/62 Tests Passing</span>
-            </div>
-          </div>
-
-          <div class="app-copy-col">
-            <div>
-              <div class="app-kicker"><span class="dot dot--foundry" aria-hidden="true"></span>App 05 · Optical CAD, Zemax Foundry &amp; GPU Lens Camera</div>
-              <h2>LumenForge</h2>
-              <p class="app-summary">
-                Engineer precision sequential optical systems with Zemax <code>.zmx</code> interoperability. LumenForge combines ISO 10110 even-order aspheres, 2×2 Abeles thin-film stack design, diffraction gratings, RK4 SELFOC GRIN rods and atmospheric mirages, Seidel surface-by-surface aberration tables, and a GPU camera simulator that convolves your own photographs.
-              </p>
-            </div>
-
-            <div class="guide-block">
-              <h3>When to use LumenForge</h3>
-              <ul class="use-list">
-                <li><strong>Working with Zemax prescriptions &amp; aspheres:</strong> Import or export standard sequential <code>.zmx</code> files, optimize curvatures and even-order asphere terms ($k, A_4..A_{10}$) with Levenberg-Marquardt DLS, and build custom multi-layer dielectric coating stacks.</li>
-                <li><strong>Exploring diffractive, GRIN &amp; mirage optics:</strong> Trace multi-order ruled gratings, negative-dispersion Fresnel Zone Plate hybrid DO achromats, helical SELFOC GRIN rods, and Desert Inferior or Arctic Superior atmospheric mirages.</li>
-                <li><strong>Evaluating real-world image quality &amp; yield:</strong> Upload a local photograph to preview spatially-varying bokeh, barrel/pincushion distortion, and chromatic fringing via WebGL2, then run Commercial/Precision/Aerospace Monte-Carlo tolerance and −40°C..+85°C athermalization sweeps.</li>
-              </ul>
-            </div>
-
-            <div class="guide-block">
-              <h3>How to use it: quickstart</h3>
-              <ol class="steps-list">
-                <li><strong>Load a bench or Zemax file:</strong> Choose one of 6 presets in the top bar (<em>Double-Gauss f/1.2</em>, <em>Petzval 85mm</em>, <em>Achromat vs Singlet</em>, <em>Prism &amp; Jewel TIR</em>, <em>2× Anamorphic Flare</em>, or <em>Grating &amp; DO</em>), click <strong>GRIN / Mirage</strong> in the subbar for SELFOC &amp; mirage demos, or open <strong>.ZMX I/O</strong> to load a Zemax prescription.</li>
-                <li><strong>Build &amp; optimize optical stacks:</strong> Use the bottom-right <strong>Lens Foundry</strong> (<code>+Lens</code>, <code>+Doublet</code>, <code>+Prism</code>, <code>+Iris</code>, <code>+Mirror</code>, <code>+Grating</code>, <code>+Zone Plate</code>, <code>+GRIN</code>) to add elements, drag glass or the CMOS plane on the millimeter rail, and click <strong>Auto-Focus</strong> or <strong>Split AR</strong> to compare coatings.</li>
-                <li><strong>Test through-lens camera rendering:</strong> In the <strong>Virtual Sensor</strong> panel, switch between <em>Night</em>, <em>Stars</em>, <em>ISO Chart</em>, or click <strong>Upload Photo</strong> to convolve your own image through the active lens, dragging the <strong>Split 50/50</strong> wipe to compare raw vs. optical output.</li>
-                <li><strong>Audit aberrations &amp; manufacturing yield:</strong> Switch the <strong>Diagnostics</strong> tabs across <strong>Spot</strong>, <strong>Astig</strong>, <strong>LCA</strong>, <strong>MTF</strong>, <strong>Wave</strong> (2D FFT PSF &amp; Noll Zernike), and <strong>Seidel</strong> (surface bars + F/d/C ray fans), and open <strong>Thermal / Tol</strong> inside Lens Foundry for athermalization and Monte-Carlo yield charts.</li>
-              </ol>
-            </div>
-
-            <div class="app-cta-row">
-              <a class="btn btn--foundry" href="./lumen-forge/">Open LumenForge →</a>
-              <a class="btn btn--secondary" href="./showcase/#lumen-forge">Open in Tabbed Suite</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- App 6 Deep Dive: AeroThermal Twin -->
+    <!-- Studio 4 Deep Dive: AeroThermal Twin -->
     <section id="aerothermal-twin" class="band band--alt">
       <div class="wrap">
         <div class="app-guide app-guide--reverse">
           <div class="app-visual-col">
-            <a class="app-visual-link" href="./aerothermal-twin/" aria-label="Launch AeroThermal Twin subpage">
+            <a class="app-visual-link" href="./aerothermal-twin/" aria-label="Launch AeroThermal Twin">
               <img src="./assets/previews/aerothermal-twin.webp" alt="AeroThermal Twin 2.5D isometric Phoenix Plaza showing UTCI heat stress, wind streamline ribbons, rising thermal plumes, sculptor brushes, and diurnal timeline" width="1280" height="800" />
             </a>
             <div class="spec-row">
@@ -626,7 +451,7 @@
 
           <div class="app-copy-col">
             <div>
-              <div class="app-kicker"><span class="dot dot--climate" aria-hidden="true"></span>App 06 · Urban Microclimate, Wind Tunnel &amp; Cooling ROI Twin</div>
+              <div class="app-kicker"><span class="dot dot--climate" aria-hidden="true"></span>Studio 04 · Urban Microclimate, Wind Tunnel &amp; Cooling ROI Twin</div>
               <h2>AeroThermal Twin</h2>
               <p class="app-summary">
                 Sculpt a city district in 2.5D and simulate street-level wind, thermal comfort (UTCI), traffic smog (PM2.5 / NOx / EPA AQI), and evaporative humidity plumes in real time. AeroThermal Twin couples a WebGL2 256×256 Lattice-Boltzmann wind tunnel with pedestrian Cool Path routing, capital ROI budgets, and architectural poster exports.
@@ -661,74 +486,60 @@
       </div>
     </section>
 
-    <!-- Complete 6-App Suite Directory & Shared Engineering -->
+    <!-- Complete 4-Studio Directory & Shared Guarantees -->
     <section id="suite" class="band">
       <div class="wrap">
         <div class="section-head">
-          <h2>Complete 6-App Suite Directory &amp; Shared Guarantees</h2>
-          <p class="section-lead">All six interactive simulators are published as dedicated subpages with built-in Home navigation back to this hub.</p>
+          <h2>Unified Studio Directory &amp; Shared Guarantees</h2>
+          <p class="section-lead">All six simulation engines are organized into four clean, non-overlapping studios with zero features dropped and built-in Home navigation.</p>
         </div>
 
         <div class="roadmap-grid">
           <div class="slot-card">
-            <span class="slot-status slot-status--live"><span class="dot dot--optics" aria-hidden="true"></span>Live Subpage · 01</span>
-            <h3>Photonic Bench</h3>
-            <p>Spectral ray-tracing, 270° 3D cinema barrel cutaway, Schott glass map, focus pull, and Twyman-Green interferograms.</p>
-            <a class="slot-link" href="./photonic-bench/">Open /photonic-bench/ →</a>
+            <span class="slot-status slot-status--live"><span class="dot dot--optics" aria-hidden="true"></span>Studio 01 · Photonic Bench + LumenForge</span>
+            <h3>Optics Studio</h3>
+            <p>Cinema lens lab (270° 3D barrel, focus pull, Schott map, interferograms) + Zemax .zmx CAD foundry (aspheres, gratings, GRIN/mirages, GPU camera).</p>
+            <a class="slot-link" href="./optics-studio/">Open /optics-studio/ →</a>
           </div>
 
           <div class="slot-card">
-            <span class="slot-status slot-status--live"><span class="dot dot--acoustics" aria-hidden="true"></span>Live Subpage · 02</span>
-            <h3>Resonance Architect</h3>
-            <p>3D architectural acoustics, live dual-convolver reverb, coupled reverb chambers, walkthroughs, and WAV RIR export.</p>
-            <a class="slot-link" href="./resonance-architect/">Open /resonance-architect/ →</a>
+            <span class="slot-status slot-status--live"><span class="dot dot--acoustics" aria-hidden="true"></span>Studio 02 · Resonance Architect + Sonic Glass</span>
+            <h3>Acoustics Studio</h3>
+            <p>3D parametric halls (vaults, coupled chambers, ISO 3382-1, HVAC NC) + Freeform CAD &amp; WebGL2 512×320 tri-band FDTD (QRD diffusers, KEMAR 3D HRTF).</p>
+            <a class="slot-link" href="./acoustics-studio/">Open /acoustics-studio/ →</a>
           </div>
 
           <div class="slot-card">
-            <span class="slot-status slot-status--live"><span class="dot dot--geology" aria-hidden="true"></span>Live Subpage · 03</span>
+            <span class="slot-status slot-status--live"><span class="dot dot--geology" aria-hidden="true"></span>Studio 03 · Deep-Time Geology</span>
             <h3>Strata 4D</h3>
-            <p>500 Ma planetary tectonics, 7 folded rock strata, 3D cake-slicer, borehole core drill, and rain-shadow climate.</p>
+            <p>500 Ma planetary tectonics, 7 folded rock strata, 3D cake-slicer, borehole core drill, rain-shadow climate, and earthquake beachballs.</p>
             <a class="slot-link" href="./strata-4d/">Open /strata-4d/ →</a>
           </div>
 
           <div class="slot-card">
-            <span class="slot-status slot-status--live"><span class="dot dot--wavefield" aria-hidden="true"></span>Live Subpage · 04</span>
-            <h3>Sonic Glass</h3>
-            <p>WebGL2 512×320 tri-band FDTD wavefield, CAD Schroeder QRD diffusers, KEMAR 3D binaural audio, and coverage heatmaps.</p>
-            <a class="slot-link" href="./sonic-glass/">Open /sonic-glass/ →</a>
-          </div>
-
-          <div class="slot-card">
-            <span class="slot-status slot-status--live"><span class="dot dot--foundry" aria-hidden="true"></span>Live Subpage · 05</span>
-            <h3>LumenForge</h3>
-            <p>Zemax .zmx lens foundry, ISO 10110 aspheres, diffraction gratings, SELFOC GRIN rods, mirages, and GPU lens camera.</p>
-            <a class="slot-link" href="./lumen-forge/">Open /lumen-forge/ →</a>
-          </div>
-
-          <div class="slot-card">
-            <span class="slot-status slot-status--live"><span class="dot dot--climate" aria-hidden="true"></span>Live Subpage · 06</span>
+            <span class="slot-status slot-status--live"><span class="dot dot--climate" aria-hidden="true"></span>Studio 04 · Urban Microclimate</span>
             <h3>AeroThermal Twin</h3>
-            <p>WebGL2 256×256 LBM urban wind tunnel, UTCI thermal comfort, EPA AQI smog, humidity plumes, Cool Path, and ROI budgets.</p>
+            <p>WebGL2 256×256 LBM urban wind tunnel, UTCI thermal comfort, EPA AQI smog, humidity plumes, GeoJSON import, Cool Path, and ROI budgets.</p>
             <a class="slot-link" href="./aerothermal-twin/">Open /aerothermal-twin/ →</a>
           </div>
         </div>
 
         <div class="guarantees">
           <div class="guarantee-item">
-            <h3>100% Client-Side &amp; Zero CDN</h3>
-            <p>Every app is compiled into a self-contained single-file HTML bundle with no accounts, trackers, or external runtime requests.</p>
+            <h3>Zero Features Missing</h3>
+            <p>Every milestone across all 6 original engines (M01–M30 and M1–M20) is preserved verbatim inside the 4 unified studios.</p>
           </div>
           <div class="guarantee-item">
             <h3>343/343 Physics Tests Verified</h3>
             <p>Automated Vitest and Node test suites verify optical dispersion, acoustic FDTD/HRTF, stratigraphy, and LBM urban climate invariants.</p>
           </div>
           <div class="guarantee-item">
-            <h3>Built-In Tours, Labs &amp; Missions</h3>
-            <p>All six simulators include interactive guided challenges, museum tours, or mission scenarios with live physics scoring.</p>
+            <h3>100% Client-Side &amp; Zero CDN</h3>
+            <p>Every engine runs locally in your browser from self-contained HTML bundles with no accounts, trackers, or external runtime dependencies.</p>
           </div>
           <div class="guarantee-item">
             <h3>One-Click Home Navigation</h3>
-            <p>Every standalone app page includes a native Home button in its top bar so you can jump back to this landing page anytime.</p>
+            <p>Every studio includes a native Home button in its top bar so you can jump back to this landing page anytime.</p>
           </div>
         </div>
       </div>
@@ -744,33 +555,29 @@
             <span>Gemini Neon Apps</span>
           </a>
           <p>
-            Public interactive 3D physics and science visualization suite hosted on GitHub Pages. Every simulator opens as a dedicated full-screen subpage with Home navigation or inside the unified tabbed switcher.
+            Public interactive 3D physics and science suite hosted on GitHub Pages. Four unified studios combining six simulation engines with built-in Home navigation.
           </p>
         </div>
 
         <div class="footer-col">
-          <h3>All 6 Live Subpages</h3>
+          <h3>Unified Studio Subpages</h3>
           <ul>
-            <li><a href="./photonic-bench/"><span class="dot dot--optics" aria-hidden="true"></span>Photonic Bench</a></li>
-            <li><a href="./resonance-architect/"><span class="dot dot--acoustics" aria-hidden="true"></span>Resonance Architect</a></li>
+            <li><a href="./optics-studio/"><span class="dot dot--optics" aria-hidden="true"></span>Optics Studio (2-in-1)</a></li>
+            <li><a href="./acoustics-studio/"><span class="dot dot--acoustics" aria-hidden="true"></span>Acoustics Studio (2-in-1)</a></li>
             <li><a href="./strata-4d/"><span class="dot dot--geology" aria-hidden="true"></span>Strata 4D</a></li>
-            <li><a href="./sonic-glass/"><span class="dot dot--wavefield" aria-hidden="true"></span>Sonic Glass</a></li>
-            <li><a href="./lumen-forge/"><span class="dot dot--foundry" aria-hidden="true"></span>LumenForge</a></li>
             <li><a href="./aerothermal-twin/"><span class="dot dot--climate" aria-hidden="true"></span>AeroThermal Twin</a></li>
+            <li><a href="./showcase/">Unified Tabbed Suite</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h3>Guides &amp; Source</h3>
+          <h3>Guides &amp; Direct Modes</h3>
           <ul>
-            <li><a href="#when-to-use">When to Use Which App</a></li>
-            <li><a href="#photonic-bench">Photonic Bench Guide</a></li>
-            <li><a href="#resonance-architect">Resonance Architect Guide</a></li>
-            <li><a href="#strata-4d">Strata 4D Guide</a></li>
-            <li><a href="#sonic-glass">Sonic Glass Guide</a></li>
-            <li><a href="#lumen-forge">LumenForge Guide</a></li>
-            <li><a href="#aerothermal-twin">AeroThermal Twin Guide</a></li>
-            <li><a href="./showcase/">Unified Tabbed Suite</a></li>
+            <li><a href="#when-to-use">When to Use Which Studio</a></li>
+            <li><a href="./optics-studio/#cinema-lab">Optics: Cinema Lab &amp; 3D Barrel</a></li>
+            <li><a href="./optics-studio/#cad-foundry">Optics: Zemax CAD &amp; GRIN Foundry</a></li>
+            <li><a href="./acoustics-studio/#hall-3d">Acoustics: 3D Parametric Hall</a></li>
+            <li><a href="./acoustics-studio/#cad-wavefield">Acoustics: CAD &amp; GPU Wavefield</a></li>
             <li><a href="https://github.com/somaraviteja/gemini-neon-apps" target="_blank" rel="noopener">GitHub Repository ↗</a></li>
           </ul>
         </div>
@@ -778,7 +585,7 @@
 
       <div class="footer-bottom">
         <span>Gemini Neon Apps · 2026</span>
-        <span>6 Live Simulators · 343/343 Automated Physics Tests Passing</span>
+        <span>4 Unified Studios · 6 Simulation Engines · 343/343 Tests Passing</span>
       </div>
     </div>
   </footer>

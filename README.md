@@ -31,14 +31,17 @@ Six original, zero-external-asset, interactive graphical visualization and engin
 ## Live Public Website (GitHub Pages)
 
 - **Main Landing Page & Guides**: `https://somaraviteja.github.io/gemini-neon-apps/` ([`index.html`](./index.html))
-- **App Subpages** *(each includes a native Home button back to the landing page)*:
-  - **Photonic Bench**: `https://somaraviteja.github.io/gemini-neon-apps/photonic-bench/` ([`photonic-bench/index.html`](./photonic-bench/index.html))
-  - **Resonance Architect**: `https://somaraviteja.github.io/gemini-neon-apps/resonance-architect/` ([`resonance-architect/index.html`](./resonance-architect/index.html))
+- **4 Unified Studios (6 Engines Combined, Zero Features Missing)** *(each includes a native Home button back to the landing page)*:
+  - **Optics Studio** *(Photonic Bench + LumenForge)*: `https://somaraviteja.github.io/gemini-neon-apps/optics-studio/` ([`optics-studio/index.html`](./optics-studio/index.html))
+    - Cinema Lab & 3D Barrel mode: `/optics-studio/#cinema-lab`
+    - Zemax CAD & GRIN Foundry mode: `/optics-studio/#cad-foundry`
+  - **Acoustics Studio** *(Resonance Architect + Sonic Glass)*: `https://somaraviteja.github.io/gemini-neon-apps/acoustics-studio/` ([`acoustics-studio/index.html`](./acoustics-studio/index.html))
+    - 3D Parametric Hall mode: `/acoustics-studio/#hall-3d`
+    - CAD & GPU Wavefield mode: `/acoustics-studio/#cad-wavefield`
   - **Strata 4D**: `https://somaraviteja.github.io/gemini-neon-apps/strata-4d/` ([`strata-4d/index.html`](./strata-4d/index.html))
-  - **Sonic Glass**: `https://somaraviteja.github.io/gemini-neon-apps/sonic-glass/` ([`sonic-glass/index.html`](./sonic-glass/index.html))
-  - **LumenForge**: `https://somaraviteja.github.io/gemini-neon-apps/lumen-forge/` ([`lumen-forge/index.html`](./lumen-forge/index.html))
   - **AeroThermal Twin**: `https://somaraviteja.github.io/gemini-neon-apps/aerothermal-twin/` ([`aerothermal-twin/index.html`](./aerothermal-twin/index.html))
   - **Unified Tabbed Suite**: `https://somaraviteja.github.io/gemini-neon-apps/showcase/` ([`showcase/index.html`](./showcase/index.html))
+  - *(Legacy individual links `/photonic-bench/`, `/lumen-forge/`, `/resonance-architect/`, and `/sonic-glass/` automatically redirect to the matching mode inside the unified studios.)*
 
 ## Unified Showcase & Development
 

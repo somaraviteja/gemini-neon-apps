@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini Neon Apps — Unified 6-App Visualization Suite</title>
+  <title>Gemini Neon Apps — Unified 4-Studio Visualization Suite</title>
   <style>
     :root {
       --bg: #07090f;
@@ -14,9 +14,7 @@
       --accent-1: #38bdf8;
       --accent-2: #2dd4bf;
       --accent-3: #f59e0b;
-      --accent-4: #34d399;
-      --accent-5: #60a5fa;
-      --accent-6: #fb7185;
+      --accent-4: #fb7185;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; overflow: hidden; }
@@ -35,24 +33,22 @@
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
       appearance: none; border: 1px solid var(--border); background: rgba(255,255,255,0.03);
-      color: var(--muted); padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 500;
-      cursor: pointer; transition: all 160ms ease; display: flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0;
+      color: var(--muted); padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all 160ms ease; display: flex; align-items: center; gap: 7px; white-space: nowrap; flex-shrink: 0;
     }
     .tab:hover { color: #fff; background: rgba(255,255,255,0.07); }
     .tab .swatch { width: 7px; height: 7px; border-radius: 50%; }
-    .tab[data-app="photonic-bench"] .swatch { background: var(--accent-1); }
-    .tab[data-app="resonance-architect"] .swatch { background: var(--accent-2); }
+    .tab[data-app="optics-studio"] .swatch { background: var(--accent-1); }
+    .tab[data-app="acoustics-studio"] .swatch { background: var(--accent-2); }
     .tab[data-app="strata-4d"] .swatch { background: var(--accent-3); }
-    .tab[data-app="sonic-glass"] .swatch { background: var(--accent-4); }
-    .tab[data-app="lumen-forge"] .swatch { background: var(--accent-5); }
-    .tab[data-app="aerothermal-twin"] .swatch { background: var(--accent-6); }
+    .tab[data-app="aerothermal-twin"] .swatch { background: var(--accent-4); }
     .tab.active { color: #fff; background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.34); box-shadow: 0 0 18px rgba(56,189,248,0.15); }
     .meta { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0; }
     .open-link { color: #93c5fd; text-decoration: none; border: 1px solid rgba(147,197,253,0.28); padding: 4px 10px; border-radius: 6px; font-size: 11.5px; white-space: nowrap; }
     .open-link:hover { background: rgba(147,197,253,0.12); }
     .stage { position: relative; flex: 1; width: 100%; height: 100%; background: #000; }
     iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #05070c; }
-    @media (max-width: 1100px) {
+    @media (max-width: 1050px) {
       #status-label { display: none; }
     }
   </style>
@@ -63,47 +59,50 @@
       <div class="brand">
         <a class="home-link" href="../">← Home</a>
         <span class="brand-dot"></span>
-        <span>6-App Suite</span>
+        <span>4-Studio Suite</span>
       </div>
-      <nav class="tabs" role="tablist" aria-label="Switch Simulator">
-        <button class="tab active" data-app="photonic-bench" data-src="../photonic-bench/" role="tab" aria-selected="true">
-          <span class="swatch"></span>Photonic Bench
+      <nav class="tabs" role="tablist" aria-label="Switch Studio">
+        <button class="tab active" data-app="optics-studio" data-src="../optics-studio/" role="tab" aria-selected="true">
+          <span class="swatch"></span>Optics Studio · 2-in-1
         </button>
-        <button class="tab" data-app="resonance-architect" data-src="../resonance-architect/" role="tab" aria-selected="false">
-          <span class="swatch"></span>Resonance Architect
+        <button class="tab" data-app="acoustics-studio" data-src="../acoustics-studio/" role="tab" aria-selected="false">
+          <span class="swatch"></span>Acoustics Studio · 2-in-1
         </button>
         <button class="tab" data-app="strata-4d" data-src="../strata-4d/" role="tab" aria-selected="false">
-          <span class="swatch"></span>Strata 4D
-        </button>
-        <button class="tab" data-app="sonic-glass" data-src="../sonic-glass/" role="tab" aria-selected="false">
-          <span class="swatch"></span>Sonic Glass
-        </button>
-        <button class="tab" data-app="lumen-forge" data-src="../lumen-forge/" role="tab" aria-selected="false">
-          <span class="swatch"></span>LumenForge
+          <span class="swatch"></span>Strata 4D · Geology
         </button>
         <button class="tab" data-app="aerothermal-twin" data-src="../aerothermal-twin/" role="tab" aria-selected="false">
-          <span class="swatch"></span>AeroThermal Twin
+          <span class="swatch"></span>AeroThermal Twin · Climate
         </button>
       </nav>
       <div class="meta">
-        <span id="status-label">6 Live Apps · 343/343 Tests</span>
-        <a id="direct-link" class="open-link" href="../photonic-bench/" target="_blank" rel="noopener">Open Full Page ↗</a>
+        <span id="status-label">4 Unified Studios · 6 Engines · 343 Tests</span>
+        <a id="direct-link" class="open-link" href="../optics-studio/" target="_blank" rel="noopener">Open Full Page ↗</a>
       </div>
     </header>
     <main class="stage">
-      <iframe id="viewer" src="../photonic-bench/" title="Interactive Visualization Viewer" allow="autoplay; microphone; camera"></iframe>
+      <iframe id="viewer" src="../optics-studio/" title="Interactive Visualization Viewer" allow="autoplay; microphone; camera"></iframe>
     </main>
   </div>
   <script>
     const tabs = document.querySelectorAll('.tab');
     const viewer = document.getElementById('viewer');
     const directLink = document.getElementById('direct-link');
-    function selectApp(appId, updateHash = true) {
+    const ALIASES = {
+      'photonic-bench': { app: 'optics-studio', hash: '#cinema-lab' },
+      'lumen-forge': { app: 'optics-studio', hash: '#cad-foundry' },
+      'resonance-architect': { app: 'acoustics-studio', hash: '#hall-3d' },
+      'sonic-glass': { app: 'acoustics-studio', hash: '#cad-wavefield' },
+    };
+    function selectApp(rawId, updateHash = true) {
+      const alias = ALIASES[rawId];
+      const appId = alias ? alias.app : rawId;
+      const innerHash = alias ? alias.hash : '';
       const target = Array.from(tabs).find((t) => t.dataset.app === appId) || tabs[0];
       tabs.forEach((t) => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
       target.classList.add('active');
       target.setAttribute('aria-selected', 'true');
-      const src = target.dataset.src;
+      const src = target.dataset.src + innerHash;
       viewer.src = src;
       directLink.href = src;
       if (updateHash) history.replaceState(null, '', '#' + target.dataset.app);

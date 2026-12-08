@@ -390,10 +390,10 @@ h1 {
   margin-bottom: clamp(24px, 3.4vh, 34px);
 }
 
-/* Live Triptych App Launcher Grid */
+/* Live 2x2 Studio Launcher Grid */
 .launcher-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -416,7 +416,7 @@ h1 {
 
 .launcher-media {
   position: relative;
-  aspect-ratio: 16 / 9.2;
+  aspect-ratio: 16 / 8.8;
   overflow: hidden;
   background: #05070c;
   border-bottom: 1px solid var(--border);
@@ -428,6 +428,17 @@ h1 {
   object-fit: cover;
   object-position: top center;
   transition: transform 280ms ease;
+}
+
+.launcher-media--dual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: rgba(148, 163, 184, 0.22);
+}
+
+.launcher-media--dual img {
+  object-position: left top;
 }
 
 .launcher-card:hover .launcher-media img {
@@ -530,10 +541,10 @@ h2 {
   line-height: 1.6;
 }
 
-/* Decision Matrix: When to use which app */
+/* Decision Matrix: When to use which studio */
 .matrix-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -561,6 +572,19 @@ h2 {
   display: flex;
   align-items: center;
   gap: 9px;
+}
+
+.matrix-badge {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 8px;
+  white-space: nowrap;
 }
 
 .matrix-dl {
@@ -594,7 +618,7 @@ h2 {
   border-top: 1px solid var(--border);
 }
 
-/* Deep-Dive App Guide Sections */
+/* Deep-Dive Studio Guide Sections */
 .app-guide {
   display: grid;
   grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
@@ -604,6 +628,11 @@ h2 {
 
 .app-guide--reverse .app-visual-col {
   order: 2;
+}
+
+.visual-stack {
+  display: grid;
+  gap: 14px;
 }
 
 .app-visual-link {
@@ -767,11 +796,11 @@ kbd {
   margin-top: 4px;
 }
 
-/* Suite Overview & 6-App Roadmap */
+/* Complete 4-Studio Directory */
 .roadmap-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
   margin-bottom: 32px;
 }
 

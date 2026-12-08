@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acoustics Studio — Resonance Architect &amp; Sonic Glass Unified Suite</title>
+  <meta name="description" content="Unified architectural acoustics studio combining 3D Parametric Hall modeling (Three.js vaults, coupled chambers, ISO 3382-1, live reverb) with Freeform Acoustic CAD & WebGL2 512x320 Tri-Band FDTD (QRD diffusers, KEMAR 3D binaural, audience coverage heatmaps)." />
+  <style>
+    :root {
+      --bg: #05080f;
+      --bar-bg: rgba(9, 13, 22, 0.96);
+      --border: rgba(148, 163, 184, 0.2);
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --accent-a: #2dd4bf;
+      --accent-b: #34d399;
+      --bar-h: 38px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    }
+    .studio-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+    .studio-bar {
+      height: var(--bar-h);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 10px;
+      background: var(--bar-bg);
+      border-bottom: 1px solid var(--border);
+      z-index: 30;
+    }
+    .bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.8);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .home-btn:hover {
+      background: rgba(45, 212, 191, 0.16);
+      border-color: rgba(45, 212, 191, 0.65);
+      color: #ffffff;
+    }
+    .home-btn svg { width: 13px; height: 13px; display: block; flex-shrink: 0; }
+    .studio-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+    .studio-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+      box-shadow: 0 0 8px rgba(45, 212, 191, 0.65);
+    }
+    .mode-switch {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+    .mode-switch::-webkit-scrollbar { display: none; }
+    .mode-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      height: 24px;
+      padding: 0 11px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 140ms ease;
+    }
+    .mode-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+    .mode-btn.active {
+      color: #fff;
+      background: rgba(45, 212, 191, 0.18);
+      border-color: rgba(45, 212, 191, 0.5);
+    }
+    .mode-btn[data-mode="cad-wavefield"].active {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+    .mode-swatch {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .mode-btn[data-mode="hall-3d"] .mode-swatch { background: var(--accent-a); }
+    .mode-btn[data-mode="cad-wavefield"] .mode-swatch { background: var(--accent-b); }
+    .mode-sub {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+    .mode-btn.active .mode-sub { color: #cbd5e1; }
+    .bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .guide-btn {
+      appearance: none;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 140ms ease;
+    }
+    .guide-btn:hover { color: #fff; border-color: rgba(148, 163, 184, 0.45); background: rgba(255, 255, 255, 0.08); }
+    .stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background: #04070d;
+    }
+    .wb-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #04070d;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .wb-frame.active {
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 2;
+    }
+    .guide-popover {
+      display: none;
+      position: fixed;
+      top: calc(var(--bar-h) + 8px);
+      right: 12px;
+      width: min(580px, calc(100vw - 24px));
+      background: rgba(11, 16, 28, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      z-index: 60;
+      backdrop-filter: blur(14px);
+    }
+    .guide-popover.open { display: block; }
+    .guide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .guide-head h2 {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .guide-close {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+    }
+    .guide-close:hover { color: #fff; border-color: rgba(255,255,255,0.35); }
+    .guide-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .guide-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+    .guide-card h3 {
+      font-size: 12.5px;
+      color: #f8fafc;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .guide-card ul {
+      padding-left: 15px;
+      display: grid;
+      gap: 4px;
+      color: #94a3b8;
+    }
+    .guide-card strong { color: #e2e8f0; }
+    .is-embedded .home-btn { display: none; }
+    @media (max-width: 960px) {
+      .mode-sub, .badge { display: none; }
+    }
+    @media (max-width: 640px) {
+      .studio-title span:last-child { display: none; }
+      .home-btn span { display: none; }
+      .home-btn { padding: 0 7px; }
+      .guide-cols { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell" id="studio-shell">
+    <header class="studio-bar">
+      <div class="bar-left">
+        <a class="home-btn" href="../" title="Back to Gemini Neon Apps Home" aria-label="Back to Gemini Neon Apps Home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"/>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/>
+          </svg>
+          <span>Home</span>
+        </a>
+        <div class="studio-title">
+          <span class="studio-dot" aria-hidden="true"></span>
+          <span>Acoustics Studio</span>
+        </div>
+      </div>
+
+      <nav class="mode-switch" role="tablist" aria-label="Acoustics Workbench Mode">
+        <button class="mode-btn active" data-mode="hall-3d" role="tab" aria-selected="true">
+          <span class="mode-swatch" aria-hidden="true"></span>
+          3D Parametric Hall <span class="mode-sub">· Resonance Architect</span>
+        </button>
+        <button class="mode-btn" data-mode="cad-wavefield" role="tab" aria-selected="false">
+          <span class="mode-swatch" aria-hidden="true"></span>
+          CAD &amp; GPU Wavefield <span class="mode-sub">· Sonic Glass</span>
+        </button>
+      </nav>
+
+      <div class="bar-right">
+        <span class="badge">122/122 Tests</span>
+        <button id="guide-btn" class="guide-btn" type="button" aria-expanded="false" aria-controls="guide-popover">? Mode Guide</button>
+      </div>
+    </header>
+
+    <aside id="guide-popover" class="guide-popover" aria-label="Acoustics Studio Mode Comparison">
+      <div class="guide-head">
+        <h2>Which Acoustics Workbench Should You Use?</h2>
+        <button id="guide-close" class="guide-close" type="button" aria-label="Close mode guide">×</button>
+      </div>
+      <div class="guide-cols">
+        <div class="guide-card">
+          <h3><span class="mode-swatch" style="background:var(--accent-a)"></span>3D Parametric Hall</h3>
+          <ul>
+            <li><strong>Three.js 3D cutaway hall</strong> with vaults, parabolic domes, splayed fan walls &amp; coupled reverb chamber</li>
+            <li><strong>3D volumetric ray-marched eigenmodes</strong>, CSD waterfall &amp; Stereo Lissajous Goniometer</li>
+            <li><strong>Full ISO 3382-1</strong> concert metrics, ASHRAE NC-15..45 HVAC noise &amp; Comb-Filter H(f)</li>
+            <li><strong>Shareable <code>#room=...</code> URLs</strong>, 5-chapter Acoustic Tour &amp; 24-bit WAV RIR export</li>
+          </ul>
+        </div>
+        <div class="guide-card">
+          <h3><span class="mode-swatch" style="background:var(--accent-b)"></span>CAD &amp; GPU Wavefield</h3>
+          <ul>
+            <li><strong>Freeform CAD floorplan editor</strong>: draw/erase walls, paint 8 ISO 354 materials, place QRD diffusers &amp; curved arcs</li>
+            <li><strong>WebGL2 512×320 Tri-Band RGB FDTD</strong> wavefield (125 Hz / 1 kHz / 4 kHz) + 2D/3D Iso/POV Walk</li>
+            <li><strong>KEMAR 3D Pinna HRTF</strong> binaural engine with up to 6 orchestra sources &amp; live mic/WAV input</li>
+            <li><strong>2D Audience Coverage Heatmap</strong>, Bonello modes, budgeted Auto-Treat RT60 &amp; 1:20 SVG floorplan</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <iframe id="frame-hall-3d" class="wb-frame active" data-src="./hall-3d.html" title="Acoustics Studio — 3D Parametric Hall (Resonance Architect)" allow="autoplay; microphone"></iframe>
+      <iframe id="frame-cad-wavefield" class="wb-frame" data-src="./cad-wavefield.html" title="Acoustics Studio — CAD & GPU Wavefield (Sonic Glass)" allow="autoplay; microphone"></iframe>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      try {
+        if (window.self !== window.top) {
+          document.getElementById('studio-shell').classList.add('is-embedded');
+        }
+      } catch {}
+
+      const buttons = Array.from(document.querySelectorAll('.mode-btn'));
+      const frames = {
+        'hall-3d': document.getElementById('frame-hall-3d'),
+        'cad-wavefield': document.getElementById('frame-cad-wavefield'),
+      };
+      const loaded = new Set();
+
+      function parseHash(rawHash) {
+        const clean = (rawHash || '').replace(/^#/, '');
+        if (clean.startsWith('room=')) {
+          return { mode: 'hall-3d', passthroughHash: '#' + clean };
+        }
+        const h = clean.toLowerCase();
+        if (h === 'cad-wavefield' || h === 'sonic-glass' || h === 'sonicglass' || h === 'cad') {
+          return { mode: 'cad-wavefield', passthroughHash: '' };
+        }
+        return { mode: 'hall-3d', passthroughHash: '' };
+      }
+
+      function activateMode(mode, updateHash = true, passthroughHash = '') {
+        const target = frames[mode] ? mode : 'hall-3d';
+        buttons.forEach((b) => {
+          const isTarget = b.dataset.mode === target;
+          b.classList.toggle('active', isTarget);
+          b.setAttribute('aria-selected', String(isTarget));
+        });
+        Object.entries(frames).forEach(([key, frame]) => {
+          const isTarget = key === target;
+          frame.classList.toggle('active', isTarget);
+          if (isTarget) {
+            if (!loaded.has(key)) {
+              frame.src = frame.dataset.src + (key === 'hall-3d' ? passthroughHash : '');
+              loaded.add(key);
+            } else {
+              try { frame.contentWindow?.dispatchEvent(new Event('resize')); } catch {}
+            }
+          }
+        });
+        if (updateHash && !passthroughHash) {
+          history.replaceState(null, '', '#' + target);
+        }
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => activateMode(btn.dataset.mode, true));
+      });
+
+      window.addEventListener('hashchange', () => {
+        const { mode, passthroughHash } = parseHash(window.location.hash);
+        activateMode(mode, false, passthroughHash);
+      });
+
+      const guideBtn = document.getElementById('guide-btn');
+      const guidePopover = document.getElementById('guide-popover');
+      const guideClose = document.getElementById('guide-close');
+      function setGuide(open) {
+        guidePopover.classList.toggle('open', open);
+        guideBtn.setAttribute('aria-expanded', String(open));
+      }
+      guideBtn.addEventListener('click', () => setGuide(!guidePopover.classList.contains('open')));
+      guideClose.addEventListener('click', () => setGuide(false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && guidePopover.classList.contains('open')) setGuide(false);
+      });
+
+      const initial = parseHash(window.location.hash);
+      activateMode(initial.mode, false, initial.passthroughHash);
+    })();
+  </script>
+</body>
+</html>
