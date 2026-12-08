@@ -53,8 +53,7 @@ Six original, zero-external-asset, interactive graphical visualization and engin
   ```bash
   cd apps/photonic-bench && npm install && npm test && npm run build
   ```
-- **Verify all three apps together**:
+- **Verify apps locally**:
   ```bash
   ./scripts/verify-all.sh
   ```
-- **Scheduled Automation Workflow**: [`.github/workflows/continuous-swarm-runner.yml`](./.github/workflows/continuous-swarm-runner.yml) & [`AUTOMATION.md`](./AUTOMATION.md)
