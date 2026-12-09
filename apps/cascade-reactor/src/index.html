@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cascade Reactor — 2.5D Hydrodynamic Distributed Systems, Retry Hysteresis &amp; Resilience Forge</title>
+  <meta name="description" content="Simulate microservices, Redis cache stampedes, Postgres pools, and vLLM H100 batchers as a 2.5D pressurized hydrodynamic reactor. Visualize bistable retry-storm hysteresis, import docker-compose.yml, and export Envoy YAML &amp; TypeScript resilience code." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="stage" aria-label="Cascade Reactor 2.5D Isometric Hydrodynamic Distributed Systems Canvas"></canvas>
+
+  <!-- TOP TELEMETRY & PRESET HEADER -->
+  <header id="topbar" class="hud-panel">
+    <div class="brand-group">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+            <path d="M6 4h12v5a6 6 0 0 1-12 0V4Z" stroke="#f59e0b" stroke-width="1.8"/>
+            <path d="M12 15v5M8 20h8M4 8h2M18 8h2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">CASCADE REACTOR</h1>
+          <div class="brand-sub"><span class="status-dot"></span><span id="brand-sub-text">Queuing Hydrodynamics · Hysteresis Lab</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-strip" aria-label="Cluster Hydrodynamic Telemetry">
+      <div class="kpi-card">
+        <span class="kpi-label">Goodput SLO</span>
+        <span id="kpi-goodput" class="kpi-value good">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">End-to-End P99</span>
+        <span id="kpi-p99" class="kpi-value cyan">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Retry Amp</span>
+        <span id="kpi-retry" class="kpi-value good">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Resilience Value</span>
+        <span id="kpi-value" class="kpi-value good">--</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-stabilize" class="action-btn emerald" title="Install optimal $0/mo Singleflight, Jitter Budget, CoDel Shed &amp; Circuit Breaker valves">
+        ✦ Auto-Stabilize
+      </button>
+      <button id="btn-compose" class="action-btn cyan" title="Import docker-compose.yml or Export Envoy YAML, TypeScript Middleware &amp; SVG Blueprint">
+        ⇵ Compose / Envoy
+      </button>
+      <button id="btn-missions" class="action-btn amber" title="Open 5 Scored SRE Chaos Engineering Drills">
+        ★ Chaos Drills
+      </button>
+      <button id="btn-audio" class="action-btn" title="Toggle Web Audio Reactor Turbine &amp; Cavitation Synth">
+        🔊 Audio Off
+      </button>
+      <button id="btn-reset" class="action-btn" title="Reset current topology to untouched baseline">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <nav id="preset-bar" class="hud-panel" aria-label="Production Incident Topologies">
+    <div id="preset-pills" class="preset-pills" role="group"></div>
+  </nav>
+
+  <!-- METASTABLE HYSTERESIS TRAP WARNING BANNER -->
+  <div id="metastable-alert" role="status">
+    <span>⚠ METASTABLE RETRY TRAP: Traffic is normal (≤1.25×), yet retry storm keeps cluster locked in meltdown!</span>
+    <button id="btn-banner-fix" class="action-btn emerald" style="height:24px;padding:0 8px;">Break Loop</button>
+  </div>
+
+  <!-- LEFT DOCK: TRAFFIC SURGE, VALVE BRUSHES & SELECTED VESSEL INSPECTOR -->
+  <aside id="left-dock" class="hud-panel" aria-label="Traffic Load and Resilience Valve Controls">
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Ingress Traffic Surge</span>
+        <span id="demand-rps-label" style="color:#38bdf8;">3,200 RPS</span>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Load Multiplier (λ)</span>
+          <span id="val-load" class="mono-val">1.15×</span>
+        </div>
+        <input id="slider-load" type="range" min="0.4" max="3.2" step="0.05" value="1.15" aria-label="Ingress Traffic Load Multiplier" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Max Client Retries</span>
+          <span id="val-retries" class="mono-val">3×</span>
+        </div>
+        <input id="slider-retries" type="range" min="0" max="5" step="1" value="3" aria-label="Max Client Retries" />
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Resilience Valve Brush (Click Vessel)</span>
+      </div>
+      <div class="valve-brush-list">
+        <button class="brush-btn active" data-brush="INSPECT"><span>🔍 Inspect Pressure Vessel</span><span style="color:#94a3b8;">Select</span></button>
+        <button class="brush-btn" data-brush="SINGLEFLIGHT"><span>⇶ Singleflight Coalescer</span><span style="color:#10b981;">$0/mo</span></button>
+        <button class="brush-btn" data-brush="JITTER_BUDGET"><span>∿ Retry Budget + Jitter</span><span style="color:#38bdf8;">$0/mo</span></button>
+        <button class="brush-btn" data-brush="CODEL_SHED"><span>⇟ CoDel + LIFO Shedder</span><span style="color:#f59e0b;">$0/mo</span></button>
+        <button class="brush-btn" data-brush="CIRCUIT_BREAKER"><span>⊘ Adaptive Circuit Breaker</span><span style="color:#fb923c;">$0/mo</span></button>
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Selected Pressure Vessel</span>
+        <span id="insp-pressure" style="color:#10b981;">1.2 bar</span>
+      </div>
+      <div class="inspector-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="insp-name" style="font-family:var(--font-mono);font-size:12.5px;">--</strong>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <button id="btn-rep-minus" class="mini-chip" style="height:22px;padding:0 7px;">−</button>
+            <span id="insp-replicas" style="font-family:var(--font-mono);font-weight:700;">×4</span>
+            <button id="btn-rep-plus" class="mini-chip" style="height:22px;padding:0 7px;">+</button>
+          </div>
+        </div>
+        <div id="insp-stats" style="font-family:var(--font-mono);font-size:10.5px;color:#94a3b8;line-height:1.45;"></div>
+        <div id="insp-valves" class="valve-toggles"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT DOCK: HYSTERESIS CUSP-CATASTROPHE SCOPE & FINOPS BUSINESS CASE -->
+  <aside id="right-dock" class="hud-panel" aria-label="Bistable Hysteresis Scope and SRE FinOps">
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Bifurcation &amp; Hysteresis Phase Scope</span>
+        <span id="hyst-gap-badge" style="color:#f43f5e;">Gap --%</span>
+      </div>
+      <canvas id="hysteresis-canvas" width="306" height="156" aria-label="Cusp Catastrophe Hysteresis Phase Portrait"></canvas>
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:#94a3b8;">
+        <span><span style="color:#10b981;">━</span> Sweep Up (Healthy)</span>
+        <span><span style="color:#f43f5e;">┅</span> Sweep Down (Retry Trap)</span>
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Business Justification &amp; FinOps ROI</span>
+        <span id="valves-active-badge" style="color:#38bdf8;">0 Valves</span>
+      </div>
+      <div class="finops-grid">
+        <div class="fin-box">
+          <span class="lbl">Current Infra Spend</span>
+          <span id="fin-infra" class="val" style="color:#cbd5e1;">--</span>
+        </div>
+        <div class="fin-box">
+          <span class="lbl">3.4× Brute-Force Cost</span>
+          <span id="fin-brute" class="val" style="color:#94a3b8;">--</span>
+        </div>
+        <div class="fin-box">
+          <span class="lbl">Live Outage SLA Burn</span>
+          <span id="fin-burn" class="val" style="color:#f43f5e;">--</span>
+        </div>
+        <div class="fin-box">
+          <span class="lbl">Effective Inflow</span>
+          <span id="fin-inflow" class="val" style="color:#38bdf8;">--</span>
+        </div>
+      </div>
+      <p style="font-size:11px;color:#94a3b8;line-height:1.45;">
+        Push traffic to <strong>2.8×</strong> then back to <strong>1.0×</strong> without valves to watch the cluster stay trapped in a metastable retry loop — then engage <strong>✦ Auto-Stabilize</strong>!
+      </p>
+    </div>
+  </aside>
+
+  <!-- BOTTOM CHAOS INJECTION TOOLBAR -->
+  <div id="bottom-bar" class="hud-panel" role="toolbar" aria-label="Chaos Fault Injection Actions">
+    <button id="btn-flush-cache" class="mini-chip danger">⚡ Flush Redis (Cache Stampede)</button>
+    <button id="btn-spike-3x" class="mini-chip danger">🌊 Trigger 2.8× Flash Crowd</button>
+    <button id="btn-drop-1x" class="mini-chip">↩ Return Traffic to 1.0× (Test Trap)</button>
+    <button id="btn-fault-slow" class="mini-chip danger">🔥 Toggle 5.5× Downstream Stall</button>
+  </div>
+
+  <!-- CHAOS MISSIONS MODAL -->
+  <div id="missions-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="chaos-modal-title">
+      <div class="modal-head">
+        <h2 id="chaos-modal-title" style="font-size:16px;">★ SRE Chaos Engineering &amp; Hysteresis Drills</h2>
+        <button id="btn-close-missions" class="close-btn" aria-label="Close Chaos Drills">×</button>
+      </div>
+      <div id="missions-container" class="mission-list"></div>
+    </div>
+  </div>
+
+  <!-- DOCKER-COMPOSE IMPORT & ENVOY / TYPESCRIPT EXPORT MODAL -->
+  <div id="compose-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="compose-modal-title">
+      <div class="modal-head">
+        <h2 id="compose-modal-title" style="font-size:16px;">⇵ Import docker-compose.yml · Export Envoy YAML &amp; TypeScript Middleware</h2>
+        <button id="btn-close-compose" class="close-btn" aria-label="Close Compose Dialog">×</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="action-btn emerald" data-io-tab="envoy" id="tab-io-envoy">Envoy Circuit-Breaker YAML</button>
+        <button class="action-btn" data-io-tab="ts" id="tab-io-ts">TypeScript Resilience.ts</button>
+        <button class="action-btn" data-io-tab="md" id="tab-io-md">SRE FinOps Postmortem.md</button>
+        <button class="action-btn" data-io-tab="import" id="tab-io-import">📥 Paste docker-compose.yml</button>
+        <button class="action-btn cyan" id="btn-download-svg">⬇ 1600×1000 Vector SVG Blueprint</button>
+      </div>
+
+      <pre id="io-code-preview" class="code-preview"></pre>
+
+      <div id="import-pane" style="display:none;flex-direction:column;gap:8px;">
+        <textarea id="compose-textarea" class="yaml-textarea" spellcheck="false" aria-label="Paste docker-compose.yml content"></textarea>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btn-run-compose-import" class="action-btn emerald">⚡ Build 2.5D Reactor from YAML</button>
+          <button id="btn-load-sample-compose" class="action-btn">Load Sample Microservice + vLLM Stack</button>
+          <span id="compose-import-status" style="font-family:var(--font-mono);font-size:11px;color:#6ee7b7;"></span>
+        </div>
+      </div>
+
+      <div id="export-actions-row" style="display:flex;gap:8px;">
+        <button id="btn-copy-io" class="action-btn emerald">Copy to Clipboard</button>
+        <button id="btn-download-io" class="action-btn">Download Deliverable</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

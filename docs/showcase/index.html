@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini Neon Apps — Unified 4-Studio Visualization Suite</title>
+  <title>Gemini Neon Apps — Unified 6-Studio Visualization Suite</title>
   <style>
     :root {
       --bg: #07090f;
@@ -15,6 +15,8 @@
       --accent-2: #2dd4bf;
       --accent-3: #f59e0b;
       --accent-4: #fb7185;
+      --accent-5: #10b981;
+      --accent-6: #fb923c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; overflow: hidden; }
@@ -28,12 +30,12 @@
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: #f8fafc; white-space: nowrap; flex-shrink: 0; }
     .home-link { color: var(--muted); text-decoration: none; border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 500; text-transform: none; letter-spacing: 0; transition: all 150ms ease; }
     .home-link:hover { color: #fff; border-color: rgba(56,189,248,0.55); background: rgba(56,189,248,0.12); }
-    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #2dd4bf, #f59e0b); box-shadow: 0 0 10px rgba(56, 189, 248, 0.7); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #10b981, #f59e0b); box-shadow: 0 0 10px rgba(56, 189, 248, 0.7); }
     .tabs { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
       appearance: none; border: 1px solid var(--border); background: rgba(255,255,255,0.03);
-      color: var(--muted); padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      color: var(--muted); padding: 5px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 500;
       cursor: pointer; transition: all 160ms ease; display: flex; align-items: center; gap: 7px; white-space: nowrap; flex-shrink: 0;
     }
     .tab:hover { color: #fff; background: rgba(255,255,255,0.07); }
@@ -42,13 +44,15 @@
     .tab[data-app="acoustics-studio"] .swatch { background: var(--accent-2); }
     .tab[data-app="strata-4d"] .swatch { background: var(--accent-3); }
     .tab[data-app="aerothermal-twin"] .swatch { background: var(--accent-4); }
+    .tab[data-app="lightcone-cloud"] .swatch { background: var(--accent-5); }
+    .tab[data-app="cascade-reactor"] .swatch { background: var(--accent-6); }
     .tab.active { color: #fff; background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.34); box-shadow: 0 0 18px rgba(56,189,248,0.15); }
     .meta { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0; }
     .open-link { color: #93c5fd; text-decoration: none; border: 1px solid rgba(147,197,253,0.28); padding: 4px 10px; border-radius: 6px; font-size: 11.5px; white-space: nowrap; }
     .open-link:hover { background: rgba(147,197,253,0.12); }
     .stage { position: relative; flex: 1; width: 100%; height: 100%; background: #000; }
     iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #05070c; }
-    @media (max-width: 1050px) {
+    @media (max-width: 1480px) {
       #status-label { display: none; }
     }
   </style>
@@ -59,24 +63,30 @@
       <div class="brand">
         <a class="home-link" href="../">← Home</a>
         <span class="brand-dot"></span>
-        <span>4-Studio Suite</span>
+        <span>6-Studio Suite</span>
       </div>
       <nav class="tabs" role="tablist" aria-label="Switch Studio">
         <button class="tab active" data-app="optics-studio" data-src="../optics-studio/" role="tab" aria-selected="true">
-          <span class="swatch"></span>Optics Studio · 2-in-1
+          <span class="swatch"></span>Optics · 2-in-1
         </button>
         <button class="tab" data-app="acoustics-studio" data-src="../acoustics-studio/" role="tab" aria-selected="false">
-          <span class="swatch"></span>Acoustics Studio · 2-in-1
+          <span class="swatch"></span>Acoustics · 2-in-1
         </button>
         <button class="tab" data-app="strata-4d" data-src="../strata-4d/" role="tab" aria-selected="false">
-          <span class="swatch"></span>Strata 4D · Geology
+          <span class="swatch"></span>Strata 4D
         </button>
         <button class="tab" data-app="aerothermal-twin" data-src="../aerothermal-twin/" role="tab" aria-selected="false">
-          <span class="swatch"></span>AeroThermal Twin · Climate
+          <span class="swatch"></span>AeroThermal
+        </button>
+        <button class="tab" data-app="lightcone-cloud" data-src="../lightcone-cloud/" role="tab" aria-selected="false">
+          <span class="swatch"></span>LightCone Cloud
+        </button>
+        <button class="tab" data-app="cascade-reactor" data-src="../cascade-reactor/" role="tab" aria-selected="false">
+          <span class="swatch"></span>Cascade Reactor
         </button>
       </nav>
       <div class="meta">
-        <span id="status-label">4 Unified Studios · 6 Engines · 343 Tests</span>
+        <span id="status-label">6 Unified Studios · 8 Engines · 383 Tests</span>
         <a id="direct-link" class="open-link" href="../optics-studio/" target="_blank" rel="noopener">Open Full Page ↗</a>
       </div>
     </header>

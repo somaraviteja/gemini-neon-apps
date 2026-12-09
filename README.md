@@ -1,6 +1,6 @@
-# Gemini Neon Apps — Interactive 3D Physics & Science Studios
+# Gemini Neon Apps — Interactive 3D Physics, Science & Distributed Systems Studios
 
-Four browser-native 3D physics and engineering studios combining **6 simulation engines** with zero installs, zero sign-ins, and zero external runtime dependencies (**343/343 automated physics tests passing**). Everything runs locally in your browser at interactive frame rates using WebGL/WebGL2, Canvas2D, and Web Audio.
+Six browser-native 3D physics, science, and software infrastructure studios combining **8 simulation engines** with zero installs, zero sign-ins, and zero external runtime dependencies (**383/383 automated physics & systems tests passing**). Everything runs locally in your browser at interactive frame rates using WebGL/WebGL2, Canvas2D, and Web Audio.
 
 > **Try It Live Now**
 > - **Main Home Page & Guides:** https://somaraviteja.github.io/gemini-neon-apps/
@@ -18,6 +18,8 @@ Every studio opens directly as a full-screen web app and includes a native **Hom
 | **Acoustics Studio** *(2-in-1)* | https://somaraviteja.github.io/gemini-neon-apps/acoustics-studio/ | **Resonance Architect** (`#hall-3d`) + **Sonic Glass** (`#cad-wavefield`) | 3D concert-hall sculpting, freeform CAD floorplans, QRD diffusers, GPU wavefields, live reverb & binaural audio |
 | **Strata 4D** | https://somaraviteja.github.io/gemini-neon-apps/strata-4d/ | **Strata 4D** | 500-million-year plate tectonics, folded rock strata cake-slicing, borehole core drilling, rain-shadow climate |
 | **AeroThermal Twin** | https://somaraviteja.github.io/gemini-neon-apps/aerothermal-twin/ | **AeroThermal Twin** | Urban heat-island & wind-tunnel simulation, EPA AQI smog, humidity plumes, GeoJSON districts, cooling ROI budgets |
+| **LightCone Cloud** | https://somaraviteja.github.io/gemini-neon-apps/lightcone-cloud/ | **LightCone Cloud** | Relativistic `0.681c` subsea fiber & LEO laser planet, Raft/Spanner TrueTime `2ε` light cones, Red Sea cable-cut BGP chaos, Cloud FinOps ROI, Terraform/SQL export |
+| **Cascade Reactor** | https://somaraviteja.github.io/gemini-neon-apps/cascade-reactor/ | **Cascade Reactor** | 2.5D hydrodynamic microservice & vLLM H100 reactor, cache-stampede shockwaves, bistable retry-storm hysteresis, `docker-compose.yml` import, Envoy/TypeScript export |
 
 *Tip: Previously shared individual URLs (`/photonic-bench/`, `/lumen-forge/`, `/resonance-architect/`, `/sonic-glass/`) automatically redirect to the matching workbench inside **Optics Studio** or **Acoustics Studio**.*
 
@@ -71,12 +73,32 @@ Every studio opens directly as a full-screen web app and includes a native **Hom
   4. Click **★ Missions** (`M`) for 5 scored urban-cooling challenges or **24h Profile** (`D`) for hourly thermal stress curves.
 - **Exports:** `1600×1000` vector SVG engineering poster (Dark Obsidian & Light Print themes), `2×` PNG showcase, Markdown & JSON audit reports, and GeoJSON.
 
+### 5. LightCone Cloud — Relativistic Subsea Fiber, Consensus Spacetime & Global Cloud FinOps
+- **Open:** https://somaraviteja.github.io/gemini-neon-apps/lightcone-cloud/
+- **When to use it:** Right-size multi-region cloud & distributed database topologies (Raft, Paxos, Google Spanner TrueTime `2ε`, CockroachDB, Edge CRDTs, Global LLM KV-Routers), stress-test geopolitical subsea cable cuts (Red Sea Bab-el-Mandeb, Luzon Strait, Transatlantic), and quantify latency-driven checkout conversion bleed vs. cloud egress TCO.
+- **Quickstart:**
+  1. Pick a topology preset (*TrueTime 5-Node*, *Red Sea Cut ⚡*, *Hollow-Core HFT*, *LLM Edge Mesh*, *us-east-1 Only*) and press `Space` (**⚡ Fire Quorum**) — toggle **🔊 Sonar** to hear real speed-of-light replica acknowledgments around Earth.
+  2. Switch optical media (*SMF-28 Subsea Silica `0.681c`*, *Hollow-Core Photonic Fiber `0.997c`*, *550 km LEO Orbital Laser Mesh*), sever subsea cables with **✂ Sever Cable**, or `Shift+Click` any of 18 cloud regions to crown a new Coordinator Leader.
+  3. Inspect the live 1+1D **Minkowski Spacetime Light-Cone** (`x` vs `ct`) as Clock Uncertainty (`±ε`) shifts, or click **✦ Auto-Optimize** to maximize Net Annual ROI.
+  4. Complete 5 scored **★ Missions** and export infrastructure-as-code in **⇵ Terraform / SQL**.
+- **Exports:** Multi-region Terraform HCL (`main.tf`), CockroachDB / Spanner multi-region survival DDL (`topology.sql`), lossless Topology JSON, and `1600×1000` vector SVG spacetime poster.
+
+### 6. Cascade Reactor — 2.5D Hydrodynamic Distributed Systems, Retry Hysteresis & Resilience Forge
+- **Open:** https://somaraviteja.github.io/gemini-neon-apps/cascade-reactor/
+- **When to use it:** Understand and prevent cascading microservice & AI/LLM inference outages — including Redis cache-stampede water-hammer shockwaves, vLLM H100 KV-cache thrashing, and **bistable metastable retry-storm hysteresis** (where clusters stay trapped at `<30%` goodput *even after* traffic returns to normal `1.0×`).
+- **Quickstart:**
+  1. Pick an incident preset (*Cache Stampede*, *Metastable Trap ⚡*, *vLLM Agent Loop*, *Fan-Out Tail P99*, *FinOps Over-Scale*) — or click **⇵ Compose / Envoy** → **📥 Paste docker-compose.yml** to build a 2.5D reactor from your own stack.
+  2. Click **🌊 Trigger 2.8× Flash Crowd** then **↩ Return Traffic to 1.0×** to watch the live operating dot get trapped on the crimson downward branch of the **Bifurcation & Hysteresis Phase Scope**.
+  3. Paint `$0/mo` algorithmic valves onto 2.5D pressure vessels (**⇶ Singleflight Coalescer**, **∿ Retry Budget + Jitter**, **⇟ CoDel + LIFO Shedder**, **⊘ Adaptive Circuit Breaker**) or click **✦ Auto-Stabilize** to collapse the hysteresis loop and save 50%+ vs. brute-force cloud/GPU over-scaling.
+  4. Pass 5 scored **★ Chaos Drills** and toggle **🔊 Audio** to hear reactor turbine harmonics and cavitation.
+- **Exports:** Envoy Proxy circuit-breaker & retry-budget YAML (`envoy-resilience.yaml`), zero-dependency TypeScript production middleware (`resilience-middleware.ts`), SRE & FinOps Markdown postmortem, and `1600×1000` vector SVG blueprint.
+
 ---
 
 ## Browser Requirements & Privacy
 
-- **Supported Browsers:** Any modern desktop or mobile browser (Chrome, Edge, Firefox, Safari) with WebGL / WebGL2 enabled. Audio features use the built-in Web Audio API; click **Play / Clap / Listen** to unlock browser audio playback.
-- **100% Local & Private:** Every simulation runs completely client-side with zero telemetry, zero accounts, and zero external CDN requests. Any photo, audio file, microphone feed, Zemax `.zmx` file, or GeoJSON map you load stays strictly inside your browser.
+- **Supported Browsers:** Any modern desktop or mobile browser (Chrome, Edge, Firefox, Safari) with WebGL / WebGL2 enabled. Audio features use the built-in Web Audio API; click **Play / Clap / Listen / Sonar / Audio** to unlock browser audio playback.
+- **100% Local & Private:** Every simulation runs completely client-side with zero telemetry, zero accounts, and zero external CDN requests. Any photo, audio file, microphone feed, Zemax `.zmx` file, GeoJSON map, or `docker-compose.yml` you load stays strictly inside your browser.
 
 ---
 
@@ -105,13 +127,15 @@ gemini-neon-apps/
 ├── README.md                    # Documentation, live URLs & quickstart guides
 ├── package.json                 # Root convenience scripts (serve, sync, verify, test)
 ├── .gitignore                   # Standard ignore rules
-├── apps/                        # Original source code & tests for all 6 engines
+├── apps/                        # Original source code & tests for all 8 engines
 │   ├── photonic-bench/          # Optics engine 1 — TypeScript + Vite (70/70 Vitest tests)
 │   ├── lumen-forge/             # Optics engine 2 — ES Modules + WebGL2 (62/62 Node tests)
 │   ├── resonance-architect/     # Acoustics engine 1 — TypeScript + Three.js + Vite (58/58 Vitest tests)
 │   ├── sonic-glass/             # Acoustics engine 2 — ES Modules + WebGL2 (64/64 Node tests)
 │   ├── strata-4d/               # Deep-time geology — TypeScript + Three.js + Vite (40/40 Vitest tests)
-│   └── aerothermal-twin/        # Urban microclimate — ES Modules + WebGL2 (49/49 Node tests)
+│   ├── aerothermal-twin/        # Urban microclimate — ES Modules + WebGL2 (49/49 Node tests)
+│   ├── lightcone-cloud/         # Relativistic subsea fiber & consensus spacetime (20/20 Node tests)
+│   └── cascade-reactor/         # 2.5D queuing hydrodynamics & retry hysteresis (20/20 Node tests)
 ├── docs/                        # Published GitHub Pages website (branch: main, path: /docs)
 │   ├── index.html               # Main landing page with previews & guides
 │   ├── assets/                  # Landing page CSS, JS & WebP previews
@@ -119,7 +143,9 @@ gemini-neon-apps/
 │   ├── acoustics-studio/        # Unified Acoustics Studio (Resonance Architect + Sonic Glass)
 │   ├── strata-4d/               # Strata 4D standalone subpage (with Home button)
 │   ├── aerothermal-twin/        # AeroThermal Twin standalone subpage (with Home button)
-│   └── showcase/                # All-in-one 4-studio tabbed switcher
+│   ├── lightcone-cloud/         # LightCone Cloud standalone subpage (with Home button)
+│   ├── cascade-reactor/         # Cascade Reactor standalone subpage (with Home button)
+│   └── showcase/                # All-in-one 6-studio tabbed switcher
 ├── scripts/                     # Build, sync & verification tooling
 │   ├── sync-pages.sh            # Syncs apps/*/dist/index.html -> docs/ (+ Home buttons)
 │   ├── inject-home-button.mjs   # Native zero-overflow Home button injector
@@ -143,7 +169,7 @@ npm test
 npm run build
 ```
 
-### Run tests & rebuild zero-dependency Node apps (`sonic-glass`, `lumen-forge`, `aerothermal-twin`)
+### Run tests & rebuild zero-dependency Node apps (`sonic-glass`, `lumen-forge`, `aerothermal-twin`, `lightcone-cloud`, `cascade-reactor`)
 ```bash
 npm run test:node
 npm run build:node

@@ -1,0 +1,4834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LightCone Cloud — Relativistic Subsea Fiber, Quorum Wavefronts &amp; TrueTime Spacetime Twin</title>
+  <meta name="description" content="Interactive 3D planetary speed-of-light simulator for distributed databases, subsea fiber cuts, Minkowski spacetime consensus light cones, and multi-region Cloud FinOps." />
+  <style>
+/* LightCone Cloud — Relativistic Distributed Systems & Subsea Fiber HUD Stylesheet
+ * Palette: Obsidian Space (#050811), Tactile Slate HUD (#0b111e),
+ * Optical Emerald (#10b981), Wavefront Cyan (#38bdf8), Quorum Gold (#facc15), Fault Crimson (#f43f5e).
+ */
+
+:root {
+  --bg: #050811;
+  --panel: rgba(11, 17, 30, 0.88);
+  --panel-solid: #0c1322;
+  --panel-elev: rgba(18, 27, 45, 0.92);
+  --border: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(148, 163, 184, 0.34);
+  --ink: #f8fafc;
+  --ink-sec: #cbd5e1;
+  --muted: #94a3b8;
+  --emerald: #10b981;
+  --cyan: #38bdf8;
+  --amber: #f59e0b;
+  --gold: #facc15;
+  --crimson: #f43f5e;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  cursor: grab;
+}
+
+#stage:active {
+  cursor: grabbing;
+}
+
+#stage.tool-sever {
+  cursor: crosshair;
+}
+
+.hud-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(2, 5, 12, 0.55);
+}
+
+/* Top Telemetry & Preset Header */
+#topbar {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  min-height: 52px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 30;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald);
+}
+
+#preset-bar {
+  position: fixed;
+  top: 70px;
+  left: 48.5%;
+  transform: translateX(-50%);
+  padding: 4px 6px;
+  z-index: 25;
+  max-width: calc(100vw - 650px);
+}
+
+@media (max-width: 1180px) {
+  #preset-bar {
+    left: 50%;
+    max-width: calc(100vw - 24px);
+  }
+}
+
+.preset-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.preset-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.preset-pill {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-sec);
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.preset-pill:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.preset-pill.active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.6);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* KPI Strip */
+.kpi-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.kpi-card {
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(6, 10, 19, 0.66);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  min-width: 82px;
+}
+
+.kpi-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.kpi-value {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.kpi-value.good { color: var(--emerald); }
+.kpi-value.warn { color: var(--amber); }
+.kpi-value.bad { color: var(--crimson); }
+.kpi-value.cyan { color: var(--cyan); }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.action-btn {
+  appearance: none;
+  height: 29px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 140ms ease;
+}
+
+.action-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--border-strong);
+}
+
+.action-btn.emerald {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #6ee7b7;
+}
+.action-btn.emerald:hover { background: rgba(16, 185, 129, 0.28); color: #fff; }
+
+.action-btn.cyan {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #7dd3fc;
+}
+.action-btn.cyan:hover { background: rgba(56, 189, 248, 0.26); color: #fff; }
+
+.action-btn.amber {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.48);
+  color: #fcd34d;
+}
+.action-btn.amber:hover { background: rgba(245, 158, 11, 0.26); color: #fff; }
+
+.action-btn.active {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: var(--cyan);
+  color: #fff;
+}
+
+/* Left Dock: Optical Physics, Consensus & Tool Brushes */
+#left-dock {
+  position: fixed;
+  top: 72px;
+  left: 10px;
+  width: 286px;
+  max-height: calc(100vh - 84px);
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 20;
+  scrollbar-width: thin;
+}
+
+/* Right Dock: FinOps ROI, Quorum Wavefronts & Minkowski Light-Cone Scope */
+#right-dock {
+  position: fixed;
+  top: 72px;
+  right: 10px;
+  width: 332px;
+  max-height: calc(100vh - 84px);
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 20;
+  scrollbar-width: thin;
+}
+
+.dock-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dock-section:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.section-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.tool-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-sec);
+  padding: 7px 8px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 140ms ease;
+}
+
+.tool-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.tool-btn.active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: var(--emerald);
+  color: #fff;
+}
+
+.tool-btn[data-tool="SEVER_CABLE"].active {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: var(--crimson);
+  color: #fecdd3;
+}
+
+.select-control, .btn-row button {
+  width: 100%;
+  height: 31px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #080e1b;
+  color: var(--ink);
+  padding: 0 9px;
+  font-size: 12px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-sec);
+}
+
+.mono-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--emerald);
+  cursor: pointer;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-sec);
+  gap: 8px;
+}
+
+.region-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.region-chip {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.region-chip:hover {
+  color: #fff;
+  border-color: var(--border-strong);
+}
+
+.region-chip.active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.58);
+  color: #d1fae5;
+}
+
+.region-chip.leader {
+  background: rgba(250, 204, 21, 0.2);
+  border-color: rgba(250, 204, 21, 0.72);
+  color: #fef08a;
+  font-weight: 700;
+}
+
+/* Wavefront Table & FinOps Breakdown */
+.wavefront-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wf-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.025);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.wf-item.quorum {
+  border-left: 2px solid var(--emerald);
+}
+
+.wf-item.leader {
+  border-left: 2px solid var(--gold);
+}
+
+.finops-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.fin-box {
+  padding: 7px 8px;
+  border-radius: 7px;
+  background: rgba(6, 10, 19, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.13);
+}
+
+.fin-box .lbl {
+  font-size: 10px;
+  color: var(--muted);
+  display: block;
+}
+
+.fin-box .val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 2px;
+  display: block;
+}
+
+#minkowski-canvas {
+  width: 100%;
+  height: 168px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #070c17;
+  display: block;
+}
+
+/* Hover Probe Tooltip */
+#hover-tooltip {
+  position: fixed;
+  pointer-events: none;
+  z-index: 45;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(7, 11, 20, 0.94);
+  border: 1px solid var(--border-strong);
+  font-size: 11.5px;
+  color: var(--ink);
+  max-width: 260px;
+  display: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+}
+
+/* Bottom Quick Chaos & Camera Bar */
+#bottom-bar {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 20;
+}
+
+.mini-chip {
+  appearance: none;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-sec);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mini-chip:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.mini-chip.danger {
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+
+/* Modals (Missions & Developer Code/Terraform Export) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 6, 12, 0.76);
+  backdrop-filter: blur(6px);
+  z-index: 60;
+  display: none;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal-backdrop.open {
+  display: grid;
+}
+
+.modal-card {
+  width: min(780px, 95vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--panel-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-head h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.close-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.code-preview {
+  width: 100%;
+  min-height: 270px;
+  max-height: 380px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: #060912;
+  border: 1px solid var(--border);
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre;
+  user-select: text;
+}
+
+.mission-list {
+  display: grid;
+  gap: 10px;
+}
+
+.mission-card {
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mission-card.passed {
+  border-color: rgba(16, 185, 129, 0.65);
+  background: rgba(16, 185, 129, 0.07);
+}
+
+.mission-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chk-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.chk-pill.ok { color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+.chk-pill.fail { color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+
+@media (max-width: 1220px) {
+  .kpi-strip { display: none; }
+}
+
+@media (max-width: 900px) {
+  #left-dock {
+    top: auto;
+    bottom: 54px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: 36vh;
+  }
+  #right-dock {
+    display: none;
+  }
+  #bottom-bar {
+    bottom: 8px;
+    width: calc(100vw - 16px);
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="LightCone Cloud 3D Subsea Fiber and Relativistic Quorum Planet"></canvas>
+
+  <!-- TOP TELEMETRY & PRESET HEADER -->
+  <header id="topbar" class="hud-panel">
+    <div class="brand-group">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="#10b981" stroke-width="1.8"/>
+            <path d="M4.5 12h15M12 3.5c2.7 2.4 2.7 14.6 0 17M12 3.5c-2.7 2.4-2.7 14.6 0 17" stroke="#38bdf8" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">LIGHTCONE CLOUD</h1>
+          <div class="brand-sub"><span class="status-dot"></span><span id="brand-sub-text">0.681c Subsea Fiber · Spacetime Twin</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-strip" aria-label="Relativistic Consensus Telemetry">
+      <div class="kpi-card">
+        <span class="kpi-label">Quorum Commit</span>
+        <span id="kpi-commit" class="kpi-value good">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Global Read P95</span>
+        <span id="kpi-read-p95" class="kpi-value cyan">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Split-Brain Risk</span>
+        <span id="kpi-anomaly" class="kpi-value good">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Net Annual ROI</span>
+        <span id="kpi-roi" class="kpi-value good">--</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-fire-pulse" class="action-btn emerald" title="Fire a relativistic Quorum Write Pulse across Earth's fiber mesh (Space)">
+        ⚡ Fire Quorum
+      </button>
+      <button id="btn-auto-optimize" class="action-btn cyan" title="Auto-solve multi-region placement &amp; leader to maximize Net Annual ROI">
+        ✦ Auto-Optimize
+      </button>
+      <button id="btn-missions" class="action-btn amber" title="Open 5 Scored Distributed Systems &amp; Subsea Chaos Missions">
+        ★ Missions
+      </button>
+      <button id="btn-export" class="action-btn" title="Export Terraform HCL, CockroachDB/Spanner SQL, JSON, or Vector SVG Poster">
+        ⇵ Terraform / SQL
+      </button>
+      <button id="btn-audio" class="action-btn" title="Toggle Web Audio DWDM Optical Carrier &amp; Quorum Sonar">
+        🔊 Sonar Off
+      </button>
+    </div>
+  </header>
+
+  <nav id="preset-bar" class="hud-panel" aria-label="Global Topology Archetypes">
+    <div id="preset-pills" class="preset-pills" role="group"></div>
+  </nav>
+
+  <!-- LEFT DOCK: GLOBE TOOLS, OPTICAL MEDIUM, CONSENSUS & ACTIVE REGIONS -->
+  <aside id="left-dock" class="hud-panel" aria-label="Optical Physics and Consensus Controls">
+    <div class="dock-section">
+      <div class="section-title">
+        <span>3D Globe Interaction Mode</span>
+        <span id="sever-count-badge" style="color:#fda4af;">0 Cut</span>
+      </div>
+      <div class="tool-grid">
+        <button class="tool-btn active" data-tool="ORBIT_PROBE" id="tool-orbit">🌐 Orbit &amp; Probe</button>
+        <button class="tool-btn" data-tool="TOGGLE_REGION" id="tool-region">⊕ Toggle Replica</button>
+        <button class="tool-btn" data-tool="SET_LEADER" id="tool-leader">★ Crown Leader</button>
+        <button class="tool-btn" data-tool="SEVER_CABLE" id="tool-sever">✂ Sever Cable</button>
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title"><span>Consensus &amp; Consistency Physics</span></div>
+      <select id="select-consensus" class="select-control" aria-label="Consensus Protocol">
+        <option value="SPANNER_TRUETIME">Spanner TrueTime (Paxos + 2ε Shield)</option>
+        <option value="RAFT_QUORUM">Raft / Multi-Paxos Leader Quorum</option>
+        <option value="SYNC_ZERO_RPO">All-Region Sync (Zero-RPO Ledger)</option>
+        <option value="EDGE_CRDT_ASYNC">Edge CRDT / Async Gossip</option>
+        <option value="LLM_KV_ROUTER">Global LLM Speculative KV-Edge</option>
+      </select>
+
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Clock Uncertainty (±ε)</span>
+          <span id="val-epsilon" class="mono-val">±2.5 ms</span>
+        </div>
+        <input id="slider-epsilon" type="range" min="0.5" max="20" step="0.5" value="2.5" aria-label="Clock Uncertainty Epsilon Milliseconds" />
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title"><span>Optical Medium &amp; Transport</span></div>
+      <select id="select-medium" class="select-control" aria-label="Optical Fiber Medium">
+        <option value="SMF28_SILICA">SMF-28 Subsea Silica (0.681c · n=1.468)</option>
+        <option value="HOLLOW_CORE_PCF">Hollow-Core Photonic Fiber (0.997c · n=1.003)</option>
+        <option value="LEO_LASER_ISL">LEO Orbital Laser Mesh (1.00c · 550km)</option>
+      </select>
+
+      <select id="select-transport" class="select-control" aria-label="Transport Handshake Profile">
+        <option value="QUIC_0RTT">HTTP/3 QUIC 0-RTT (Edge Pooled)</option>
+        <option value="TLS13_1RTT">TCP + TLS 1.3 (1-RTT Handshake)</option>
+        <option value="MTLS_LEGACY">TCP + TLS 1.2 (2-RTT Legacy)</option>
+      </select>
+
+      <label class="toggle-row" for="chk-leo-fallback">
+        <span>Starlink/LEO Laser Partition Backup</span>
+        <input id="chk-leo-fallback" type="checkbox" />
+      </label>
+      <label class="toggle-row" for="chk-autorotate">
+        <span>Gentle Planetary Rotation</span>
+        <input id="chk-autorotate" type="checkbox" />
+      </label>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Cloud Regions (Click = Replica · Shift = ★)</span>
+        <span id="active-node-count">5/18</span>
+      </div>
+      <div id="region-chips" class="region-chips"></div>
+    </div>
+  </aside>
+
+  <!-- RIGHT DOCK: MINKOWSKI SPACETIME LIGHT CONE, WAVEFRONT ACKS & FINOPS -->
+  <aside id="right-dock" class="hud-panel" aria-label="Minkowski Light-Cone and Cloud FinOps">
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Minkowski Spacetime Light-Cone (x vs ct)</span>
+        <span id="quorum-ratio-badge" style="color:#10b981;">3/5 Quorum</span>
+      </div>
+      <canvas id="minkowski-canvas" width="306" height="168" aria-label="Minkowski Spacetime Light-Cone Diagram"></canvas>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Relativistic Replica Wavefronts</span>
+        <span>Ack RTT</span>
+      </div>
+      <div id="wavefront-list" class="wavefront-list"></div>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Business Justification &amp; Cloud FinOps</span>
+        <span id="sla-badge" style="color:#10b981;">SLA PASS</span>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Monthly Digital Revenue GMV</span>
+          <span id="val-gmv" class="mono-val">$12.0M/mo</span>
+        </div>
+        <input id="slider-gmv" type="range" min="2" max="50" step="1" value="12" aria-label="Monthly Digital GMV Millions USD" />
+      </div>
+      <div class="finops-grid">
+        <div class="fin-box">
+          <span class="lbl">Multi-Region Cloud</span>
+          <span id="fin-cloud" class="val" style="color:#cbd5e1;">--</span>
+        </div>
+        <div class="fin-box">
+          <span class="lbl">Latency Conv. Bleed</span>
+          <span id="fin-bleed" class="val" style="color:#fbbf24;">--</span>
+        </div>
+        <div class="fin-box">
+          <span class="lbl">Write P95 Global</span>
+          <span id="fin-write-p95" class="val" style="color:#38bdf8;">--</span>
+        </div>
+        <div class="fin-box">
+          <span class="lbl">Grid Carbon Avg</span>
+          <span id="fin-carbon" class="val" style="color:#6ee7b7;">--</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- BOTTOM CHAOS CHIPS -->
+  <div id="bottom-bar" class="hud-panel" role="toolbar" aria-label="Subsea Cable Chaos Shortcuts">
+    <button id="btn-cut-redsea" class="mini-chip danger">✂ Cut Red Sea (Bab-el-Mandeb)</button>
+    <button id="btn-cut-luzon" class="mini-chip danger">✂ Cut Luzon Strait (APAC)</button>
+    <button id="btn-cut-atlantic" class="mini-chip danger">✂ Cut Transatlantic Trio</button>
+    <button id="btn-heal-cables" class="mini-chip">✦ Heal All Subsea Cables</button>
+  </div>
+
+  <div id="hover-tooltip" role="tooltip"></div>
+
+  <!-- MISSIONS MODAL -->
+  <div id="missions-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="missions-modal-title">
+      <div class="modal-head">
+        <h2 id="missions-modal-title">★ Relativistic Architecture &amp; Subsea Chaos Missions</h2>
+        <button id="btn-close-missions" class="close-btn" aria-label="Close Missions">×</button>
+      </div>
+      <p style="color:#94a3b8;font-size:12px;">Load any scenario below and re-architect the planet's consensus nodes, optical medium, or failover routing to pass live verification.</p>
+      <div id="missions-container" class="mission-list"></div>
+    </div>
+  </div>
+
+  <!-- EXPORT TERRAFORM / SQL / SVG MODAL -->
+  <div id="export-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="export-modal-title">
+      <div class="modal-head">
+        <h2 id="export-modal-title">⇵ Export Infrastructure Code &amp; Spacetime Blueprint</h2>
+        <button id="btn-close-export" class="close-btn" aria-label="Close Export Dialog">×</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="action-btn emerald" data-exp-tab="terraform" id="tab-exp-tf">Terraform main.tf</button>
+        <button class="action-btn" data-exp-tab="sql" id="tab-exp-sql">CockroachDB / Spanner SQL</button>
+        <button class="action-btn" data-exp-tab="json" id="tab-exp-json">Topology JSON (I/O)</button>
+        <button class="action-btn cyan" id="btn-download-svg">⬇ 1600×1000 Vector SVG Poster</button>
+      </div>
+      <pre id="export-code-box" class="code-preview"></pre>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;">
+          <button id="btn-copy-code" class="action-btn emerald">Copy to Clipboard</button>
+          <button id="btn-download-code" class="action-btn">Download File</button>
+        </div>
+        <label class="action-btn" style="cursor:pointer;">
+          Import Topology JSON
+          <input id="input-import-json" type="file" accept=".json,application/json" style="display:none;" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(() => {
+'use strict';
+
+// ===== constants.js =====
+/**
+ * LightCone Cloud — Physical, Optical, Relativistic & Protocol Constants
+ * Speed-of-light distributed systems & subsea fiber spacetime simulator.
+ */
+
+const SPEED_OF_LIGHT_VACUUM_KM_S = 299792.458; // exact SI c in km/s
+const EARTH_RADIUS_KM = 6371.0088;
+
+const OPTICAL_MEDIA = {
+  SMF28_SILICA: {
+    id: 'SMF28_SILICA',
+    label: 'SMF-28 Subsea Silica',
+    shortLabel: 'Silica n=1.468',
+    refractiveIndex: 1.4682,
+    velocityKmPerMs: SPEED_OF_LIGHT_VACUUM_KM_S / (1.4682 * 1000), // ~204.19 km/ms
+    repeaterDelayMsPer1000Km: 0.34, // EDFA + DWDM submarine amplification/dispersion overhead
+    routingTortuosity: 1.06, // seabed bathymetry & slack-laying slack factor
+    costMultiplier: 1.0,
+    color: '#10b981',
+    description: 'Standard ITU-T G.652/G.654 subsea silica glass (v = 0.681c, 4.90 µs/km).',
+  },
+  HOLLOW_CORE_PCF: {
+    id: 'HOLLOW_CORE_PCF',
+    label: 'Hollow-Core Photonic Fiber',
+    shortLabel: 'Hollow-Core n=1.003',
+    refractiveIndex: 1.003,
+    velocityKmPerMs: SPEED_OF_LIGHT_VACUUM_KM_S / (1.003 * 1000), // ~298.89 km/ms
+    repeaterDelayMsPer1000Km: 0.22,
+    routingTortuosity: 1.04,
+    costMultiplier: 2.35,
+    color: '#38bdf8',
+    description: 'Air-guided NANF hollow-core photonic crystal fiber (v = 0.997c, 3.35 µs/km — 31% faster than glass).',
+  },
+  LEO_LASER_ISL: {
+    id: 'LEO_LASER_ISL',
+    label: 'LEO Orbital Laser Mesh',
+    shortLabel: 'LEO Laser c (550km)',
+    refractiveIndex: 1.0002,
+    velocityKmPerMs: SPEED_OF_LIGHT_VACUUM_KM_S / (1.0002 * 1000), // ~299.73 km/ms
+    repeaterDelayMsPer1000Km: 0.55, // OISL optical-electronic switching hops across LEO shells
+    routingTortuosity: 1.02,
+    altitudeKm: 550,
+    uplinkDownlinkPenaltyMs: 4.4, // 2 × 550km slant range + phased-array modem framing
+    costMultiplier: 1.85,
+    color: '#f59e0b',
+    description: '550 km Low-Earth-Orbit vacuum optical inter-satellite laser mesh (bypasses severed subsea cables).',
+  },
+};
+
+const CONSENSUS_MODES = {
+  RAFT_QUORUM: {
+    id: 'RAFT_QUORUM',
+    label: 'Raft / Multi-Paxos Quorum',
+    shortLabel: 'Raft Quorum',
+    needsMajorityWrite: true,
+    needsAllAckWrite: false,
+    trueTimeCommitWait: false,
+    localReadAllowed: false, // strongly consistent lease read from leader or quorum
+    walFsyncMs: 0.9,
+    description: 'Strongly consistent leader-driven consensus: commits when ⌊N/2⌋ + 1 replicas acknowledge.',
+  },
+  SPANNER_TRUETIME: {
+    id: 'SPANNER_TRUETIME',
+    label: 'Spanner TrueTime (2ε Wait)',
+    shortLabel: 'TrueTime 2ε',
+    needsMajorityWrite: true,
+    needsAllAckWrite: false,
+    trueTimeCommitWait: true,
+    localReadAllowed: true, // bounded-staleness / lock-free snapshot reads!
+    walFsyncMs: 1.1,
+    description: 'External consistency via GPS + Atomic clocks: overlaps Paxos RTT with 2ε causal uncertainty wait.',
+  },
+  SYNC_ZERO_RPO: {
+    id: 'SYNC_ZERO_RPO',
+    label: 'All-Region Sync (Zero-RPO)',
+    shortLabel: 'Sync All-Ack',
+    needsMajorityWrite: false,
+    needsAllAckWrite: true,
+    trueTimeCommitWait: false,
+    localReadAllowed: true,
+    walFsyncMs: 1.2,
+    description: 'Waits for EVERY active replica on Earth to fsync — zero data loss, extreme tail latency.',
+  },
+  EDGE_CRDT_ASYNC: {
+    id: 'EDGE_CRDT_ASYNC',
+    label: 'Edge CRDT / Async Gossip',
+    shortLabel: 'Edge CRDT',
+    needsMajorityWrite: false,
+    needsAllAckWrite: false,
+    trueTimeCommitWait: false,
+    localReadAllowed: true,
+    walFsyncMs: 0.35,
+    description: 'Commits locally at nearest region in 1 RTT; replicates asynchronously with split-brain window.',
+  },
+  LLM_KV_ROUTER: {
+    id: 'LLM_KV_ROUTER',
+    label: 'Global LLM Speculative Edge',
+    shortLabel: 'LLM Edge TTFT',
+    needsMajorityWrite: false,
+    needsAllAckWrite: false,
+    trueTimeCommitWait: false,
+    localReadAllowed: true,
+    walFsyncMs: 18.0, // GPU prefill TTFT compute kernel baseline ms
+    description: 'Edge KV-cache prefix router dispatching inference streams to lowest-TTFT active GPU region.',
+  },
+};
+
+const TRANSPORT_PROFILES = {
+  QUIC_0RTT: {
+    id: 'QUIC_0RTT',
+    label: 'HTTP/3 QUIC 0-RTT',
+    handshakeRtts: 0,
+    framingOverheadMs: 0.6,
+  },
+  TLS13_1RTT: {
+    id: 'TLS13_1RTT',
+    label: 'TCP + TLS 1.3 (1-RTT)',
+    handshakeRtts: 1,
+    framingOverheadMs: 1.4,
+  },
+  MTLS_LEGACY: {
+    id: 'MTLS_LEGACY',
+    label: 'TCP + TLS 1.2 (2-RTT)',
+    handshakeRtts: 2,
+    framingOverheadMs: 2.2,
+  },
+};
+
+const INTERACTION_TOOLS = {
+  ORBIT_PROBE: 'ORBIT_PROBE',
+  TOGGLE_REGION: 'TOGGLE_REGION',
+  SET_LEADER: 'SET_LEADER',
+  SEVER_CABLE: 'SEVER_CABLE',
+  FIRE_PULSE: 'FIRE_PULSE',
+};
+
+// ===== world-network.js =====
+/**
+ * LightCone Cloud — Global Cloud Regions, Real Subsea Fiber Corridors & Offline Landmass Vectors
+ */
+
+const CLOUD_REGIONS = [
+  {
+    id: 'us-east-1',
+    code: 'us-east-1',
+    city: 'N. Virginia',
+    macro: 'NA',
+    lat: 38.95,
+    lon: -77.45,
+    demandWeight: 0.165,
+    monthlyReplicaUsd: 1650,
+    egressPerGbUsd: 0.02,
+    carbonGPerKwh: 335,
+  },
+  {
+    id: 'us-central-1',
+    code: 'us-central-1',
+    city: 'Iowa',
+    macro: 'NA',
+    lat: 41.59,
+    lon: -93.62,
+    demandWeight: 0.065,
+    monthlyReplicaUsd: 1600,
+    egressPerGbUsd: 0.02,
+    carbonGPerKwh: 380,
+  },
+  {
+    id: 'us-west-2',
+    code: 'us-west-2',
+    city: 'Oregon',
+    macro: 'NA',
+    lat: 45.59,
+    lon: -121.18,
+    demandWeight: 0.095,
+    monthlyReplicaUsd: 1650,
+    egressPerGbUsd: 0.02,
+    carbonGPerKwh: 125,
+  },
+  {
+    id: 'ca-central-1',
+    code: 'ca-central-1',
+    city: 'Montreal',
+    macro: 'NA',
+    lat: 45.50,
+    lon: -73.57,
+    demandWeight: 0.030,
+    monthlyReplicaUsd: 1680,
+    egressPerGbUsd: 0.025,
+    carbonGPerKwh: 28,
+  },
+  {
+    id: 'sa-east-1',
+    code: 'sa-east-1',
+    city: 'São Paulo',
+    macro: 'LATAM',
+    lat: -23.55,
+    lon: -46.63,
+    demandWeight: 0.055,
+    monthlyReplicaUsd: 2350,
+    egressPerGbUsd: 0.09,
+    carbonGPerKwh: 85,
+  },
+  {
+    id: 'eu-west-1',
+    code: 'eu-west-1',
+    city: 'Dublin',
+    macro: 'EU',
+    lat: 53.35,
+    lon: -6.26,
+    demandWeight: 0.055,
+    monthlyReplicaUsd: 1750,
+    egressPerGbUsd: 0.02,
+    carbonGPerKwh: 265,
+  },
+  {
+    id: 'eu-west-2',
+    code: 'eu-west-2',
+    city: 'London',
+    macro: 'EU',
+    lat: 51.51,
+    lon: -0.13,
+    demandWeight: 0.065,
+    monthlyReplicaUsd: 1820,
+    egressPerGbUsd: 0.02,
+    carbonGPerKwh: 195,
+  },
+  {
+    id: 'eu-central-1',
+    code: 'eu-central-1',
+    city: 'Frankfurt',
+    macro: 'EU',
+    lat: 50.11,
+    lon: 8.68,
+    demandWeight: 0.090,
+    monthlyReplicaUsd: 1850,
+    egressPerGbUsd: 0.02,
+    carbonGPerKwh: 340,
+  },
+  {
+    id: 'eu-north-1',
+    code: 'eu-north-1',
+    city: 'Stockholm',
+    macro: 'EU',
+    lat: 59.33,
+    lon: 18.07,
+    demandWeight: 0.025,
+    monthlyReplicaUsd: 1580,
+    egressPerGbUsd: 0.02,
+    carbonGPerKwh: 22,
+  },
+  {
+    id: 'eu-south-1',
+    code: 'eu-south-1',
+    city: 'Milan',
+    macro: 'EU',
+    lat: 45.46,
+    lon: 9.19,
+    demandWeight: 0.035,
+    monthlyReplicaUsd: 1860,
+    egressPerGbUsd: 0.025,
+    carbonGPerKwh: 270,
+  },
+  {
+    id: 'af-south-1',
+    code: 'af-south-1',
+    city: 'Cape Town',
+    macro: 'MEA',
+    lat: -33.92,
+    lon: 18.42,
+    demandWeight: 0.020,
+    monthlyReplicaUsd: 2200,
+    egressPerGbUsd: 0.085,
+    carbonGPerKwh: 640,
+  },
+  {
+    id: 'me-central-1',
+    code: 'me-central-1',
+    city: 'Dubai',
+    macro: 'MEA',
+    lat: 25.20,
+    lon: 55.27,
+    demandWeight: 0.030,
+    monthlyReplicaUsd: 2050,
+    egressPerGbUsd: 0.065,
+    carbonGPerKwh: 430,
+  },
+  {
+    id: 'ap-south-1',
+    code: 'ap-south-1',
+    city: 'Mumbai',
+    macro: 'APAC',
+    lat: 19.08,
+    lon: 72.88,
+    demandWeight: 0.075,
+    monthlyReplicaUsd: 1720,
+    egressPerGbUsd: 0.06,
+    carbonGPerKwh: 610,
+  },
+  {
+    id: 'ap-southeast-1',
+    code: 'ap-southeast-1',
+    city: 'Singapore',
+    macro: 'APAC',
+    lat: 1.35,
+    lon: 103.82,
+    demandWeight: 0.055,
+    monthlyReplicaUsd: 1900,
+    egressPerGbUsd: 0.06,
+    carbonGPerKwh: 395,
+  },
+  {
+    id: 'ap-east-1',
+    code: 'ap-east-1',
+    city: 'Hong Kong',
+    macro: 'APAC',
+    lat: 22.32,
+    lon: 114.17,
+    demandWeight: 0.030,
+    monthlyReplicaUsd: 2080,
+    egressPerGbUsd: 0.065,
+    carbonGPerKwh: 440,
+  },
+  {
+    id: 'ap-northeast-2',
+    code: 'ap-northeast-2',
+    city: 'Seoul',
+    macro: 'APAC',
+    lat: 37.57,
+    lon: 126.98,
+    demandWeight: 0.030,
+    monthlyReplicaUsd: 1890,
+    egressPerGbUsd: 0.055,
+    carbonGPerKwh: 410,
+  },
+  {
+    id: 'ap-northeast-1',
+    code: 'ap-northeast-1',
+    city: 'Tokyo',
+    macro: 'APAC',
+    lat: 35.68,
+    lon: 139.65,
+    demandWeight: 0.055,
+    monthlyReplicaUsd: 1950,
+    egressPerGbUsd: 0.055,
+    carbonGPerKwh: 425,
+  },
+  {
+    id: 'ap-southeast-2',
+    code: 'ap-southeast-2',
+    city: 'Sydney',
+    macro: 'APAC',
+    lat: -33.87,
+    lon: 151.21,
+    demandWeight: 0.025,
+    monthlyReplicaUsd: 1980,
+    egressPerGbUsd: 0.065,
+    carbonGPerKwh: 470,
+  },
+];
+
+const REGION_MAP = Object.fromEntries(CLOUD_REGIONS.map((r) => [r.id, r]));
+
+/**
+ * 30 Real Subsea & Continental Trunk Fiber Corridors.
+ * Intermediate waypoints [lat, lon] follow real ocean basins and maritime choke points.
+ */
+const SUBSEA_CABLES = [
+  {
+    id: 'marea',
+    name: 'MAREA Transatlantic',
+    from: 'us-east-1',
+    to: 'eu-west-1',
+    capacityTbps: 200,
+    chokePoint: 'North Atlantic',
+    isSubsea: true,
+    waypoints: [[40.2, -62.0], [46.5, -38.0], [50.8, -18.0]],
+  },
+  {
+    id: 'dunant',
+    name: 'Dunant Subsea',
+    from: 'us-east-1',
+    to: 'eu-west-2',
+    capacityTbps: 250,
+    chokePoint: 'North Atlantic',
+    isSubsea: true,
+    waypoints: [[39.0, -56.0], [45.2, -29.0], [48.8, -9.0]],
+  },
+  {
+    id: 'grace-hopper',
+    name: 'Grace Hopper',
+    from: 'ca-central-1',
+    to: 'eu-west-1',
+    capacityTbps: 350,
+    chokePoint: 'North Atlantic',
+    isSubsea: true,
+    waypoints: [[48.5, -52.0], [52.2, -30.0]],
+  },
+  {
+    id: 'monet',
+    name: 'Monet Americas',
+    from: 'us-east-1',
+    to: 'sa-east-1',
+    capacityTbps: 64,
+    chokePoint: 'Caribbean / West Atlantic',
+    isSubsea: true,
+    waypoints: [[25.8, -77.5], [12.0, -58.0], [-4.0, -37.0], [-16.0, -38.0]],
+  },
+  {
+    id: 'ellalink',
+    name: 'EllaLink South Atlantic',
+    from: 'sa-east-1',
+    to: 'eu-south-1',
+    capacityTbps: 72,
+    chokePoint: 'Equatorial Atlantic',
+    isSubsea: true,
+    waypoints: [[-8.0, -34.0], [14.0, -23.0], [36.0, -8.5], [38.0, 2.0]],
+  },
+  {
+    id: 'curie',
+    name: 'Curie East Pacific',
+    from: 'us-west-2',
+    to: 'sa-east-1',
+    capacityTbps: 72,
+    chokePoint: 'Panama / Andes Crossing',
+    isSubsea: true,
+    waypoints: [[32.0, -119.0], [8.5, -80.5], [-16.0, -75.0], [-33.0, -71.6]],
+  },
+  {
+    id: '2africa-west',
+    name: '2Africa West Atlantic',
+    from: 'eu-west-2',
+    to: 'af-south-1',
+    capacityTbps: 180,
+    chokePoint: 'West Africa Shelf',
+    isSubsea: true,
+    waypoints: [[43.0, -10.5], [27.0, -17.0], [8.0, -16.5], [-8.0, 11.0], [-23.0, 13.0]],
+  },
+  {
+    id: '2africa-east',
+    name: '2Africa East Indian Ocean',
+    from: 'af-south-1',
+    to: 'ap-south-1',
+    capacityTbps: 180,
+    chokePoint: 'Cape of Good Hope',
+    isSubsea: true,
+    waypoints: [[-35.4, 24.0], [-22.0, 40.0], [-4.0, 44.0], [8.5, 58.0]],
+  },
+  {
+    id: '2africa-gulf',
+    name: '2Africa Horn-to-Gulf',
+    from: 'af-south-1',
+    to: 'me-central-1',
+    capacityTbps: 180,
+    chokePoint: 'Mozambique Channel',
+    isSubsea: true,
+    waypoints: [[-34.8, 25.0], [-14.0, 42.5], [2.0, 48.0], [16.5, 56.5]],
+  },
+  {
+    id: 'seamewe6-redsea',
+    name: 'SEA-ME-WE-6 (Red Sea)',
+    from: 'eu-south-1',
+    to: 'me-central-1',
+    capacityTbps: 126,
+    chokePoint: 'Red Sea / Bab-el-Mandeb',
+    isSubsea: true,
+    waypoints: [[36.5, 18.0], [31.3, 32.3], [21.0, 38.5], [12.6, 43.4], [15.0, 52.0], [25.5, 56.4]],
+  },
+  {
+    id: 'peace-redsea',
+    name: 'PEACE Eurasia (Red Sea)',
+    from: 'eu-south-1',
+    to: 'ap-south-1',
+    capacityTbps: 96,
+    chokePoint: 'Red Sea / Bab-el-Mandeb',
+    isSubsea: true,
+    waypoints: [[35.5, 22.0], [30.0, 32.5], [19.5, 39.2], [12.5, 43.5], [14.8, 56.0]],
+  },
+  {
+    id: 'falcon-arabian',
+    name: 'FALCON Arabian Sea',
+    from: 'me-central-1',
+    to: 'ap-south-1',
+    capacityTbps: 90,
+    chokePoint: 'Strait of Hormuz',
+    isSubsea: true,
+    waypoints: [[26.2, 56.5], [23.0, 63.0]],
+  },
+  {
+    id: 'seamewe6-india-sg',
+    name: 'SEA-ME-WE-6 (Bay of Bengal)',
+    from: 'ap-south-1',
+    to: 'ap-southeast-1',
+    capacityTbps: 126,
+    chokePoint: 'Malacca Strait',
+    isSubsea: true,
+    waypoints: [[7.2, 78.5], [5.8, 95.5], [3.0, 100.8]],
+  },
+  {
+    id: 'indigo-west',
+    name: 'INDIGO-West Indian Ocean',
+    from: 'ap-southeast-1',
+    to: 'ap-southeast-2',
+    capacityTbps: 36,
+    chokePoint: 'Sunda Strait',
+    isSubsea: true,
+    waypoints: [[-6.5, 105.0], [-20.0, 112.0], [-32.0, 115.5], [-37.0, 138.0]],
+  },
+  {
+    id: 'apg-scs',
+    name: 'Asia-Pacific Gateway (SCS)',
+    from: 'ap-southeast-1',
+    to: 'ap-east-1',
+    capacityTbps: 54,
+    chokePoint: 'South China Sea',
+    isSubsea: true,
+    waypoints: [[7.5, 108.5], [15.5, 113.0]],
+  },
+  {
+    id: 'sjc2-luzon',
+    name: 'SJC2 Luzon Corridor',
+    from: 'ap-east-1',
+    to: 'ap-northeast-1',
+    capacityTbps: 144,
+    chokePoint: 'Luzon Strait',
+    isSubsea: true,
+    waypoints: [[20.4, 121.5], [27.0, 131.0]],
+  },
+  {
+    id: 'eacs-korea',
+    name: 'APCN-2 East China Sea',
+    from: 'ap-east-1',
+    to: 'ap-northeast-2',
+    capacityTbps: 64,
+    chokePoint: 'East China Sea',
+    isSubsea: true,
+    waypoints: [[25.5, 122.5], [32.5, 125.5]],
+  },
+  {
+    id: 'kjcn-tsushima',
+    name: 'KJCN Korea-Japan Subsea',
+    from: 'ap-northeast-2',
+    to: 'ap-northeast-1',
+    capacityTbps: 120,
+    chokePoint: 'Tsushima Strait',
+    isSubsea: true,
+    waypoints: [[35.0, 130.5], [34.8, 135.2]],
+  },
+  {
+    id: 'jupiter-pacific',
+    name: 'JUPITER Trans-Pacific',
+    from: 'us-west-2',
+    to: 'ap-northeast-1',
+    capacityTbps: 60,
+    chokePoint: 'North Pacific Trench',
+    isSubsea: true,
+    waypoints: [[48.5, -145.0], [49.5, -175.0], [45.5, 162.0]],
+  },
+  {
+    id: 'faster-pacific',
+    name: 'FASTER North Pacific',
+    from: 'us-west-2',
+    to: 'ap-northeast-2',
+    capacityTbps: 60,
+    chokePoint: 'North Pacific / Kuril',
+    isSubsea: true,
+    waypoints: [[50.0, -150.0], [51.0, 178.0], [42.0, 145.0], [37.0, 133.0]],
+  },
+  {
+    id: 'southern-cross',
+    name: 'Southern Cross NEXT',
+    from: 'us-west-2',
+    to: 'ap-southeast-2',
+    capacityTbps: 72,
+    chokePoint: 'South Pacific Basin',
+    isSubsea: true,
+    waypoints: [[21.3, -157.8], [-4.0, -172.0], [-18.0, 178.0]],
+  },
+  {
+    id: 'jga-south',
+    name: 'JGA Guam-Australia',
+    from: 'ap-northeast-1',
+    to: 'ap-southeast-2',
+    capacityTbps: 36,
+    chokePoint: 'Mariana / Coral Sea',
+    isSubsea: true,
+    waypoints: [[13.5, 144.8], [-8.0, 152.0], [-22.0, 155.0]],
+  },
+  {
+    id: 'arctic-polar',
+    name: 'Far North Polar Express',
+    from: 'eu-north-1',
+    to: 'ap-northeast-1',
+    capacityTbps: 150,
+    chokePoint: 'Arctic Northwest/Bering',
+    isSubsea: true,
+    waypoints: [[71.0, 26.0], [78.0, 95.0], [71.0, 175.0], [64.0, -169.0], [51.0, 158.0]],
+  },
+  // High-capacity Terrestrial Dark-Fiber Backbones
+  {
+    id: 'us-north-dark',
+    name: 'US Northern Dark Fiber',
+    from: 'us-east-1',
+    to: 'us-central-1',
+    capacityTbps: 400,
+    chokePoint: 'Continental NA',
+    isSubsea: false,
+    waypoints: [[40.5, -85.0]],
+  },
+  {
+    id: 'us-west-dark',
+    name: 'US Rockies Dark Fiber',
+    from: 'us-central-1',
+    to: 'us-west-2',
+    capacityTbps: 400,
+    chokePoint: 'Continental NA',
+    isSubsea: false,
+    waypoints: [[43.0, -108.0]],
+  },
+  {
+    id: 'na-east-spine',
+    name: 'US-Canada Eastern Spine',
+    from: 'us-east-1',
+    to: 'ca-central-1',
+    capacityTbps: 320,
+    chokePoint: 'Hudson Corridor',
+    isSubsea: false,
+    waypoints: [[42.3, -75.0]],
+  },
+  {
+    id: 'eu-irish-sea',
+    name: 'CeltixConnect Irish Sea',
+    from: 'eu-west-1',
+    to: 'eu-west-2',
+    capacityTbps: 300,
+    chokePoint: 'Irish Sea',
+    isSubsea: true,
+    waypoints: [[52.5, -3.5]],
+  },
+  {
+    id: 'eu-channel-core',
+    name: 'EuroTunnel Fiber Ring',
+    from: 'eu-west-2',
+    to: 'eu-central-1',
+    capacityTbps: 480,
+    chokePoint: 'English Channel',
+    isSubsea: true,
+    waypoints: [[50.9, 2.2]],
+  },
+  {
+    id: 'eu-nordic-ring',
+    name: 'Nordic Baltic Ring',
+    from: 'eu-central-1',
+    to: 'eu-north-1',
+    capacityTbps: 320,
+    chokePoint: 'Danish Straits',
+    isSubsea: false,
+    waypoints: [[55.6, 12.6]],
+  },
+  {
+    id: 'eu-alpine-core',
+    name: 'Gotthard Alpine Dark Fiber',
+    from: 'eu-central-1',
+    to: 'eu-south-1',
+    capacityTbps: 400,
+    chokePoint: 'Swiss Alps',
+    isSubsea: false,
+    waypoints: [[47.4, 8.6]],
+  },
+];
+
+const CABLE_MAP = Object.fromEntries(SUBSEA_CABLES.map((c) => [c.id, c]));
+
+/**
+ * Compact offline coastline polygons [lat, lon][] for crisp 3D globe rendering
+ * with zero external fetches.
+ */
+const LANDMASS_POLYGONS = [
+  // North America
+  [
+    [70, -162], [71, -152], [69, -136], [72, -125], [74, -95], [68, -82], [62, -78],
+    [60, -65], [52, -56], [45, -61], [43, -70], [39, -74], [35, -76], [25, -80],
+    [29, -85], [29, -95], [22, -98], [18, -94], [21, -87], [15, -83], [9, -79],
+    [8, -82], [14, -92], [19, -105], [24, -109], [31, -114], [23, -110], [33, -118],
+    [38, -123], [48, -125], [55, -133], [60, -141], [61, -151], [55, -163], [61, -166],
+    [66, -165],
+  ],
+  // Greenland
+  [
+    [60, -44], [65, -38], [71, -22], [78, -18], [82, -32], [81, -55], [76, -68],
+    [70, -54], [64, -52],
+  ],
+  // South America
+  [
+    [11, -75], [11, -63], [6, -53], [0, -49], [-5, -35], [-13, -38], [-23, -42],
+    [-34, -53], [-42, -64], [-52, -69], [-55, -67], [-53, -74], [-41, -74], [-30, -71],
+    [-18, -71], [-12, -77], [-5, -81], [2, -79], [8, -78],
+  ],
+  // Europe + Eurasia + India + East Asia
+  [
+    [36, -6], [43, -9], [48, -4], [51, 2], [54, 8], [58, 10], [63, 6], [70, 20],
+    [71, 29], [68, 42], [70, 58], [73, 72], [76, 102], [73, 130], [70, 160], [66, -170],
+    [60, 163], [52, 157], [55, 138], [44, 136], [39, 128], [35, 129], [38, 125],
+    [39, 119], [35, 120], [31, 122], [24, 118], [22, 114], [20, 107], [12, 109],
+    [9, 105], [13, 101], [2, 103], [6, 100], [16, 97], [22, 91], [16, 81], [8, 77],
+    [19, 73], [23, 68], [25, 60], [27, 56], [24, 52], [30, 48], [20, 58], [13, 45],
+    [28, 34], [32, 35], [36, 36], [37, 27], [41, 29], [40, 23], [38, 21], [41, 17],
+    [38, 15], [44, 12], [45, 9], [43, 4], [37, -2],
+  ],
+  // UK & Ireland
+  [
+    [50, -5], [51, 1], [55, -1], [58, -4], [57, -6], [53, -4],
+  ],
+  [
+    [51.8, -10], [52.2, -6.2], [55.1, -6.1], [54.5, -9.8],
+  ],
+  // Africa
+  [
+    [36, -5], [37, 10], [32, 15], [31, 32], [22, 37], [12, 43], [12, 51], [2, 45],
+    [-10, 40], [-25, 33], [-34, 25], [-34.5, 18.4], [-22, 14], [-10, 13], [4, 9],
+    [5, -4], [10, -15], [15, -17], [24, -16], [32, -9],
+  ],
+  // Madagascar
+  [
+    [-12, 49], [-16, 50], [-25, 47], [-25, 44], [-16, 45],
+  ],
+  // Japan
+  [
+    [31, 130], [34, 135], [36, 140], [41, 141], [45, 142], [43, 145], [39, 140],
+    [35, 136],
+  ],
+  // Indonesia / Sumatra / Borneo / Java simplified islands
+  [
+    [5, 95], [0, 99], [-6, 105], [-3, 105], [2, 100],
+  ],
+  [
+    [-7, 106], [-8, 114], [-6.8, 113], [-6, 106],
+  ],
+  [
+    [6, 116], [1, 118], [-3, 116], [-3, 111], [2, 109],
+  ],
+  // Australia
+  [
+    [-12, 131], [-12, 136], [-15, 141], [-11, 142], [-19, 147], [-27, 153], [-34, 151],
+    [-38, 147], [-38, 141], [-35, 136], [-32, 131], [-34, 122], [-34, 115], [-22, 114],
+    [-18, 122],
+  ],
+  // New Zealand
+  [
+    [-35, 173], [-39, 177], [-46, 168], [-44, 168], [-38, 174],
+  ],
+];
+
+// ===== relativity-solver.js =====
+/**
+ * LightCone Cloud — Relativistic Fiber Propagation, Optical BGP Failover,
+ * Quorum Commit Horizons & Minkowski Spacetime Light-Cone Solver
+ */
+
+
+const DEG2RAD = Math.PI / 180;
+
+/**
+ * Great-circle Haversine distance in kilometers between two [lat, lon] points.
+ */
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const dLat = (lat2 - lat1) * DEG2RAD;
+  const dLon = (lon2 - lon1) * DEG2RAD;
+  const a =
+    Math.sin(dLat * 0.5) ** 2 +
+    Math.cos(lat1 * DEG2RAD) * Math.cos(lat2 * DEG2RAD) * Math.sin(dLon * 0.5) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(Math.min(1, a)), Math.sqrt(Math.max(0, 1 - a)));
+  return EARTH_RADIUS_KM * c;
+}
+
+/**
+ * Computes exact multi-waypoint polyline length of a subsea/terrestrial cable in km.
+ */
+function computeCablePolylinePoints(cable) {
+  const fromRegion = REGION_MAP[cable.from];
+  const toRegion = REGION_MAP[cable.to];
+  if (!fromRegion || !toRegion) return [];
+  return [
+    [fromRegion.lat, fromRegion.lon],
+    ...(cable.waypoints || []),
+    [toRegion.lat, toRegion.lon],
+  ];
+}
+
+function computeCableGeometricKm(cable) {
+  const pts = computeCablePolylinePoints(cable);
+  let sumKm = 0;
+  for (let i = 1; i < pts.length; i++) {
+    sumKm += haversineKm(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]);
+  }
+  return sumKm;
+}
+
+/**
+ * One-way optical propagation latency in ms across a single cable segment under a given optical medium.
+ */
+function computeCableOneWayMs(cable, mediumId = 'SMF28_SILICA') {
+  const medium = OPTICAL_MEDIA[mediumId] || OPTICAL_MEDIA.SMF28_SILICA;
+  const geoKm = computeCableGeometricKm(cable);
+  const physicalFiberKm = geoKm * medium.routingTortuosity;
+  const lightFlightMs = physicalFiberKm / medium.velocityKmPerMs;
+  const repeaterMs = (physicalFiberKm / 1000) * medium.repeaterDelayMsPer1000Km;
+  return {
+    geoKm,
+    physicalFiberKm,
+    oneWayMs: lightFlightMs + repeaterMs,
+    lightFlightMs,
+    repeaterMs,
+  };
+}
+
+/**
+ * Computes LEO Laser Inter-Satellite Link (ISL) one-way latency between two regions
+ * orbiting at 550 km altitude (independent of severed submarine cables!).
+ */
+function computeLeoLaserOneWayMs(regionIdA, regionIdB) {
+  if (regionIdA === regionIdB) return { distanceKm: 0, oneWayMs: 0 };
+  const a = REGION_MAP[regionIdA];
+  const b = REGION_MAP[regionIdB];
+  const medium = OPTICAL_MEDIA.LEO_LASER_ISL;
+  const surfaceKm = haversineKm(a.lat, a.lon, b.lat, b.lon);
+  const orbitalScale = (EARTH_RADIUS_KM + medium.altitudeKm) / EARTH_RADIUS_KM;
+  const orbitalArcKm = surfaceKm * orbitalScale * medium.routingTortuosity;
+  const vacuumFlightMs = orbitalArcKm / medium.velocityKmPerMs;
+  const switchingMs = (orbitalArcKm / 1000) * medium.repeaterDelayMsPer1000Km;
+  const oneWayMs = vacuumFlightMs + switchingMs + medium.uplinkDownlinkPenaltyMs;
+  return {
+    distanceKm: orbitalArcKm + 2 * medium.altitudeKm,
+    oneWayMs,
+  };
+}
+
+/**
+ * Dijkstra Optical BGP Shortest-Path Solver over intact (un-severed) fiber corridors.
+ * When `mediumId === 'LEO_LASER_ISL'` or `leoFallbackEnabled === true` (for disconnected partitions),
+ * routes across 550 km vacuum LEO laser links.
+ */
+function buildOpticalRoutingMatrix({
+  mediumId = 'SMF28_SILICA',
+  severedCableIds = new Set(),
+  leoFallbackEnabled = false,
+} = {}) {
+  const severed = severedCableIds instanceof Set ? severedCableIds : new Set(severedCableIds);
+  const regionIds = CLOUD_REGIONS.map((r) => r.id);
+  const adj = Object.fromEntries(regionIds.map((id) => [id, []]));
+
+  if (mediumId !== 'LEO_LASER_ISL') {
+    for (const cable of SUBSEA_CABLES) {
+      if (severed.has(cable.id)) continue;
+      const metrics = computeCableOneWayMs(cable, mediumId);
+      adj[cable.from].push({
+        to: cable.to,
+        cableId: cable.id,
+        oneWayMs: metrics.oneWayMs,
+        distanceKm: metrics.physicalFiberKm,
+        viaLeo: false,
+      });
+      adj[cable.to].push({
+        to: cable.from,
+        cableId: cable.id,
+        oneWayMs: metrics.oneWayMs,
+        distanceKm: metrics.physicalFiberKm,
+        viaLeo: false,
+      });
+    }
+  }
+
+  // Add LEO Laser mesh edges if primary medium is LEO_LASER_ISL or LEO fallback is active
+  if (mediumId === 'LEO_LASER_ISL' || leoFallbackEnabled) {
+    for (let i = 0; i < regionIds.length; i++) {
+      for (let j = i + 1; j < regionIds.length; j++) {
+        const idA = regionIds[i];
+        const idB = regionIds[j];
+        const leo = computeLeoLaserOneWayMs(idA, idB);
+        // If used strictly as fallback, add slight BGP backup penalty unless primary fiber is cut/slower
+        const weightMs = mediumId === 'LEO_LASER_ISL' ? leo.oneWayMs : leo.oneWayMs + 6.0;
+        adj[idA].push({
+          to: idB,
+          cableId: `leo:${idA}:${idB}`,
+          oneWayMs: leo.oneWayMs,
+          weightMs,
+          distanceKm: leo.distanceKm,
+          viaLeo: true,
+        });
+        adj[idB].push({
+          to: idA,
+          cableId: `leo:${idB}:${idA}`,
+          oneWayMs: leo.oneWayMs,
+          weightMs,
+          distanceKm: leo.distanceKm,
+          viaLeo: true,
+        });
+      }
+    }
+  }
+
+  const routes = {};
+  for (const src of regionIds) {
+    const distWeight = Object.fromEntries(regionIds.map((id) => [id, Infinity]));
+    const actualMs = Object.fromEntries(regionIds.map((id) => [id, Infinity]));
+    const actualKm = Object.fromEntries(regionIds.map((id) => [id, Infinity]));
+    const prev = Object.fromEntries(regionIds.map((id) => [id, null]));
+    const visited = new Set();
+
+    distWeight[src] = 0;
+    actualMs[src] = 0;
+    actualKm[src] = 0;
+
+    while (visited.size < regionIds.length) {
+      let u = null;
+      let best = Infinity;
+      for (const id of regionIds) {
+        if (!visited.has(id) && distWeight[id] < best) {
+          best = distWeight[id];
+          u = id;
+        }
+      }
+      if (u === null || best === Infinity) break;
+      visited.add(u);
+
+      for (const edge of adj[u]) {
+        const w = edge.weightMs ?? edge.oneWayMs;
+        if (distWeight[u] + w < distWeight[edge.to]) {
+          distWeight[edge.to] = distWeight[u] + w;
+          actualMs[edge.to] = actualMs[u] + edge.oneWayMs;
+          actualKm[edge.to] = actualKm[u] + edge.distanceKm;
+          prev[edge.to] = { from: u, cableId: edge.cableId, viaLeo: edge.viaLeo, hopMs: edge.oneWayMs };
+        }
+      }
+    }
+
+    routes[src] = {};
+    for (const dst of regionIds) {
+      if (src === dst) {
+        routes[src][dst] = {
+          reachable: true,
+          oneWayMs: 0.25,
+          rttMs: 0.5,
+          distanceKm: 0,
+          vacuumLowerBoundRttMs: 0,
+          refractiveRatio: 1,
+          cableIds: [],
+          hops: [src],
+          usesLeo: false,
+        };
+        continue;
+      }
+      if (!Number.isFinite(actualMs[dst])) {
+        routes[src][dst] = {
+          reachable: false,
+          oneWayMs: Infinity,
+          rttMs: Infinity,
+          distanceKm: Infinity,
+          vacuumLowerBoundRttMs: computeVacuumGeodesicRttMs(src, dst),
+          refractiveRatio: Infinity,
+          cableIds: [],
+          hops: [],
+          usesLeo: false,
+        };
+        continue;
+      }
+
+      const cableIds = [];
+      const hops = [dst];
+      let usesLeo = false;
+      let cur = dst;
+      while (cur !== src && prev[cur]) {
+        cableIds.push(prev[cur].cableId);
+        if (prev[cur].viaLeo) usesLeo = true;
+        cur = prev[cur].from;
+        hops.push(cur);
+      }
+      cableIds.reverse();
+      hops.reverse();
+
+      const vacRtt = computeVacuumGeodesicRttMs(src, dst);
+      const rttMs = actualMs[dst] * 2;
+      routes[src][dst] = {
+        reachable: true,
+        oneWayMs: actualMs[dst],
+        rttMs,
+        distanceKm: actualKm[dst],
+        vacuumLowerBoundRttMs: vacRtt,
+        refractiveRatio: vacRtt > 0 ? rttMs / vacRtt : 1,
+        cableIds,
+        hops,
+        usesLeo,
+      };
+    }
+  }
+
+  return routes;
+}
+
+/**
+ * Einstein's strict physical lower bound: surface geodesic at vacuum c (round-trip ms).
+ */
+function computeVacuumGeodesicRttMs(regionIdA, regionIdB) {
+  const a = REGION_MAP[regionIdA];
+  const b = REGION_MAP[regionIdB];
+  if (!a || !b || regionIdA === regionIdB) return 0;
+  const geoKm = haversineKm(a.lat, a.lon, b.lat, b.lon);
+  return (2 * geoKm) / (SPEED_OF_LIGHT_VACUUM_KM_S / 1000);
+}
+
+/**
+ * Evaluates full Global Consensus, Quorum Commit Horizon, Client Read/Write P50/P95/P99,
+ * TrueTime 2ε Commit-Wait, and Minkowski Causal Split-Brain Risk.
+ */
+function solveGlobalSpacetime({
+  activeRegionIds = ['us-east-1', 'eu-west-1', 'eu-central-1'],
+  leaderRegionId = 'us-east-1',
+  consensusModeId = 'RAFT_QUORUM',
+  mediumId = 'SMF28_SILICA',
+  transportId = 'QUIC_0RTT',
+  clockUncertaintyEpsilonMs = 3.0,
+  severedCableIds = new Set(),
+  leoFallbackEnabled = false,
+} = {}) {
+  const active = Array.from(new Set(activeRegionIds)).filter((id) => Boolean(REGION_MAP[id]));
+  if (active.length === 0) active.push('us-east-1');
+  const leader = active.includes(leaderRegionId) ? leaderRegionId : active[0];
+  const mode = CONSENSUS_MODES[consensusModeId] || CONSENSUS_MODES.RAFT_QUORUM;
+  const transport = TRANSPORT_PROFILES[transportId] || TRANSPORT_PROFILES.QUIC_0RTT;
+
+  const routing = buildOpticalRoutingMatrix({
+    mediumId,
+    severedCableIds,
+    leoFallbackEnabled,
+  });
+
+  const majoritySize = Math.floor(active.length / 2) + 1;
+  const requiredAcks = mode.needsAllAckWrite
+    ? active.length
+    : mode.needsMajorityWrite
+      ? majoritySize
+      : 1;
+
+  // Compute leader -> replica replication wavefronts
+  const replicaWavefronts = active.map((repId) => {
+    const route = routing[leader][repId];
+    const arriveMs = route.reachable ? (repId === leader ? 0 : route.oneWayMs) : Infinity;
+    const ackReturnMs = route.reachable
+      ? repId === leader
+        ? mode.walFsyncMs
+        : route.rttMs + mode.walFsyncMs
+      : Infinity;
+    return {
+      regionId: repId,
+      city: REGION_MAP[repId].city,
+      isLeader: repId === leader,
+      reachable: route.reachable,
+      distanceKm: route.distanceKm,
+      arriveMs,
+      ackReturnMs,
+      cableIds: route.cableIds,
+      usesLeo: route.usesLeo,
+    };
+  });
+
+  const sortedWavefronts = [...replicaWavefronts].sort((a, b) => a.ackReturnMs - b.ackReturnMs);
+  const reachableReplicas = sortedWavefronts.filter((w) => w.reachable);
+
+  const hasQuorum = reachableReplicas.length >= requiredAcks;
+  const rawQuorumReplicationMs = hasQuorum
+    ? sortedWavefronts[requiredAcks - 1].ackReturnMs
+    : Infinity;
+
+  // Spanner TrueTime overlaps replication with 2 * epsilon uncertainty wait;
+  // commit cannot complete before max(paxosMajorityRtt, 2 * epsilon).
+  const trueTimeWaitMs = mode.trueTimeCommitWait ? 2 * Math.max(0, clockUncertaintyEpsilonMs) : 0;
+  const coordinatorCommitMs = hasQuorum
+    ? Math.max(rawQuorumReplicationMs, trueTimeWaitMs)
+    : Infinity;
+
+  const activeCableTraffic = new Set();
+  for (let i = 0; i < Math.min(requiredAcks, sortedWavefronts.length); i++) {
+    for (const cid of sortedWavefronts[i].cableIds) activeCableTraffic.add(cid);
+  }
+
+  // Evaluate user-cohort latency across all 18 global demand centers
+  const cohortMetrics = [];
+  for (const demandRegion of CLOUD_REGIONS) {
+    // Find nearest reachable active replica for reads / edge writes
+    let nearestReplica = null;
+    let nearestRttMs = Infinity;
+    for (const repId of active) {
+      const r = routing[demandRegion.id][repId];
+      if (r.reachable && r.rttMs < nearestRttMs) {
+        nearestRttMs = r.rttMs;
+        nearestReplica = repId;
+      }
+    }
+
+    const toLeader = routing[demandRegion.id][leader];
+    if (nearestReplica) {
+      for (const cid of routing[demandRegion.id][nearestReplica].cableIds) {
+        activeCableTraffic.add(cid);
+      }
+    }
+
+    const handshakeReadMs = nearestReplica
+      ? transport.handshakeRtts * nearestRttMs + transport.framingOverheadMs
+      : Infinity;
+
+    const readLatencyMs = mode.localReadAllowed
+      ? nearestReplica
+        ? nearestRttMs + handshakeReadMs + (mode.id === 'LLM_KV_ROUTER' ? mode.walFsyncMs : 0.6)
+        : Infinity
+      : toLeader.reachable && hasQuorum
+        ? toLeader.rttMs +
+          transport.handshakeRtts * toLeader.rttMs +
+          transport.framingOverheadMs +
+          0.8
+        : Infinity;
+
+    let writeLatencyMs = Infinity;
+    if (mode.id === 'EDGE_CRDT_ASYNC' || mode.id === 'LLM_KV_ROUTER') {
+      if (nearestReplica) {
+        writeLatencyMs = nearestRttMs + handshakeReadMs + mode.walFsyncMs;
+      }
+    } else if (hasQuorum && toLeader.reachable) {
+      const handshakeWriteMs =
+        transport.handshakeRtts * toLeader.rttMs + transport.framingOverheadMs;
+      writeLatencyMs = toLeader.rttMs + handshakeWriteMs + coordinatorCommitMs;
+    }
+
+    cohortMetrics.push({
+      regionId: demandRegion.id,
+      city: demandRegion.city,
+      macro: demandRegion.macro,
+      weight: demandRegion.demandWeight,
+      nearestReplica,
+      readLatencyMs,
+      writeLatencyMs,
+      leaderRttMs: toLeader.rttMs,
+      vacuumBoundMs: Math.max(0.5, toLeader.vacuumLowerBoundRttMs),
+    });
+  }
+
+  const readDistribution = computeWeightedPercentiles(cohortMetrics, 'readLatencyMs');
+  const writeDistribution = computeWeightedPercentiles(cohortMetrics, 'writeLatencyMs');
+
+  // Compute Minkowski Causal Split-Brain / Stale-Order Vulnerability Window
+  // In async/CRDT or non-TrueTime clock-skewed writes, concurrent writes across distant active nodes
+  // have an unorderable relativistic light-cone overlap proportional to max inter-replica one-way flight + 2ε.
+  let maxInterReplicaOneWayMs = 0;
+  let farthestPair = [leader, leader];
+  for (let i = 0; i < active.length; i++) {
+    for (let j = i + 1; j < active.length; j++) {
+      const r = routing[active[i]][active[j]];
+      if (r.reachable && r.oneWayMs > maxInterReplicaOneWayMs) {
+        maxInterReplicaOneWayMs = r.oneWayMs;
+        farthestPair = [active[i], active[j]];
+      }
+    }
+  }
+
+  let causalAnomalyWindowMs = 0;
+  if (mode.id === 'EDGE_CRDT_ASYNC') {
+    causalAnomalyWindowMs = maxInterReplicaOneWayMs + 2 * clockUncertaintyEpsilonMs;
+  } else if (mode.id === 'RAFT_QUORUM') {
+    // Raft serializes through leader, so causal skew across external timestamp observers = max(0, 2ε - leaseMargin)
+    causalAnomalyWindowMs = Math.max(0, 2 * clockUncertaintyEpsilonMs - 4.0);
+  } else if (mode.id === 'SPANNER_TRUETIME') {
+    // TrueTime waits 2ε specifically so causal light-cone uncertainty drops to strictly 0!
+    causalAnomalyWindowMs = 0;
+  } else if (mode.id === 'LLM_KV_ROUTER') {
+    causalAnomalyWindowMs = maxInterReplicaOneWayMs * 0.5;
+  }
+
+  const minkowskiEvents = buildMinkowskiDiagram({
+    leader,
+    sortedWavefronts,
+    requiredAcks,
+    coordinatorCommitMs,
+    trueTimeWaitMs,
+    clockUncertaintyEpsilonMs,
+    mode,
+  });
+
+  return {
+    activeRegionIds: active,
+    leaderRegionId: leader,
+    consensusMode: mode,
+    medium: OPTICAL_MEDIA[mediumId] || OPTICAL_MEDIA.SMF28_SILICA,
+    transport,
+    clockUncertaintyEpsilonMs,
+    requiredAcks,
+    totalReplicas: active.length,
+    reachableReplicaCount: reachableReplicas.length,
+    hasQuorum,
+    rawQuorumReplicationMs,
+    trueTimeWaitMs,
+    coordinatorCommitMs,
+    replicaWavefronts: sortedWavefronts,
+    cohortMetrics,
+    readStats: readDistribution,
+    writeStats: writeDistribution,
+    maxInterReplicaOneWayMs,
+    farthestPair,
+    causalAnomalyWindowMs,
+    activeCableIds: Array.from(activeCableTraffic),
+    routing,
+    minkowskiEvents,
+  };
+}
+
+function computeWeightedPercentiles(items, key) {
+  const finite = items.filter((it) => Number.isFinite(it[key]));
+  const unreachableWeight = items
+    .filter((it) => !Number.isFinite(it[key]))
+    .reduce((acc, it) => acc + it.weight, 0);
+
+  if (finite.length === 0 || unreachableWeight > 0.49) {
+    return {
+      meanMs: Infinity,
+      p50Ms: Infinity,
+      p95Ms: Infinity,
+      p99Ms: Infinity,
+      availabilityPct: Math.max(0, (1 - unreachableWeight) * 100),
+    };
+  }
+
+  const sorted = [...finite].sort((a, b) => a[key] - b[key]);
+  const totalW = sorted.reduce((s, x) => s + x.weight, 0) || 1;
+  let mean = 0;
+  for (const x of sorted) mean += (x[key] * x.weight) / totalW;
+
+  const pickPct = (p) => {
+    let cum = 0;
+    const target = p * totalW;
+    for (const x of sorted) {
+      cum += x.weight;
+      if (cum >= target) return x[key];
+    }
+    return sorted[sorted.length - 1][key];
+  };
+
+  return {
+    meanMs: mean,
+    p50Ms: pickPct(0.5),
+    p95Ms: pickPct(0.95),
+    p99Ms: pickPct(0.99),
+    availabilityPct: Math.max(0, (1 - unreachableWeight) * 100),
+  };
+}
+
+/**
+ * Builds 1+1D Minkowski Spacetime Light-Cone coordinates (space x in km from leader vs time t in ms)
+ * for visual rendering in the Spacetime Slice Drawer.
+ */
+function buildMinkowskiDiagram({
+  leader,
+  sortedWavefronts,
+  requiredAcks,
+  coordinatorCommitMs,
+  trueTimeWaitMs,
+  clockUncertaintyEpsilonMs,
+  mode,
+}) {
+  const leaderReg = REGION_MAP[leader];
+  const worldlines = sortedWavefronts.map((wf, idx) => {
+    const reg = REGION_MAP[wf.regionId];
+    const sign = reg.lon >= leaderReg.lon ? 1 : -1;
+    const signedXKm = wf.isLeader ? 0 : sign * Math.max(400, wf.distanceKm);
+    return {
+      regionId: wf.regionId,
+      city: wf.city,
+      isLeader: wf.isLeader,
+      inQuorum: idx < requiredAcks && wf.reachable,
+      reachable: wf.reachable,
+      xKm: signedXKm,
+      tArriveMs: wf.arriveMs,
+      tAckLeaderMs: wf.ackReturnMs,
+    };
+  });
+
+  const maxAbsXKm = Math.max(
+    5000,
+    ...worldlines.filter((w) => Number.isFinite(w.xKm)).map((w) => Math.abs(w.xKm))
+  );
+  const maxTimeMs = Number.isFinite(coordinatorCommitMs)
+    ? Math.max(60, coordinatorCommitMs * 1.35, clockUncertaintyEpsilonMs * 3)
+    : 220;
+
+  return {
+    leaderRegionId: leader,
+    worldlines,
+    commitTimeMs: coordinatorCommitMs,
+    trueTimeWaitMs,
+    epsilonMs: clockUncertaintyEpsilonMs,
+    hasTrueTimeShield: mode.trueTimeCommitWait,
+    maxAbsXKm,
+    maxTimeMs,
+  };
+}
+
+// ===== finops.js =====
+/**
+ * LightCone Cloud — Global Cloud FinOps, Revenue Elasticity & Multi-Region Placement Optimizer
+ *
+ * Quantifies the exact business justification of speed-of-light topology choices:
+ *   1. Conversion / Engagement Revenue Elasticity (~1.2% revenue loss per +100ms tail latency)
+ *   2. Multi-Region Compute + Cross-Region Replication Egress Spend ($/mo)
+ *   3. Quorum Partition / Subsea Cable-Cut SLA Breach Exposure ($/mo annualized)
+ *   4. Carbon Footprint (kgCO2e/mo across selected datacenter grids)
+ */
+
+
+const DEFAULT_BUSINESS_PROFILE = {
+  monthlyGmvUsd: 12_000_000, // $12M/mo digital checkout / SaaS revenue volume
+  writeThroughputMbps: 180, // continuous replication stream Mbps
+  targetReadSlaMs: 125,
+  targetWriteSlaMs: 265,
+  conversionLossPer100Ms: 0.012, // 1.2% conversion drop per +100ms above 45ms interactive threshold
+  slaDowntimeCostPerHourUsd: 45_000,
+};
+
+/**
+ * Evaluates monthly and annual Cloud FinOps & Revenue impact of a spacetime solution.
+ */
+function evaluateTopologyFinOps(spacetime, business = DEFAULT_BUSINESS_PROFILE) {
+  const biz = { ...DEFAULT_BUSINESS_PROFILE, ...business };
+  const activeIds = spacetime.activeRegionIds;
+  const mediumMult = spacetime.medium.costMultiplier || 1.0;
+
+  // 1. Monthly Compute & Storage Replica Cost
+  let replicaComputeUsd = 0;
+  let avgCarbonGPerKwh = 0;
+  for (const id of activeIds) {
+    const r = REGION_MAP[id];
+    if (!r) continue;
+    replicaComputeUsd += r.monthlyReplicaUsd;
+    avgCarbonGPerKwh += r.carbonGPerKwh;
+  }
+  avgCarbonGPerKwh = activeIds.length > 0 ? avgCarbonGPerKwh / activeIds.length : 0;
+
+  // 2. Cross-Region Replication Egress Cost
+  // Mbps -> GB/month: 1 Mbps continuous ~= 324 GB/month
+  const monthlyReplicationGbPerFanout = biz.writeThroughputMbps * 324;
+  const leaderReg = REGION_MAP[spacetime.leaderRegionId] || CLOUD_REGIONS[0];
+  const fanoutCount = Math.max(0, activeIds.length - 1);
+  const egressUsd =
+    monthlyReplicationGbPerFanout *
+    fanoutCount *
+    leaderReg.egressPerGbUsd *
+    (spacetime.consensusMode.id === 'SYNC_ZERO_RPO' ? 1.25 : 1.0);
+
+  // Dedicated optical backbone / LEO transit surcharge
+  const opticalTransitUsd = activeIds.length * 420 * (mediumMult - 1.0);
+  const trueTimeHardwareUsd =
+    spacetime.consensusMode.id === 'SPANNER_TRUETIME' ? activeIds.length * 380 : 0;
+
+  const totalMonthlyCloudUsd = Math.round(
+    replicaComputeUsd + egressUsd + Math.max(0, opticalTransitUsd) + trueTimeHardwareUsd
+  );
+
+  // 3. Latency-Driven Conversion & UX Revenue Bleed
+  // Blend interactive read latency (70% user interactions) + write/checkout commit latency (30%)
+  const blendedP95Ms =
+    Number.isFinite(spacetime.readStats.p95Ms) && Number.isFinite(spacetime.writeStats.p95Ms)
+      ? 0.7 * spacetime.readStats.p95Ms + 0.3 * spacetime.writeStats.p95Ms
+      : Infinity;
+
+  let monthlyLatencyBleedUsd = 0;
+  if (!spacetime.hasQuorum || !Number.isFinite(blendedP95Ms)) {
+    // Quorum lost / partition outage! Assume 8 hours/mo severe SLA incident exposure
+    monthlyLatencyBleedUsd = biz.slaDowntimeCostPerHourUsd * 8 + biz.monthlyGmvUsd * 0.08;
+  } else {
+    const excessMs = Math.max(0, blendedP95Ms - 40);
+    const lossFraction = Math.min(0.22, (excessMs / 100) * biz.conversionLossPer100Ms);
+    monthlyLatencyBleedUsd = Math.round(biz.monthlyGmvUsd * lossFraction);
+  }
+
+  // 4. Split-Brain / Causal Anomaly Risk Cost (financial reconciliation / double-spend risk)
+  const anomalyRiskMonthlyUsd = Math.round(
+    spacetime.causalAnomalyWindowMs * 115 * (biz.monthlyGmvUsd / 10_000_000)
+  );
+
+  // Compare against a naive single-region us-east-1 baseline ($1,650/mo infra, high global latency bleed)
+  const singleRegionBaselineTotalDragUsd = Math.round(biz.monthlyGmvUsd * 0.0235 + 1650);
+  const currentTotalMonthlyDragUsd =
+    totalMonthlyCloudUsd + monthlyLatencyBleedUsd + anomalyRiskMonthlyUsd;
+  const netMonthlyGainVsSingleRegionUsd =
+    singleRegionBaselineTotalDragUsd - currentTotalMonthlyDragUsd;
+
+  const readSlaMet =
+    spacetime.hasQuorum && spacetime.readStats.p95Ms <= biz.targetReadSlaMs;
+  const writeSlaMet =
+    spacetime.hasQuorum && spacetime.writeStats.p95Ms <= biz.targetWriteSlaMs;
+
+  return {
+    replicaComputeUsd: Math.round(replicaComputeUsd),
+    egressUsd: Math.round(egressUsd),
+    opticalTransitUsd: Math.round(Math.max(0, opticalTransitUsd) + trueTimeHardwareUsd),
+    totalMonthlyCloudUsd,
+    blendedP95Ms,
+    monthlyLatencyBleedUsd,
+    anomalyRiskMonthlyUsd,
+    currentTotalMonthlyDragUsd,
+    netMonthlyGainVsSingleRegionUsd,
+    netAnnualRoiUsd: netMonthlyGainVsSingleRegionUsd * 12,
+    avgCarbonGPerKwh: Math.round(avgCarbonGPerKwh),
+    readSlaMet,
+    writeSlaMet,
+  };
+}
+
+/**
+ * Combinatorial Multi-Region Topology Optimizer (`✦ Auto-Optimize Topology`).
+ * Selects the optimal subset of active regions (3 or 5 quorum nodes, or up to budget cap)
+ * and optimal leader region to minimize total business drag (Cloud Spend + Latency Revenue Bleed + Split-Brain Risk)
+ * under the current severed-cable state and monthly cloud budget cap!
+ */
+function optimizeGlobalTopology({
+  consensusModeId = 'SPANNER_TRUETIME',
+  mediumId = 'SMF28_SILICA',
+  transportId = 'QUIC_0RTT',
+  clockUncertaintyEpsilonMs = 3.0,
+  severedCableIds = new Set(),
+  leoFallbackEnabled = false,
+  monthlyBudgetCapUsd = 18_000,
+  business = DEFAULT_BUSINESS_PROFILE,
+} = {}) {
+  const candidateCounts =
+    consensusModeId === 'RAFT_QUORUM' || consensusModeId === 'SPANNER_TRUETIME'
+      ? [3, 5]
+      : [3, 4, 5, 6];
+
+  // High-leverage anchor hubs covering NA, EU, APAC, LATAM, MEA
+  const hubPool = [
+    'us-east-1',
+    'us-west-2',
+    'eu-west-2',
+    'eu-central-1',
+    'eu-north-1',
+    'ap-south-1',
+    'ap-southeast-1',
+    'ap-northeast-1',
+    'sa-east-1',
+    'me-central-1',
+    'af-south-1',
+  ];
+
+  let bestSolution = null;
+  let bestScore = Infinity; // lower total monthly drag is better
+
+  for (const targetCount of candidateCounts) {
+    // Greedy seed + 1-swap local search
+    let chosen = ['us-east-1', 'eu-central-1', 'ap-southeast-1'].slice(0, targetCount);
+    while (chosen.length < targetCount) {
+      let bestAdd = null;
+      let bestAddDrag = Infinity;
+      for (const cand of hubPool) {
+        if (chosen.includes(cand)) continue;
+        const trial = [...chosen, cand];
+        for (const leader of trial) {
+          const st = solveGlobalSpacetime({
+            activeRegionIds: trial,
+            leaderRegionId: leader,
+            consensusModeId,
+            mediumId,
+            transportId,
+            clockUncertaintyEpsilonMs,
+            severedCableIds,
+            leoFallbackEnabled,
+          });
+          const fin = evaluateTopologyFinOps(st, business);
+          if (fin.totalMonthlyCloudUsd <= monthlyBudgetCapUsd * 1.05 && fin.currentTotalMonthlyDragUsd < bestAddDrag) {
+            bestAddDrag = fin.currentTotalMonthlyDragUsd;
+            bestAdd = cand;
+          }
+        }
+      }
+      if (!bestAdd) break;
+      chosen.push(bestAdd);
+    }
+
+    // Local 1-swap refinement across hubPool
+    let improved = true;
+    let iter = 0;
+    while (improved && iter < 6) {
+      improved = false;
+      iter++;
+      for (let idx = 0; idx < chosen.length; idx++) {
+        for (const cand of hubPool) {
+          if (chosen.includes(cand)) continue;
+          const swapped = [...chosen];
+          swapped[idx] = cand;
+          for (const leader of swapped) {
+            const st = solveGlobalSpacetime({
+              activeRegionIds: swapped,
+              leaderRegionId: leader,
+              consensusModeId,
+              mediumId,
+              transportId,
+              clockUncertaintyEpsilonMs,
+              severedCableIds,
+              leoFallbackEnabled,
+            });
+            const fin = evaluateTopologyFinOps(st, business);
+            if (fin.totalMonthlyCloudUsd <= monthlyBudgetCapUsd && fin.currentTotalMonthlyDragUsd < bestScore) {
+              bestScore = fin.currentTotalMonthlyDragUsd;
+              chosen = swapped;
+              bestSolution = {
+                activeRegionIds: [...swapped],
+                leaderRegionId: leader,
+                spacetime: st,
+                finops: fin,
+              };
+              improved = true;
+            }
+          }
+        }
+      }
+    }
+
+    // Also evaluate current chosen across all leaders
+    for (const leader of chosen) {
+      const st = solveGlobalSpacetime({
+        activeRegionIds: chosen,
+        leaderRegionId: leader,
+        consensusModeId,
+        mediumId,
+        transportId,
+        clockUncertaintyEpsilonMs,
+        severedCableIds,
+        leoFallbackEnabled,
+      });
+      const fin = evaluateTopologyFinOps(st, business);
+      if (fin.totalMonthlyCloudUsd <= monthlyBudgetCapUsd && fin.currentTotalMonthlyDragUsd < bestScore) {
+        bestScore = fin.currentTotalMonthlyDragUsd;
+        bestSolution = {
+          activeRegionIds: [...chosen],
+          leaderRegionId: leader,
+          spacetime: st,
+          finops: fin,
+        };
+      }
+    }
+  }
+
+  if (!bestSolution) {
+    const fallbackIds = ['us-east-1', 'eu-west-1', 'eu-central-1'];
+    const st = solveGlobalSpacetime({
+      activeRegionIds: fallbackIds,
+      leaderRegionId: 'eu-west-1',
+      consensusModeId,
+      mediumId,
+      transportId,
+      clockUncertaintyEpsilonMs,
+      severedCableIds,
+      leoFallbackEnabled,
+    });
+    bestSolution = {
+      activeRegionIds: fallbackIds,
+      leaderRegionId: 'eu-west-1',
+      spacetime: st,
+      finops: evaluateTopologyFinOps(st, business),
+    };
+  }
+
+  return bestSolution;
+}
+
+function formatUsdCompact(n) {
+  if (!Number.isFinite(n)) return '∞';
+  const sign = n < 0 ? '-' : '';
+  const abs = Math.abs(n);
+  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
+  if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(1)}k`;
+  return `${sign}$${Math.round(abs)}`;
+}
+
+// ===== presets.js =====
+/**
+ * LightCone Cloud — Curated Real-World Global Architecture & Subsea Chaos Presets
+ */
+
+const PRESETS = [
+  {
+    id: 'spanner-global-5',
+    name: 'Global TrueTime Ledger',
+    shortName: 'TrueTime 5-Node',
+    badge: 'Paxos + 2ε',
+    description:
+      '5-region Google Spanner / CockroachDB topology spanning Virginia, London, Frankfurt, Mumbai & Tokyo with GPS+Atomic TrueTime (ε = 2.5 ms).',
+    activeRegionIds: ['us-east-1', 'eu-west-2', 'eu-central-1', 'ap-south-1', 'ap-northeast-1'],
+    leaderRegionId: 'eu-west-2',
+    consensusModeId: 'SPANNER_TRUETIME',
+    mediumId: 'SMF28_SILICA',
+    transportId: 'QUIC_0RTT',
+    clockUncertaintyEpsilonMs: 2.5,
+    severedCableIds: [],
+    leoFallbackEnabled: false,
+    cameraLon: 18,
+    cameraLat: 22,
+  },
+  {
+    id: 'red-sea-cable-cut',
+    name: '2024 Red Sea Triple Cable Cut',
+    shortName: 'Red Sea Cut ⚡',
+    badge: 'BGP Failover',
+    description:
+      'Simulates the Bab-el-Mandeb Strait severing of SEA-ME-WE-6 & PEACE cables: watch Europe↔Asia traffic dynamically reroute around Cape of Good Hope via 2Africa!',
+    activeRegionIds: ['eu-central-1', 'eu-south-1', 'ap-south-1', 'ap-southeast-1', 'us-east-1'],
+    leaderRegionId: 'eu-south-1',
+    consensusModeId: 'RAFT_QUORUM',
+    mediumId: 'SMF28_SILICA',
+    transportId: 'TLS13_1RTT',
+    clockUncertaintyEpsilonMs: 8.0,
+    severedCableIds: ['seamewe6-redsea', 'peace-redsea'],
+    leoFallbackEnabled: false,
+    cameraLon: 36,
+    cameraLat: 10,
+  },
+  {
+    id: 'hft-hollow-core',
+    name: 'HFT Hollow-Core Arbitrage',
+    shortName: 'Hollow-Core HFT',
+    badge: '0.997c Fiber',
+    description:
+      'Ultra-low-latency New York/Virginia ↔ London ↔ Stockholm ↔ Tokyo trading ring running air-guided Hollow-Core Photonic Crystal Fiber (31% faster than silica glass).',
+    activeRegionIds: ['us-east-1', 'eu-west-2', 'eu-north-1', 'ap-northeast-1'],
+    leaderRegionId: 'eu-north-1',
+    consensusModeId: 'RAFT_QUORUM',
+    mediumId: 'HOLLOW_CORE_PCF',
+    transportId: 'QUIC_0RTT',
+    clockUncertaintyEpsilonMs: 0.8,
+    severedCableIds: [],
+    leoFallbackEnabled: false,
+    cameraLon: 12,
+    cameraLat: 48,
+  },
+  {
+    id: 'llm-kv-global',
+    name: 'Global LLM Edge KV-Mesh',
+    shortName: 'LLM Edge Mesh',
+    badge: 'TTFT Router',
+    description:
+      '7-region speculative LLM inference mesh routing user prompts over QUIC 0-RTT to regional H100 clusters for sub-85 ms global Time-To-First-Token.',
+    activeRegionIds: [
+      'us-east-1',
+      'us-west-2',
+      'sa-east-1',
+      'eu-central-1',
+      'ap-south-1',
+      'ap-southeast-1',
+      'ap-northeast-1',
+    ],
+    leaderRegionId: 'us-east-1',
+    consensusModeId: 'LLM_KV_ROUTER',
+    mediumId: 'SMF28_SILICA',
+    transportId: 'QUIC_0RTT',
+    clockUncertaintyEpsilonMs: 4.0,
+    severedCableIds: [],
+    leoFallbackEnabled: true,
+    cameraLon: -32,
+    cameraLat: 18,
+  },
+  {
+    id: 'us-east-monolith',
+    name: 'US-East Monolith Bottleneck',
+    shortName: 'us-east-1 Only',
+    badge: '$2.4M/yr Bleed',
+    description:
+      'The classic startup trap: a single us-east-1 database + TCP/TLS 1.2 serving global users — exposing $200k+/mo in speed-of-light checkout conversion loss.',
+    activeRegionIds: ['us-east-1'],
+    leaderRegionId: 'us-east-1',
+    consensusModeId: 'RAFT_QUORUM',
+    mediumId: 'SMF28_SILICA',
+    transportId: 'MTLS_LEGACY',
+    clockUncertaintyEpsilonMs: 12.0,
+    severedCableIds: [],
+    leoFallbackEnabled: false,
+    cameraLon: -55,
+    cameraLat: 26,
+  },
+];
+
+function getPresetById(id) {
+  return PRESETS.find((p) => p.id === id) || PRESETS[0];
+}
+
+// ===== challenges.js =====
+/**
+ * LightCone Cloud — 5 Scored Distributed Systems & Subsea Chaos Engineering Missions
+ */
+
+const MISSIONS = [
+  {
+    id: 'm1-monolith-escape',
+    number: 1,
+    title: 'Escape the US-East Speed-of-Light Trap',
+    presetId: 'us-east-monolith',
+    goalSummary: 'Bring Global P95 Read < 125 ms & Write < 260 ms under $14k/mo Cloud Spend.',
+    hint: 'Upgrade transport to QUIC 0-RTT, switch to TrueTime or Edge-local reads, and add EU + APAC replicas.',
+    evaluate(spacetime, finops) {
+      const readOk = spacetime.readStats.p95Ms < 125;
+      const writeOk = spacetime.writeStats.p95Ms < 260;
+      const budgetOk = finops.totalMonthlyCloudUsd <= 14_000;
+      const quorumOk = spacetime.hasQuorum && spacetime.activeRegionIds.length >= 3;
+      const score = Math.round(
+        (readOk ? 30 : Math.max(0, 30 - (spacetime.readStats.p95Ms - 125) * 0.15)) +
+          (writeOk ? 30 : Math.max(0, 30 - (spacetime.writeStats.p95Ms - 260) * 0.1)) +
+          (budgetOk ? 20 : 5) +
+          (quorumOk ? 20 : 0)
+      );
+      return {
+        passed: readOk && writeOk && budgetOk && quorumOk,
+        score: Math.max(0, Math.min(100, score)),
+        checks: [
+          { label: 'Global Read P95 < 125 ms', ok: readOk, actual: `${spacetime.readStats.p95Ms.toFixed(1)} ms` },
+          { label: 'Global Write P95 < 260 ms', ok: writeOk, actual: `${spacetime.writeStats.p95Ms.toFixed(1)} ms` },
+          { label: '3+ Region Quorum Active', ok: quorumOk, actual: `${spacetime.activeRegionIds.length} nodes` },
+          { label: 'Cloud Spend ≤ $14.0k/mo', ok: budgetOk, actual: `$${(finops.totalMonthlyCloudUsd / 1000).toFixed(1)}k/mo` },
+        ],
+      };
+    },
+  },
+  {
+    id: 'm2-red-sea-survival',
+    number: 2,
+    title: 'Survive the Red Sea Bab-el-Mandeb Cable Cut',
+    presetId: 'red-sea-cable-cut',
+    goalSummary: 'With BOTH Red Sea cables severed, achieve Read P95 < 115 ms & Write Commit < 145 ms.',
+    hint: 'Keep SEA-ME-WE-6 & PEACE severed! Enable TrueTime local reads, QUIC 0-RTT, or LEO Laser fallback / strategic leader shift.',
+    evaluate(spacetime, finops, severedCableIds) {
+      const cablesStillCut =
+        severedCableIds.has('seamewe6-redsea') && severedCableIds.has('peace-redsea');
+      const readOk = spacetime.readStats.p95Ms < 115;
+      const commitOk = spacetime.coordinatorCommitMs < 145;
+      const availOk = spacetime.readStats.availabilityPct >= 99.9 && spacetime.hasQuorum;
+      const score = Math.round(
+        (cablesStillCut ? 25 : 0) +
+          (readOk ? 25 : Math.max(0, 25 - (spacetime.readStats.p95Ms - 115) * 0.2)) +
+          (commitOk ? 25 : Math.max(0, 25 - (spacetime.coordinatorCommitMs - 145) * 0.25)) +
+          (availOk ? 25 : 0)
+      );
+      return {
+        passed: cablesStillCut && readOk && commitOk && availOk,
+        score: Math.max(0, Math.min(100, score)),
+        checks: [
+          { label: 'Red Sea Cables Remain Severed', ok: cablesStillCut, actual: cablesStillCut ? '2 Cut' : 'Healed (Invalid)' },
+          { label: 'Global Read P95 < 115 ms', ok: readOk, actual: `${spacetime.readStats.p95Ms.toFixed(1)} ms` },
+          { label: 'Quorum Commit < 145 ms', ok: commitOk, actual: `${spacetime.coordinatorCommitMs.toFixed(1)} ms` },
+          { label: '100% Global Reachability', ok: availOk, actual: `${spacetime.readStats.availabilityPct.toFixed(1)}%` },
+        ],
+      };
+    },
+  },
+  {
+    id: 'm3-truetime-causality',
+    number: 3,
+    title: 'Zero Split-Brain Under 15 ms Clock Drift',
+    presetId: 'llm-kv-global',
+    goalSummary: 'Eliminate causal split-brain (0.0 ms anomaly window) across ≥ 5 regions even at ε ≥ 10 ms.',
+    hint: 'Async CRDTs and unguarded clocks allow split-brain inside the light cone. Engage Spanner TrueTime (2ε wait) across 5+ regions!',
+    evaluate(spacetime) {
+      const epsOk = spacetime.clockUncertaintyEpsilonMs >= 10;
+      const zeroAnomaly = spacetime.causalAnomalyWindowMs === 0;
+      const fiveNodes = spacetime.activeRegionIds.length >= 5 && spacetime.hasQuorum;
+      const readFast = spacetime.readStats.p95Ms < 120;
+      const score =
+        (epsOk ? 25 : 0) + (zeroAnomaly ? 35 : 0) + (fiveNodes ? 20 : 0) + (readFast ? 20 : 0);
+      return {
+        passed: epsOk && zeroAnomaly && fiveNodes && readFast,
+        score,
+        checks: [
+          { label: 'Clock Skew Stress ε ≥ 10 ms', ok: epsOk, actual: `±${spacetime.clockUncertaintyEpsilonMs.toFixed(1)} ms` },
+          { label: 'Causal Split-Brain Window = 0 ms', ok: zeroAnomaly, actual: `${spacetime.causalAnomalyWindowMs.toFixed(1)} ms` },
+          { label: '≥ 5 Active Quorum Regions', ok: fiveNodes, actual: `${spacetime.activeRegionIds.length} regions` },
+          { label: 'Snapshot Read P95 < 120 ms', ok: readFast, actual: `${spacetime.readStats.p95Ms.toFixed(1)} ms` },
+        ],
+      };
+    },
+  },
+  {
+    id: 'm4-polar-arbitrage',
+    number: 4,
+    title: 'London ↔ Tokyo Relativistic Arbitrage',
+    presetId: 'spanner-global-5',
+    goalSummary: 'Cut London (eu-west-2) ↔ Tokyo (ap-northeast-1) RTT below 120 ms.',
+    hint: 'Standard silica routing via Suez is >220 ms. Route via Stockholm Polar Express with Hollow-Core Photonic Fiber or LEO Laser Mesh!',
+    evaluate(spacetime) {
+      const route = spacetime.routing['eu-west-2']?.['ap-northeast-1'];
+      const rtt = route?.rttMs ?? Infinity;
+      const speedOk = rtt < 120;
+      const bothActive =
+        spacetime.activeRegionIds.includes('eu-west-2') &&
+        spacetime.activeRegionIds.includes('ap-northeast-1');
+      const quorumOk = spacetime.hasQuorum;
+      const score = Math.round(
+        (speedOk ? 60 : Math.max(0, 60 - (rtt - 120) * 0.5)) +
+          (bothActive ? 20 : 0) +
+          (quorumOk ? 20 : 0)
+      );
+      return {
+        passed: speedOk && bothActive && quorumOk,
+        score: Math.max(0, Math.min(100, score)),
+        checks: [
+          { label: 'London ↔ Tokyo RTT < 120 ms', ok: speedOk, actual: Number.isFinite(rtt) ? `${rtt.toFixed(1)} ms` : '∞' },
+          { label: 'London & Tokyo Both Active', ok: bothActive, actual: bothActive ? 'Active' : 'Missing' },
+          { label: 'Cluster Quorum Healthy', ok: quorumOk, actual: quorumOk ? 'Locked' : 'Broken' },
+        ],
+      };
+    },
+  },
+  {
+    id: 'm5-finops-grandmaster',
+    number: 5,
+    title: 'FinOps Grandmaster: +$1.8M/yr Net Value',
+    presetId: 'us-east-monolith',
+    goalSummary: 'Achieve ≥ +$1.80M/yr Net Annual ROI vs single-region baseline while keeping Cloud Spend ≤ $13.5k/mo.',
+    hint: 'Use ✦ Auto-Optimize Topology or place 5 strategic TrueTime / Edge nodes across NA, EU, and APAC on SMF-28 + QUIC 0-RTT.',
+    evaluate(spacetime, finops) {
+      const roiOk = finops.netAnnualRoiUsd >= 1_800_000;
+      const capOk = finops.totalMonthlyCloudUsd <= 13_500;
+      const slaOk = finops.readSlaMet && finops.writeSlaMet;
+      const score = Math.round(
+        (roiOk ? 45 : Math.max(0, (finops.netAnnualRoiUsd / 1_800_000) * 45)) +
+          (capOk ? 30 : 5) +
+          (slaOk ? 25 : 0)
+      );
+      return {
+        passed: roiOk && capOk && slaOk,
+        score: Math.max(0, Math.min(100, score)),
+        checks: [
+          { label: 'Net Annual ROI ≥ +$1.80M/yr', ok: roiOk, actual: `$${(finops.netAnnualRoiUsd / 1e6).toFixed(2)}M/yr` },
+          { label: 'Monthly Cloud ≤ $13.5k/mo', ok: capOk, actual: `$${(finops.totalMonthlyCloudUsd / 1000).toFixed(1)}k/mo` },
+          { label: 'Read & Write SLAs Both Green', ok: slaOk, actual: slaOk ? 'PASS' : 'BREACH' },
+        ],
+      };
+    },
+  },
+];
+
+// ===== sonification.js =====
+/**
+ * LightCone Cloud — Web Audio DWDM Optical Carrier & Quorum Wavefront Sonification
+ * Lets engineers literally HEAR the speed of light around Planet Earth:
+ * each replica emits a crystalline optical carrier ping at its real millisecond RTT delay
+ * (scaled 3.2× so a 100ms transoceanic RTT spans a perceptible 320ms stereo cadence),
+ * culminating in a warm harmonic chord at the exact Quorum Commit Horizon!
+ */
+
+class OpticalSonarSynth {
+  constructor() {
+    this.ctx = null;
+    this.enabled = false;
+  }
+
+  ensureContext() {
+    if (typeof window === 'undefined') return null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!this.ctx) {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  toggle() {
+    this.enabled = !this.enabled;
+    if (this.enabled) {
+      this.ensureContext();
+      this.playConfirmChime();
+    }
+    return this.enabled;
+  }
+
+  playConfirmChime() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this._ping(now, 587.33, 0.08, 0.05, 0);
+    this._ping(now + 0.07, 880.0, 0.12, 0.05, 0);
+  }
+
+  /**
+   * Auditions a full distributed write quorum across Earth's optical cables!
+   */
+  playQuorumWavefront(spacetime) {
+    if (!this.enabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + 0.015;
+    const TIME_STRETCH = 0.0034; // 100 ms physical RTT -> 0.34 s perceptible acoustic delay
+    const scaleNotes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+
+    // Origin dispatch pulse
+    this._ping(now, 440, 0.09, 0.06, 0);
+
+    spacetime.replicaWavefronts.forEach((wf, idx) => {
+      if (!wf.reachable || !Number.isFinite(wf.ackReturnMs)) return;
+      const delaySec = Math.min(1.6, wf.ackReturnMs * TIME_STRETCH);
+      const freq = scaleNotes[idx % scaleNotes.length];
+      const pan = Math.max(-0.85, Math.min(0.85, (idx % 2 === 0 ? -1 : 1) * 0.45));
+      this._ping(now + delaySec, freq, 0.11, 0.045, pan);
+    });
+
+    if (spacetime.hasQuorum && Number.isFinite(spacetime.coordinatorCommitMs)) {
+      const commitSec = Math.min(1.7, spacetime.coordinatorCommitMs * TIME_STRETCH);
+      // Warm major-9th Quorum Lock Chord
+      this._ping(now + commitSec, 523.25, 0.24, 0.055, -0.25);
+      this._ping(now + commitSec, 659.25, 0.24, 0.05, 0.25);
+      this._ping(now + commitSec, 783.99, 0.28, 0.05, 0);
+    } else {
+      // Dissonant quorum-lost warning
+      this._ping(now + 0.25, 233.08, 0.32, 0.07, 0, 'sawtooth');
+      this._ping(now + 0.31, 220.0, 0.35, 0.07, 0, 'sawtooth');
+    }
+  }
+
+  playCableSeverSnap() {
+    if (!this.enabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this._ping(now, 190, 0.14, 0.08, 0, 'triangle');
+    this._ping(now + 0.03, 132, 0.18, 0.07, 0, 'sawtooth');
+  }
+
+  _ping(when, freqHz, durationSec, gainPeak, panVal = 0, type = 'sine') {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqHz, when);
+
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(gainPeak, when + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + durationSec);
+
+    if (typeof ctx.createStereoPanner === 'function') {
+      const panner = ctx.createStereoPanner();
+      panner.pan.setValueAtTime(panVal, when);
+      osc.connect(gain);
+      gain.connect(panner);
+      panner.connect(ctx.destination);
+    } else {
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+    }
+
+    osc.start(when);
+    osc.stop(when + durationSec + 0.02);
+  }
+}
+
+// ===== export-io.js =====
+/**
+ * LightCone Cloud — Production Developer Deliverables & Architecture Poster Exporter
+ * Generates 100% offline:
+ *   1. Multi-Region Terraform HCL (main.tf)
+ *   2. CockroachDB / Spanner Multi-Region Survival SQL (topology.sql)
+ *   3. Lossless Topology Blueprint JSON (import/export roundtrip)
+ *   4. 1600x1000 Vector SVG Global Fiber & Minkowski Spacetime Engineering Poster
+ */
+
+
+
+function escXml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function generateTerraformHcl(spacetime, finops, severedCableIds = new Set()) {
+  const severed = Array.from(severedCableIds);
+  const lines = [
+    `# ============================================================================`,
+    `# LightCone Cloud — Generated Multi-Region Consensus & Optical Edge Terraform`,
+    `# Consensus: ${spacetime.consensusMode.label} | Medium: ${spacetime.medium.label}`,
+    `# Quorum Commit: ${Number.isFinite(spacetime.coordinatorCommitMs) ? spacetime.coordinatorCommitMs.toFixed(1) + ' ms' : 'UNREACHABLE'} | Read P95: ${Number.isFinite(spacetime.readStats.p95Ms) ? spacetime.readStats.p95Ms.toFixed(1) + ' ms' : 'INF'}`,
+    `# Est. Cloud Spend: $${finops.totalMonthlyCloudUsd.toLocaleString()}/mo | Net Annual Value: ${formatUsdCompact(finops.netAnnualRoiUsd)}/yr`,
+    ...(severed.length ? [`# Chaos Verified Against Severed Cables: ${severed.join(', ')}`] : []),
+    `# ============================================================================`,
+    ``,
+    `terraform {`,
+    `  required_version = ">= 1.6.0"`,
+    `  required_providers {`,
+    `    aws = {`,
+    `      source  = "hashicorp/aws"`,
+    `      version = "~> 5.60"`,
+    `    }`,
+    `  }`,
+    `}`,
+    ``,
+  ];
+
+  for (const regId of spacetime.activeRegionIds) {
+    const alias = regId.replace(/-/g, '_');
+    lines.push(
+      `provider "aws" {`,
+      `  alias  = "${alias}"`,
+      `  region = "${regId}" # ${REGION_MAP[regId]?.city || regId}`,
+      `}`,
+      ``
+    );
+  }
+
+  lines.push(
+    `locals {`,
+    `  consensus_mode           = "${spacetime.consensusMode.id}"`,
+    `  coordinator_leader       = "${spacetime.leaderRegionId}"`,
+    `  quorum_required_acks     = ${spacetime.requiredAcks}`,
+    `  truetime_epsilon_ms      = ${spacetime.clockUncertaintyEpsilonMs.toFixed(1)}`,
+    `  transport_profile        = "${spacetime.transport.id}"`,
+    `  active_regions           = [${spacetime.activeRegionIds.map((r) => `"${r}"`).join(', ')}]`,
+    `}`,
+    ``,
+    `resource "aws_globalaccelerator_accelerator" "lightcone_anycast" {`,
+    `  name            = "lightcone-global-quorum-ingress"`,
+    `  ip_address_type = "DUAL_STACK"`,
+    `  enabled         = true`,
+    `}`,
+    ``
+  );
+
+  for (const wf of spacetime.replicaWavefronts) {
+    const alias = wf.regionId.replace(/-/g, '_');
+    lines.push(
+      `module "consensus_node_${alias}" {`,
+      `  source    = "./modules/consensus-replica"`,
+      `  providers = { aws = aws.${alias} }`,
+      ``,
+      `  region_code         = "${wf.regionId}"`,
+      `  role                = "${wf.isLeader ? 'COORDINATOR_LEADER' : 'VOTING_REPLICA'}"`,
+      `  expected_leader_rtt = ${Number.isFinite(wf.ackReturnMs) ? wf.ackReturnMs.toFixed(2) : -1}`,
+      `  quic_0rtt_enabled   = ${spacetime.transport.id === 'QUIC_0RTT'}`,
+      `  ptp_hardware_clock  = ${spacetime.consensusMode.trueTimeCommitWait}`,
+      `}`,
+      ``
+    );
+  }
+
+  return lines.join('\n');
+}
+
+function generateSpannerCockroachSql(spacetime) {
+  const leader = spacetime.leaderRegionId;
+  const followers = spacetime.activeRegionIds.filter((r) => r !== leader);
+  const surviveGoal =
+    spacetime.activeRegionIds.length >= 5
+      ? 'SURVIVE REGION FAILURE'
+      : 'SURVIVE ZONE FAILURE';
+
+  const lines = [
+    `-- LightCone Cloud — Multi-Region Consensus & Causal Consistency DDL`,
+    `-- Mode: ${spacetime.consensusMode.label} | Quorum: ${spacetime.requiredAcks}/${spacetime.totalReplicas} nodes`,
+    `-- Causal Split-Brain Window: ${spacetime.causalAnomalyWindowMs.toFixed(1)} ms`,
+    ``,
+    `ALTER DATABASE production_ledger PRIMARY REGION "${leader}";`,
+    ...followers.map((r) => `ALTER DATABASE production_ledger ADD REGION "${r}";`),
+    `ALTER DATABASE production_ledger ${surviveGoal};`,
+    ``,
+    `-- Table locality strategy derived from LightCone physics:`,
+    spacetime.consensusMode.localReadAllowed
+      ? `-- Bounded-staleness / TrueTime snapshot reads enabled for sub-50ms global P95:`
+      : `-- Strict leader-lease reads enforced for linearizable consistency:`,
+    `SET CLUSTER SETTING kv.closed_timestamp.target_duration = '${Math.max(5, Math.round(spacetime.clockUncertaintyEpsilonMs * 2))}ms';`,
+    ``,
+    `CREATE TABLE IF NOT EXISTS global_transactions (`,
+    `  tx_id UUID NOT NULL DEFAULT gen_random_uuid(),`,
+    `  origin_region STRING NOT NULL DEFAULT crdb_internal.locality_value('region'),`,
+    `  amount_cents INT8 NOT NULL,`,
+    `  committed_at TIMESTAMPTZ NOT NULL DEFAULT now(),`,
+    `  PRIMARY KEY (origin_region, tx_id)`,
+    `) LOCALITY ${spacetime.consensusMode.id === 'EDGE_CRDT_ASYNC' ? 'REGIONAL BY ROW AS origin_region' : 'GLOBAL'};`,
+  ];
+  return lines.join('\n');
+}
+
+function exportTopologyJson(state, spacetime, finops) {
+  return JSON.stringify(
+    {
+      schema: 'lightcone-cloud.topology.v1',
+      exportedAt: new Date().toISOString(),
+      config: {
+        activeRegionIds: [...spacetime.activeRegionIds],
+        leaderRegionId: spacetime.leaderRegionId,
+        consensusModeId: spacetime.consensusMode.id,
+        mediumId: spacetime.medium.id,
+        transportId: spacetime.transport.id,
+        clockUncertaintyEpsilonMs: spacetime.clockUncertaintyEpsilonMs,
+        severedCableIds: Array.from(state.severedCableIds || []),
+        leoFallbackEnabled: Boolean(state.leoFallbackEnabled),
+      },
+      telemetry: {
+        hasQuorum: spacetime.hasQuorum,
+        coordinatorCommitMs: spacetime.coordinatorCommitMs,
+        readP95Ms: spacetime.readStats.p95Ms,
+        writeP95Ms: spacetime.writeStats.p95Ms,
+        causalAnomalyWindowMs: spacetime.causalAnomalyWindowMs,
+        monthlyCloudUsd: finops.totalMonthlyCloudUsd,
+        netAnnualRoiUsd: finops.netAnnualRoiUsd,
+      },
+    },
+    null,
+    2
+  );
+}
+
+function parseTopologyJson(rawText) {
+  const parsed = JSON.parse(rawText);
+  if (!parsed || typeof parsed !== 'object' || !parsed.config) {
+    throw new Error('Invalid LightCone Cloud JSON: missing config object.');
+  }
+  const cfg = parsed.config;
+  if (!Array.isArray(cfg.activeRegionIds) || cfg.activeRegionIds.length === 0) {
+    throw new Error('Invalid LightCone Cloud JSON: activeRegionIds must be a non-empty array.');
+  }
+  const validRegions = cfg.activeRegionIds.filter((id) => Boolean(REGION_MAP[id]));
+  if (validRegions.length === 0) {
+    throw new Error('Invalid LightCone Cloud JSON: no recognized cloud region codes found.');
+  }
+  return {
+    activeRegionIds: validRegions,
+    leaderRegionId: validRegions.includes(cfg.leaderRegionId) ? cfg.leaderRegionId : validRegions[0],
+    consensusModeId: String(cfg.consensusModeId || 'SPANNER_TRUETIME'),
+    mediumId: String(cfg.mediumId || 'SMF28_SILICA'),
+    transportId: String(cfg.transportId || 'QUIC_0RTT'),
+    clockUncertaintyEpsilonMs: Math.max(0.2, Math.min(30, Number(cfg.clockUncertaintyEpsilonMs ?? 3.0))),
+    severedCableIds: Array.isArray(cfg.severedCableIds)
+      ? cfg.severedCableIds.filter((id) => Boolean(CABLE_MAP[id]))
+      : [],
+    leoFallbackEnabled: Boolean(cfg.leoFallbackEnabled),
+  };
+}
+
+/**
+ * Generates a self-contained 1600x1000 vector SVG Global Spacetime & Fiber Architecture Poster.
+ */
+function generateArchitectureSvgPoster(spacetime, finops, severedCableIds = new Set()) {
+  const W = 1600;
+  const H = 1000;
+  const severed = severedCableIds instanceof Set ? severedCableIds : new Set(severedCableIds);
+  const activeSet = new Set(spacetime.activeRegionIds);
+  const hotCableSet = new Set(spacetime.activeCableIds);
+
+  const mapX = 44;
+  const mapY = 128;
+  const mapW = 980;
+  const mapH = 540;
+
+  const project = (lat, lon) => {
+    const x = mapX + ((lon + 180) / 360) * mapW;
+    const y = mapY + ((90 - lat) / 180) * mapH;
+    return [x, y];
+  };
+
+  const xmlnsUrl = 'http' + '://www.w3.org/2000/svg';
+  const out = [
+    `<svg xmlns="${xmlnsUrl}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="LightCone Cloud Global Spacetime and Subsea Fiber Architecture Poster">`,
+    `<rect width="${W}" height="${H}" fill="#060911"/>`,
+    `<rect x="18" y="18" width="${W - 36}" height="${H - 36}" rx="14" fill="#0b111e" stroke="#1e2d47" stroke-width="1.5"/>`,
+    // Header
+    `<text x="44" y="64" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="700" letter-spacing="0.03em">LIGHTCONE CLOUD — GLOBAL RELATIVISTIC CONSENSUS &amp; SUBSEA FIBER BLUEPRINT</text>`,
+    `<text x="44" y="92" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="14">${escXml(spacetime.consensusMode.label)} · ${escXml(spacetime.medium.label)} · ${escXml(spacetime.transport.label)} · Clock Skew ±${spacetime.clockUncertaintyEpsilonMs.toFixed(1)} ms</text>`,
+    // World Map Frame
+    `<rect x="${mapX}" y="${mapY}" width="${mapW}" height="${mapH}" rx="10" fill="#070c17" stroke="#1e293b" stroke-width="1.2"/>`,
+  ];
+
+  // Landmasses
+  for (const poly of LANDMASS_POLYGONS) {
+    const pts = poly
+      .map(([lat, lon]) => {
+        const [x, y] = project(lat, lon);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(' ');
+    out.push(`<polygon points="${pts}" fill="#111a2c" stroke="#1f304d" stroke-width="1"/>`);
+  }
+
+  // Subsea Cables
+  for (const cable of SUBSEA_CABLES) {
+    const pts = computeCablePolylinePoints(cable);
+    const isCut = severed.has(cable.id);
+    const isHot = hotCableSet.has(cable.id);
+    const stroke = isCut ? '#f43f5e' : isHot ? '#10b981' : '#334155';
+    const width = isCut ? 2.2 : isHot ? 2.4 : 1.1;
+    const dash = isCut ? ' stroke-dasharray="6 5"' : '';
+    // Split segments that cross the antimeridian
+    for (let i = 1; i < pts.length; i++) {
+      if (Math.abs(pts[i][1] - pts[i - 1][1]) > 180) continue;
+      const [x1, y1] = project(pts[i - 1][0], pts[i - 1][1]);
+      const [x2, y2] = project(pts[i][0], pts[i][1]);
+      out.push(
+        `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${width}" stroke-opacity="${isHot || isCut ? 0.92 : 0.45}"${dash}/>`
+      );
+    }
+  }
+
+  // Regions
+  for (const reg of CLOUD_REGIONS) {
+    const [x, y] = project(reg.lat, reg.lon);
+    const isActive = activeSet.has(reg.id);
+    const isLeader = reg.id === spacetime.leaderRegionId;
+    const fill = isLeader ? '#facc15' : isActive ? '#10b981' : '#475569';
+    const r = isLeader ? 7.5 : isActive ? 5.8 : 3.2;
+    out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="#060911" stroke-width="1.5"/>`);
+    if (isActive) {
+      out.push(
+        `<text x="${(x + 10).toFixed(1)}" y="${(y + 4).toFixed(1)}" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11" font-weight="600">${escXml(reg.code)}</text>`
+      );
+    }
+  }
+
+  // Right KPI & FinOps Panel
+  const rx = 1052;
+  const rw = 504;
+  out.push(
+    `<rect x="${rx}" y="${mapY}" width="${rw}" height="${mapH}" rx="10" fill="#0d1526" stroke="#1e2d47" stroke-width="1.2"/>`,
+    `<text x="${rx + 24}" y="${mapY + 36}" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="13" font-weight="700" letter-spacing="0.06em">RELATIVISTIC TELEMETRY &amp; FINOPS SCORECARD</text>`
+  );
+
+  const kpis = [
+    ['Quorum Commit Horizon', Number.isFinite(spacetime.coordinatorCommitMs) ? `${spacetime.coordinatorCommitMs.toFixed(1)} ms (${spacetime.requiredAcks}/${spacetime.totalReplicas} acks)` : 'QUORUM LOST'],
+    ['Global Read P50 / P95', Number.isFinite(spacetime.readStats.p95Ms) ? `${spacetime.readStats.p50Ms.toFixed(1)} ms / ${spacetime.readStats.p95Ms.toFixed(1)} ms` : 'UNREACHABLE'],
+    ['Global Write P50 / P95', Number.isFinite(spacetime.writeStats.p95Ms) ? `${spacetime.writeStats.p50Ms.toFixed(1)} ms / ${spacetime.writeStats.p95Ms.toFixed(1)} ms` : 'UNREACHABLE'],
+    ['Causal Split-Brain Window', `${spacetime.causalAnomalyWindowMs.toFixed(1)} ms ${spacetime.causalAnomalyWindowMs === 0 ? '(STRICT EXTERNAL CONSISTENCY)' : '(STALE-ORDER RISK)'}`],
+    ['Monthly Multi-Region Spend', `$${finops.totalMonthlyCloudUsd.toLocaleString()}/mo (Compute $${finops.replicaComputeUsd.toLocaleString()} + Egress $${finops.egressUsd.toLocaleString()})`],
+    ['Latency Conversion Bleed', `$${finops.monthlyLatencyBleedUsd.toLocaleString()}/mo ($12M GMV Elasticity)`],
+    ['Net Annual ROI vs Monolith', `${finops.netAnnualRoiUsd >= 0 ? '+' : ''}${formatUsdCompact(finops.netAnnualRoiUsd)}/yr`],
+    ['Grid Carbon Intensity', `${finops.avgCarbonGPerKwh} gCO2/kWh average`],
+  ];
+
+  kpis.forEach(([label, val], idx) => {
+    const ky = mapY + 74 + idx * 56;
+    out.push(
+      `<text x="${rx + 24}" y="${ky}" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">${escXml(label)}</text>`,
+      `<text x="${rx + 24}" y="${ky + 21}" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="15" font-weight="700">${escXml(val)}</text>`
+    );
+  });
+
+  // Bottom Minkowski Spacetime Light-Cone Strip
+  const my = 694;
+  const mh = 262;
+  const mw = W - 88;
+  out.push(
+    `<rect x="44" y="${my}" width="${mw}" height="${mh}" rx="10" fill="#070c17" stroke="#1e293b" stroke-width="1.2"/>`,
+    `<text x="68" y="${my + 30}" fill="#10b981" font-family="ui-monospace, monospace" font-size="13" font-weight="700">MINKOWSKI SPACETIME LIGHT-CONE DIAGRAM (x km from Coordinator ${escXml(spacetime.leaderRegionId)} vs Time t ms)</text>`
+  );
+
+  const mk = spacetime.minkowskiEvents;
+  const cx = 44 + mw * 0.5;
+  const plotTop = my + 52;
+  const plotBot = my + mh - 28;
+  const plotH = plotBot - plotTop;
+  const xScale = (mw * 0.44) / Math.max(1, mk.maxAbsXKm);
+  const yOfT = (t) => plotBot - Math.min(1, Math.max(0, t / mk.maxTimeMs)) * plotH;
+
+  // Light cone boundary from (cx, plotBot) expanding upward
+  const coneReachX = spacetime.medium.velocityKmPerMs * mk.maxTimeMs * xScale;
+  out.push(
+    `<polygon points="${cx.toFixed(1)},${plotBot} ${(cx - Math.min(mw * 0.45, coneReachX)).toFixed(1)},${plotTop} ${(cx + Math.min(mw * 0.45, coneReachX)).toFixed(1)},${plotTop}" fill="#10b981" fill-opacity="0.08" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.2"/>`
+  );
+
+  for (const wl of mk.worldlines) {
+    const wx = cx + wl.xKm * xScale;
+    const color = wl.isLeader ? '#facc15' : wl.inQuorum ? '#38bdf8' : '#64748b';
+    out.push(
+      `<line x1="${wx.toFixed(1)}" y1="${plotBot}" x2="${wx.toFixed(1)}" y2="${plotTop}" stroke="${color}" stroke-width="1.4" stroke-dasharray="3 3"/>`,
+      `<text x="${wx.toFixed(1)}" y="${plotBot + 16}" text-anchor="middle" fill="${color}" font-family="ui-monospace, monospace" font-size="11">${escXml(wl.regionId)}</text>`
+    );
+    if (wl.reachable && !wl.isLeader && Number.isFinite(wl.tArriveMs)) {
+      const ya = yOfT(wl.tArriveMs);
+      const yr = yOfT(wl.tAckLeaderMs);
+      out.push(
+        `<line x1="${cx.toFixed(1)}" y1="${plotBot}" x2="${wx.toFixed(1)}" y2="${ya.toFixed(1)}" stroke="#10b981" stroke-width="1.8"/>`,
+        `<line x1="${wx.toFixed(1)}" y1="${ya.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yr.toFixed(1)}" stroke="#38bdf8" stroke-width="1.6"/>`
+      );
+    }
+  }
+
+  if (Number.isFinite(mk.commitTimeMs)) {
+    const yc = yOfT(mk.commitTimeMs);
+    out.push(
+      `<line x1="68" y1="${yc.toFixed(1)}" x2="${44 + mw - 24}" y2="${yc.toFixed(1)}" stroke="#facc15" stroke-width="1.8" stroke-dasharray="8 4"/>`,
+      `<text x="76" y="${(yc - 6).toFixed(1)}" fill="#facc15" font-family="ui-monospace, monospace" font-size="12" font-weight="700">QUORUM COMMIT HORIZON t = ${mk.commitTimeMs.toFixed(1)} ms</text>`
+    );
+  }
+
+  out.push(`</svg>`);
+  return out.join('\n');
+}
+
+// ===== renderer.js =====
+/**
+ * LightCone Cloud — 3D Planet Subsea Fiber, Relativistic Wavefront & Minkowski Spacetime Renderer
+ */
+
+
+const RENDER_DEG2RAD = Math.PI / 180;
+
+/**
+ * Converts spherical (latDeg, lonDeg, radiusScale) to 3D Cartesian (x, y, z)
+ */
+function latLonToVec3(latDeg, lonDeg, rScale = 1.0) {
+  const lat = latDeg * RENDER_DEG2RAD;
+  const lon = lonDeg * RENDER_DEG2RAD;
+  const cosLat = Math.cos(lat);
+  return {
+    x: rScale * cosLat * Math.sin(lon),
+    y: rScale * Math.sin(lat),
+    z: rScale * cosLat * Math.cos(lon),
+  };
+}
+
+/**
+ * Rotates a 3D point by camera yaw (-camLon) and pitch (-camLat) and projects orthographically + subtle perspective.
+ */
+function projectPoint3D(pt, camLatDeg, camLonDeg, cx, cy, globeRadiusPx) {
+  const yaw = -camLonDeg * RENDER_DEG2RAD;
+  const pitch = camLatDeg * RENDER_DEG2RAD;
+
+  const cosY = Math.cos(yaw);
+  const sinY = Math.sin(yaw);
+  const x1 = pt.x * cosY + pt.z * sinY;
+  const z1 = -pt.x * sinY + pt.z * cosY;
+  const y1 = pt.y;
+
+  const cosP = Math.cos(pitch);
+  const sinP = Math.sin(pitch);
+  const y2 = y1 * cosP - z1 * sinP;
+  const z2 = y1 * sinP + z1 * cosP;
+
+  // Subtle perspective enhancement while preserving clean spherical silhouette
+  const persp = 1 / (1 - z2 * 0.14);
+  return {
+    sx: cx + x1 * globeRadiusPx * persp,
+    sy: cy - y2 * globeRadiusPx * persp,
+    depth: z2,
+    visible: z2 >= -0.06,
+  };
+}
+
+/**
+ * Densifies a polyline of [lat, lon] waypoints via spherical linear interpolation (SLERP)
+ * so cables hug the 3D sphere smoothly without chord clipping through Earth's crust.
+ */
+function densifyCableArc(waypoints, maxStepDeg = 4.0, rScale = 1.004) {
+  const pts3d = [];
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    const [lat1, lon1] = waypoints[i];
+    const [lat2, lon2] = waypoints[i + 1];
+    const v1 = latLonToVec3(lat1, lon1, 1);
+    const v2 = latLonToVec3(lat2, lon2, 1);
+    const dot = Math.max(-1, Math.min(1, v1.x * v2.x + v1.y * v2.y + v1.z * v2.z));
+    const omega = Math.acos(dot);
+    const steps = Math.max(2, Math.ceil((omega / RENDER_DEG2RAD) / maxStepDeg));
+    const sinOmega = Math.sin(omega);
+
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      let x;
+      let y;
+      let z;
+      if (sinOmega < 1e-5) {
+        x = v1.x + (v2.x - v1.x) * t;
+        y = v1.y + (v2.y - v1.y) * t;
+        z = v1.z + (v2.z - v1.z) * t;
+      } else {
+        const a = Math.sin((1 - t) * omega) / sinOmega;
+        const b = Math.sin(t * omega) / sinOmega;
+        x = a * v1.x + b * v2.x;
+        y = a * v1.y + b * v2.y;
+        z = a * v1.z + b * v2.z;
+      }
+      const len = Math.hypot(x, y, z) || 1;
+      pts3d.push({ x: (x / len) * rScale, y: (y / len) * rScale, z: (z / len) * rScale });
+    }
+  }
+  const last = waypoints[waypoints.length - 1];
+  pts3d.push(latLonToVec3(last[0], last[1], rScale));
+  return pts3d;
+}
+
+class LightConeGlobeRenderer {
+  constructor(canvas, minkowskiCanvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.minkowskiCanvas = minkowskiCanvas;
+    this.mCtx = minkowskiCanvas ? minkowskiCanvas.getContext('2d') : null;
+
+    this.width = 1280;
+    this.height = 800;
+    this.dpr = 1;
+
+    // Precompute densified 3D cable splines
+    this.cableSplines = new Map();
+    for (const cable of SUBSEA_CABLES) {
+      const raw = computeCablePolylinePoints(cable);
+      this.cableSplines.set(cable.id, densifyCableArc(raw, 3.5, cable.isSubsea ? 1.004 : 1.006));
+    }
+
+    // Precompute deterministic starfield
+    this.stars = [];
+    let seed = 42197;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (let i = 0; i < 160; i++) {
+      this.stars.push({
+        nx: rand(),
+        ny: rand(),
+        r: 0.5 + rand() * 1.25,
+        alpha: 0.14 + rand() * 0.45,
+      });
+    }
+
+    // Hit-test cache updated each frame
+    this.screenRegions = [];
+    this.screenCables = [];
+  }
+
+  resize() {
+    if (typeof window === 'undefined') return;
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    const rect = this.canvas.getBoundingClientRect();
+    this.width = Math.max(320, Math.floor(rect.width));
+    this.height = Math.max(320, Math.floor(rect.height));
+    this.canvas.width = Math.floor(this.width * this.dpr);
+    this.canvas.height = Math.floor(this.height * this.dpr);
+
+    if (this.minkowskiCanvas) {
+      const mRect = this.minkowskiCanvas.getBoundingClientRect();
+      if (mRect.width > 10 && mRect.height > 10) {
+        this.minkowskiCanvas.width = Math.floor(mRect.width * this.dpr);
+        this.minkowskiCanvas.height = Math.floor(mRect.height * this.dpr);
+      }
+    }
+  }
+
+  render(state, spacetime, nowSec) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const W = this.width;
+    const H = this.height;
+
+    ctx.save();
+    ctx.scale(this.dpr, this.dpr);
+
+    // 1. Deep Obsidian Space Backdrop
+    const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.48, 40, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+    bgGrad.addColorStop(0, '#0c1527');
+    bgGrad.addColorStop(0.55, '#070b14');
+    bgGrad.addColorStop(1, '#04060c');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    for (const st of this.stars) {
+      const twinkle = 0.78 + 0.22 * Math.sin(nowSec * 1.4 + st.nx * 30);
+      ctx.fillStyle = `rgba(203, 213, 225, ${(st.alpha * twinkle).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(st.nx * W, st.ny * H, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const cx = W * (W > 1100 ? 0.49 : 0.5);
+    const cy = H * 0.50;
+    const baseR = Math.min(W, H) * 0.36 * state.cameraZoom;
+    const camLat = state.cameraLat;
+    const camLon = state.cameraLon;
+
+    // 2. Atmospheric Limb Halo
+    const halo = ctx.createRadialGradient(cx, cy, baseR * 0.88, cx, cy, baseR * 1.18);
+    halo.addColorStop(0, 'rgba(16, 185, 129, 0.0)');
+    halo.addColorStop(0.55, 'rgba(56, 189, 248, 0.13)');
+    halo.addColorStop(0.82, 'rgba(16, 185, 129, 0.06)');
+    halo.addColorStop(1, 'rgba(7, 11, 20, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, baseR * 1.18, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. Planetary Ocean Sphere
+    const sphereGrad = ctx.createRadialGradient(
+      cx - baseR * 0.28,
+      cy - baseR * 0.3,
+      baseR * 0.08,
+      cx,
+      cy,
+      baseR
+    );
+    sphereGrad.addColorStop(0, '#132038');
+    sphereGrad.addColorStop(0.62, '#0a1222');
+    sphereGrad.addColorStop(1, '#050913');
+    ctx.fillStyle = sphereGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    // Clip inner spherical surface features cleanly to planet silhouette
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
+    ctx.clip();
+
+    // 4. Subtle Spherical Lat/Lon Graticules (Front Hemisphere)
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+    ctx.lineWidth = 0.8;
+    for (let lat = -60; lat <= 60; lat += 30) {
+      ctx.beginPath();
+      let started = false;
+      for (let lon = -180; lon <= 180; lon += 6) {
+        const p = projectPoint3D(latLonToVec3(lat, lon, 1), camLat, camLon, cx, cy, baseR);
+        if (p.depth > 0) {
+          if (!started) {
+            ctx.moveTo(p.sx, p.sy);
+            started = true;
+          } else {
+            ctx.lineTo(p.sx, p.sy);
+          }
+        } else {
+          started = false;
+        }
+      }
+      ctx.stroke();
+    }
+    for (let lon = -150; lon <= 180; lon += 30) {
+      ctx.beginPath();
+      let started = false;
+      for (let lat = -80; lat <= 80; lat += 6) {
+        const p = projectPoint3D(latLonToVec3(lat, lon, 1), camLat, camLon, cx, cy, baseR);
+        if (p.depth > 0) {
+          if (!started) {
+            ctx.moveTo(p.sx, p.sy);
+            started = true;
+          } else {
+            ctx.lineTo(p.sx, p.sy);
+          }
+        } else {
+          started = false;
+        }
+      }
+      ctx.stroke();
+    }
+
+    // 5. Vector Continents
+    for (const poly of LANDMASS_POLYGONS) {
+      const projected = poly.map(([lat, lon]) =>
+        projectPoint3D(latLonToVec3(lat, lon, 1.001), camLat, camLon, cx, cy, baseR)
+      );
+      const anyFront = projected.some((p) => p.depth > -0.1);
+      if (!anyFront) continue;
+
+      ctx.beginPath();
+      let penDown = false;
+      for (const p of projected) {
+        if (p.depth > -0.18) {
+          if (!penDown) {
+            ctx.moveTo(p.sx, p.sy);
+            penDown = true;
+          } else {
+            ctx.lineTo(p.sx, p.sy);
+          }
+        }
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(22, 34, 56, 0.92)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(71, 102, 145, 0.52)';
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+    }
+
+    // 6. Expanding Relativistic Spherical Light-Cone Wavefronts!
+    this._renderSphericalWavefronts(ctx, state, spacetime, nowSec, camLat, camLon, cx, cy, baseR);
+
+    ctx.restore(); // release sphere clip so LEO orbital lasers at 1.086 R can arc above Earth's limb!
+
+    // 7. Subsea & Terrestrial Optical Fiber Cables + Animated Relativistic Photon Pulses
+    this.screenCables = [];
+    const activeCableSet = new Set(spacetime.activeCableIds);
+    const mediumSpeedFactor = spacetime.medium.velocityKmPerMs / 204.19;
+
+    for (const cable of SUBSEA_CABLES) {
+      const spline = this.cableSplines.get(cable.id) || [];
+      const isSevered = state.severedCableIds.has(cable.id);
+      const isHot = activeCableSet.has(cable.id);
+      const isHovered = state.hoveredCableId === cable.id;
+
+      const projPts = spline.map((v) => projectPoint3D(v, camLat, camLon, cx, cy, baseR));
+
+      // Draw faint ghost on back hemisphere + crisp luminous arc on front hemisphere
+      ctx.beginPath();
+      let started = false;
+      const hitSegments = [];
+      for (let i = 0; i < projPts.length; i++) {
+        const p = projPts[i];
+        if (p.depth >= -0.03) {
+          if (!started) {
+            ctx.moveTo(p.sx, p.sy);
+            started = true;
+          } else {
+            ctx.lineTo(p.sx, p.sy);
+            hitSegments.push([projPts[i - 1].sx, projPts[i - 1].sy, p.sx, p.sy]);
+          }
+        } else {
+          started = false;
+        }
+      }
+
+      if (hitSegments.length > 0) {
+        this.screenCables.push({ id: cable.id, cable, segments: hitSegments });
+      }
+
+      if (isSevered) {
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = isHovered ? '#fda4af' : '#f43f5e';
+        ctx.lineWidth = isHovered ? 3.2 : 2.3;
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw animated crimson fault spark at cable midpoint!
+        const mid = projPts[Math.floor(projPts.length / 2)];
+        if (mid && mid.depth > 0) {
+          const sparkR = 5 + 2.2 * Math.sin(nowSec * 9);
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
+          ctx.beginPath();
+          ctx.arc(mid.sx, mid.sy, sparkR + 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#fda4af';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(mid.sx - 4.5, mid.sy - 4.5);
+          ctx.lineTo(mid.sx + 4.5, mid.sy + 4.5);
+          ctx.moveTo(mid.sx + 4.5, mid.sy - 4.5);
+          ctx.lineTo(mid.sx - 4.5, mid.sy + 4.5);
+          ctx.stroke();
+        }
+      } else {
+        const color = isHovered
+          ? '#f8fafc'
+          : isHot
+            ? spacetime.medium.color
+            : 'rgba(100, 116, 139, 0.36)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isHovered ? 3.2 : isHot ? 2.2 : 1.15;
+        ctx.stroke();
+
+        // Travelling photon packets on active quorum/client cables!
+        if (isHot && projPts.length > 3) {
+          for (let k = 0; k < 2; k++) {
+            const phase = ((nowSec * 0.55 * mediumSpeedFactor + k * 0.5) % 1 + 1) % 1;
+            const idx = Math.min(projPts.length - 1, Math.floor(phase * projPts.length));
+            const pt = projPts[idx];
+            if (pt && pt.depth > 0) {
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(pt.sx, pt.sy, 2.7, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = isHot ? 'rgba(56, 189, 248, 0.36)' : 'rgba(16, 185, 129, 0.3)';
+              ctx.beginPath();
+              ctx.arc(pt.sx, pt.sy, 6.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+    }
+
+    // 8. LEO Orbital Laser Mesh Arcs (550 km altitude = 1.086 R above Earth's surface!)
+    if (spacetime.medium.id === 'LEO_LASER_ISL' || state.leoFallbackEnabled) {
+      this._renderLeoOrbitalArcs(ctx, spacetime, nowSec, camLat, camLon, cx, cy, baseR);
+    }
+
+    // 9. Cloud Datacenter Nodes, Quorum Badges & Leader Crown
+    this.screenRegions = [];
+    const activeSet = new Set(spacetime.activeRegionIds);
+    const quorumReplicas = new Set(
+      spacetime.replicaWavefronts
+        .slice(0, spacetime.requiredAcks)
+        .filter((w) => w.reachable)
+        .map((w) => w.regionId)
+    );
+
+    for (const reg of CLOUD_REGIONS) {
+      const p = projectPoint3D(latLonToVec3(reg.lat, reg.lon, 1.008), camLat, camLon, cx, cy, baseR);
+      if (p.depth < -0.02) continue;
+
+      const isActive = activeSet.has(reg.id);
+      const isLeader = reg.id === spacetime.leaderRegionId;
+      const inQuorum = quorumReplicas.has(reg.id);
+      const isHovered = state.hoveredRegionId === reg.id;
+
+      this.screenRegions.push({ id: reg.id, region: reg, sx: p.sx, sy: p.sy, depth: p.depth });
+
+      if (isActive) {
+        const pulse = 1 + 0.18 * Math.sin(nowSec * 4.2 + reg.lon);
+        const haloColor = isLeader
+          ? 'rgba(250, 204, 21, 0.28)'
+          : inQuorum
+            ? 'rgba(16, 185, 129, 0.26)'
+            : 'rgba(56, 189, 248, 0.22)';
+        ctx.fillStyle = haloColor;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, (isLeader ? 15 : 11) * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const nodeR = isLeader ? 7.2 : isActive ? 5.6 : isHovered ? 4.8 : 3.4;
+      ctx.fillStyle = isLeader
+        ? '#facc15'
+        : isActive
+          ? inQuorum
+            ? '#10b981'
+            : '#38bdf8'
+          : isHovered
+            ? '#e2e8f0'
+            : '#64748b';
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, nodeR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#050811';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      if (isActive || isHovered) {
+        ctx.font = isLeader
+          ? '700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace'
+          : '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const label = isLeader ? `★ ${reg.city}` : reg.city;
+        const tw = ctx.measureText(label).width;
+        const lx = p.sx + 10;
+        const ly = p.sy - 8;
+
+        ctx.fillStyle = 'rgba(7, 11, 20, 0.82)';
+        ctx.fillRect(lx - 4, ly - 10, tw + 8, 15);
+        ctx.strokeStyle = isLeader ? 'rgba(250, 204, 21, 0.55)' : 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 0.9;
+        ctx.strokeRect(lx - 4, ly - 10, tw + 8, 15);
+
+        ctx.fillStyle = isLeader ? '#fef08a' : '#f1f5f9';
+        ctx.fillText(label, lx, ly + 1);
+      }
+    }
+
+    ctx.restore();
+
+    // 10. Render Minkowski Spacetime Light-Cone Drawer if visible
+    if (state.showMinkowski && this.mCtx) {
+      this._renderMinkowskiCanvas(spacetime, state, nowSec);
+    }
+  }
+
+  _renderSphericalWavefronts(ctx, state, spacetime, nowSec, camLat, camLon, cx, cy, baseR) {
+    const leader = REGION_MAP[spacetime.leaderRegionId];
+    if (!leader) return;
+
+    // Continuous subtle periodic pulse + user-triggered burst pulse
+    const elapsedMs = state.pulseStartTimeSec
+      ? (nowSec - state.pulseStartTimeSec) * 95 // 95 simulated ms per wall-clock sec for dramatic speed-of-light inspection!
+      : ((nowSec * 72) % 240);
+
+    if (elapsedMs > 280) return;
+
+    const radiusKm = elapsedMs * spacetime.medium.velocityKmPerMs;
+    const angularRad = radiusKm / 6371.0;
+    if (angularRad <= 0.01 || angularRad >= Math.PI) return;
+
+    // Build orthonormal tangent basis around leader unit vector on sphere
+    const n = latLonToVec3(leader.lat, leader.lon, 1);
+    let ux = -n.z;
+    let uy = 0;
+    let uz = n.x;
+    const uLen = Math.hypot(ux, uy, uz) || 1;
+    ux /= uLen;
+    uy /= uLen;
+    uz /= uLen;
+    const vx = n.y * uz - n.z * uy;
+    const vy = n.z * ux - n.x * uz;
+    const vz = n.x * uy - n.y * ux;
+
+    const cosA = Math.cos(angularRad);
+    const sinA = Math.sin(angularRad);
+    const isCommitted =
+      spacetime.hasQuorum && elapsedMs >= spacetime.coordinatorCommitMs * 0.5;
+
+    ctx.beginPath();
+    let started = false;
+    for (let deg = 0; deg <= 360; deg += 5) {
+      const th = deg * RENDER_DEG2RAD;
+      const c = Math.cos(th);
+      const s = Math.sin(th);
+      const pt = {
+        x: cosA * n.x + sinA * (c * ux + s * vx),
+        y: cosA * n.y + sinA * (c * uy + s * vy),
+        z: cosA * n.z + sinA * (c * uz + s * vz),
+      };
+      const proj = projectPoint3D(pt, camLat, camLon, cx, cy, baseR);
+      if (proj.depth > 0) {
+        if (!started) {
+          ctx.moveTo(proj.sx, proj.sy);
+          started = true;
+        } else {
+          ctx.lineTo(proj.sx, proj.sy);
+        }
+      } else {
+        started = false;
+      }
+    }
+
+    const fade = Math.max(0, 1 - elapsedMs / 280);
+    ctx.strokeStyle = isCommitted
+      ? `rgba(250, 204, 21, ${(0.75 * fade).toFixed(3)})`
+      : `rgba(16, 185, 129, ${(0.72 * fade).toFixed(3)})`;
+    ctx.lineWidth = isCommitted ? 2.4 : 1.9;
+    ctx.stroke();
+  }
+
+  _renderLeoOrbitalArcs(ctx, spacetime, nowSec, camLat, camLon, cx, cy, baseR) {
+    const leaderId = spacetime.leaderRegionId;
+    for (const wf of spacetime.replicaWavefronts) {
+      if (wf.isLeader || (!wf.usesLeo && spacetime.medium.id !== 'LEO_LASER_ISL')) continue;
+      const fromReg = REGION_MAP[leaderId];
+      const toReg = REGION_MAP[wf.regionId];
+      if (!fromReg || !toReg) continue;
+
+      const leoSpline = densifyCableArc(
+        [[fromReg.lat, fromReg.lon], [toReg.lat, toReg.lon]],
+        4.0,
+        1.086 // 550 km orbital shell!
+      );
+      const proj = leoSpline.map((v) => projectPoint3D(v, camLat, camLon, cx, cy, baseR));
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.78)';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      let down = false;
+      for (const p of proj) {
+        if (p.depth > -0.12) {
+          if (!down) {
+            ctx.moveTo(p.sx, p.sy);
+            down = true;
+          } else {
+            ctx.lineTo(p.sx, p.sy);
+          }
+        } else {
+          down = false;
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      const idx = Math.floor(((nowSec * 0.85) % 1) * proj.length);
+      const sat = proj[idx];
+      if (sat && sat.depth > -0.05) {
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(sat.sx, sat.sy, 3.0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  _renderMinkowskiCanvas(spacetime, state, nowSec) {
+    const canvas = this.minkowskiCanvas;
+    const ctx = this.mCtx;
+    const W = canvas.width / this.dpr;
+    const H = canvas.height / this.dpr;
+    if (W < 40 || H < 40) return;
+
+    ctx.save();
+    ctx.scale(this.dpr, this.dpr);
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.fillStyle = '#070c17';
+    ctx.fillRect(0, 0, W, H);
+
+    const mk = spacetime.minkowskiEvents;
+    const padL = 48;
+    const padR = 20;
+    const padT = 22;
+    const padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const cx = padL + plotW * 0.5;
+    const botY = padT + plotH;
+
+    const xScale = (plotW * 0.46) / Math.max(1, mk.maxAbsXKm);
+    const yOfT = (t) => botY - Math.min(1, Math.max(0, t / mk.maxTimeMs)) * plotH;
+
+    // Light-cone causal region
+    const coneDx = Math.min(plotW * 0.48, spacetime.medium.velocityKmPerMs * mk.maxTimeMs * xScale);
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.09)';
+    ctx.beginPath();
+    ctx.moveTo(cx, botY);
+    ctx.lineTo(cx - coneDx, padT);
+    ctx.lineTo(cx + coneDx, padT);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // TrueTime 2ε Uncertainty Band
+    if (mk.epsilonMs > 0) {
+      const bandTop = yOfT(mk.epsilonMs * 2);
+      ctx.fillStyle = mk.hasTrueTimeShield
+        ? 'rgba(56, 189, 248, 0.14)'
+        : 'rgba(244, 63, 94, 0.14)';
+      ctx.fillRect(padL, bandTop, plotW, botY - bandTop);
+      ctx.font = '600 9.5px ui-monospace, monospace';
+      ctx.fillStyle = mk.hasTrueTimeShield ? '#7dd3fc' : '#fda4af';
+      ctx.fillText(
+        mk.hasTrueTimeShield
+          ? `TrueTime 2ε Shield (${(mk.epsilonMs * 2).toFixed(1)} ms)`
+          : `Unshielded Clock Skew ±${mk.epsilonMs.toFixed(1)} ms`,
+        padL + 6,
+        bandTop - 4
+      );
+    }
+
+    // Time ticks
+    ctx.font = '10px ui-monospace, monospace';
+    ctx.fillStyle = '#64748b';
+    for (const frac of [0, 0.5, 1]) {
+      const tVal = mk.maxTimeMs * frac;
+      const y = yOfT(tVal);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + plotW, y);
+      ctx.stroke();
+      ctx.fillText(`${Math.round(tVal)}ms`, 6, y + 3);
+    }
+
+    // Worldlines & photon rays
+    const sortedByX = [...mk.worldlines].sort((a, b) => a.xKm - b.xKm);
+    let lastLabelRight = -999;
+    for (const wl of sortedByX) {
+      const wx = cx + wl.xKm * xScale;
+      const col = wl.isLeader ? '#facc15' : wl.inQuorum ? '#38bdf8' : '#64748b';
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(wx, botY);
+      ctx.lineTo(wx, padT);
+      ctx.stroke();
+      ctx.restore();
+
+      const shortCode = wl.regionId.split('-').slice(0, 2).join('-');
+      ctx.font = '600 9.5px ui-monospace, monospace';
+      const tw = ctx.measureText(shortCode).width;
+      if (wx - tw * 0.5 > lastLabelRight + 6) {
+        ctx.fillStyle = col;
+        ctx.fillText(shortCode, wx - tw * 0.5, botY + 15);
+        lastLabelRight = wx + tw * 0.5;
+      }
+
+      if (wl.reachable && !wl.isLeader && Number.isFinite(wl.tArriveMs)) {
+        const ya = yOfT(wl.tArriveMs);
+        const yr = yOfT(wl.tAckLeaderMs);
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, botY);
+        ctx.lineTo(wx, ya);
+        ctx.stroke();
+
+        ctx.strokeStyle = wl.inQuorum ? '#38bdf8' : 'rgba(100, 116, 139, 0.55)';
+        ctx.lineWidth = wl.inQuorum ? 1.6 : 1.0;
+        ctx.beginPath();
+        ctx.moveTo(wx, ya);
+        ctx.lineTo(cx, yr);
+        ctx.stroke();
+      }
+    }
+
+    // Quorum Commit Horizon
+    if (Number.isFinite(mk.commitTimeMs)) {
+      const yc = yOfT(mk.commitTimeMs);
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(padL, yc);
+      ctx.lineTo(padL + plotW, yc);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '700 10px ui-monospace, monospace';
+      ctx.fillText(`COMMIT HORIZON ${mk.commitTimeMs.toFixed(1)} ms`, padL + 6, Math.max(padT + 10, yc - 5));
+    }
+
+    // Animated time sweep bar
+    const animT = ((nowSec * 65) % mk.maxTimeMs);
+    const yaSweep = yOfT(animT);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, yaSweep);
+    ctx.lineTo(padL + plotW, yaSweep);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  hitTest(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    // Check regions first (14px radius)
+    let bestReg = null;
+    let bestRegDist = 16;
+    for (const r of this.screenRegions) {
+      const d = Math.hypot(x - r.sx, y - r.sy);
+      if (d < bestRegDist) {
+        bestRegDist = d;
+        bestReg = r;
+      }
+    }
+    if (bestReg) return { type: 'region', id: bestReg.id, region: bestReg.region, x, y };
+
+    // Check subsea cables (9px distance to polyline segment)
+    let bestCable = null;
+    let bestCableDist = 9.5;
+    for (const c of this.screenCables) {
+      for (const [x1, y1, x2, y2] of c.segments) {
+        const d = pointToSegmentDist(x, y, x1, y1, x2, y2);
+        if (d < bestCableDist) {
+          bestCableDist = d;
+          bestCable = c;
+        }
+      }
+    }
+    if (bestCable) return { type: 'cable', id: bestCable.id, cable: bestCable.cable, x, y };
+
+    return null;
+  }
+}
+
+function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len2 = dx * dx + dy * dy;
+  if (len2 < 1e-6) return Math.hypot(px - x1, py - y1);
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+// ===== app.js =====
+/**
+ * LightCone Cloud — Interactive Application Controller
+ */
+
+
+
+
+
+
+
+
+
+function initLightConeApp() {
+  const canvas = document.getElementById('stage');
+  const minkowskiCanvas = document.getElementById('minkowski-canvas');
+  if (!canvas) return;
+
+  const renderer = new LightConeGlobeRenderer(canvas, minkowskiCanvas);
+  const sonar = new OpticalSonarSynth();
+
+  const initialPreset = PRESETS[0];
+  const state = {
+    presetId: initialPreset.id,
+    activeRegionIds: [...initialPreset.activeRegionIds],
+    leaderRegionId: initialPreset.leaderRegionId,
+    consensusModeId: initialPreset.consensusModeId,
+    mediumId: initialPreset.mediumId,
+    transportId: initialPreset.transportId,
+    clockUncertaintyEpsilonMs: initialPreset.clockUncertaintyEpsilonMs,
+    severedCableIds: new Set(initialPreset.severedCableIds),
+    leoFallbackEnabled: initialPreset.leoFallbackEnabled,
+    monthlyGmvUsd: DEFAULT_BUSINESS_PROFILE.monthlyGmvUsd,
+    tool: INTERACTION_TOOLS.ORBIT_PROBE,
+    cameraLon: initialPreset.cameraLon,
+    cameraLat: initialPreset.cameraLat,
+    cameraZoom: 1.0,
+    autoRotate: true,
+    showMinkowski: true,
+    hoveredRegionId: null,
+    hoveredCableId: null,
+    pulseStartTimeSec: 0,
+    exportTab: 'terraform',
+  };
+
+  let spacetime = null;
+  let finops = null;
+
+  // Build preset buttons
+  const presetStrip = document.getElementById('preset-pills');
+  PRESETS.forEach((p) => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-pill';
+    btn.dataset.preset = p.id;
+    btn.textContent = p.shortName;
+    btn.title = p.description;
+    btn.addEventListener('click', () => applyPreset(p.id));
+    presetStrip.appendChild(btn);
+  });
+
+  // Build region chips
+  const regionChipsEl = document.getElementById('region-chips');
+  CLOUD_REGIONS.forEach((reg) => {
+    const btn = document.createElement('button');
+    btn.className = 'region-chip';
+    btn.dataset.region = reg.id;
+    btn.textContent = reg.code;
+    btn.title = `${reg.city} (${reg.code}) — Click to toggle replica, Shift+Click to crown Leader`;
+    btn.addEventListener('click', (ev) => {
+      if (ev.shiftKey) {
+        if (!state.activeRegionIds.includes(reg.id)) {
+          state.activeRegionIds.push(reg.id);
+        }
+        state.leaderRegionId = reg.id;
+      } else {
+        toggleRegion(reg.id);
+      }
+      recomputeAndSyncUI(true);
+    });
+    regionChipsEl.appendChild(btn);
+  });
+
+  const chkAutoRotate = document.getElementById('chk-autorotate');
+  if (chkAutoRotate) chkAutoRotate.checked = state.autoRotate;
+
+  function applyPreset(presetId) {
+    const p = getPresetById(presetId);
+    state.presetId = p.id;
+    state.activeRegionIds = [...p.activeRegionIds];
+    state.leaderRegionId = p.leaderRegionId;
+    state.consensusModeId = p.consensusModeId;
+    state.mediumId = p.mediumId;
+    state.transportId = p.transportId;
+    state.clockUncertaintyEpsilonMs = p.clockUncertaintyEpsilonMs;
+    state.severedCableIds = new Set(p.severedCableIds);
+    state.leoFallbackEnabled = p.leoFallbackEnabled;
+    state.cameraLon = p.cameraLon;
+    state.cameraLat = p.cameraLat;
+    recomputeAndSyncUI(true);
+  }
+
+  function toggleRegion(regionId) {
+    const idx = state.activeRegionIds.indexOf(regionId);
+    if (idx >= 0) {
+      if (state.activeRegionIds.length <= 1) return; // keep at least 1 node active
+      state.activeRegionIds.splice(idx, 1);
+      if (state.leaderRegionId === regionId) {
+        state.leaderRegionId = state.activeRegionIds[0];
+      }
+    } else {
+      state.activeRegionIds.push(regionId);
+    }
+  }
+
+  function firePulse() {
+    state.pulseStartTimeSec = performance.now() / 1000;
+    if (spacetime) sonar.playQuorumWavefront(spacetime);
+  }
+
+  function recomputeAndSyncUI(triggerPulse = false) {
+    spacetime = solveGlobalSpacetime({
+      activeRegionIds: state.activeRegionIds,
+      leaderRegionId: state.leaderRegionId,
+      consensusModeId: state.consensusModeId,
+      mediumId: state.mediumId,
+      transportId: state.transportId,
+      clockUncertaintyEpsilonMs: state.clockUncertaintyEpsilonMs,
+      severedCableIds: state.severedCableIds,
+      leoFallbackEnabled: state.leoFallbackEnabled,
+    });
+
+    finops = evaluateTopologyFinOps(spacetime, {
+      monthlyGmvUsd: state.monthlyGmvUsd,
+    });
+
+    if (triggerPulse) firePulse();
+
+    // Sync controls
+    document.querySelectorAll('.preset-pill').forEach((el) => {
+      el.classList.toggle('active', el.dataset.preset === state.presetId);
+    });
+
+    document.getElementById('select-consensus').value = state.consensusModeId;
+    document.getElementById('select-medium').value = state.mediumId;
+    document.getElementById('select-transport').value = state.transportId;
+    document.getElementById('slider-epsilon').value = String(state.clockUncertaintyEpsilonMs);
+    document.getElementById('val-epsilon').textContent = `±${state.clockUncertaintyEpsilonMs.toFixed(1)} ms`;
+    document.getElementById('chk-leo-fallback').checked = state.leoFallbackEnabled;
+    document.getElementById('sever-count-badge').textContent = `${state.severedCableIds.size} Cut`;
+    document.getElementById('active-node-count').textContent = `${spacetime.activeRegionIds.length}/${CLOUD_REGIONS.length}`;
+    document.getElementById('brand-sub-text').textContent = `${spacetime.medium.shortLabel} · ${spacetime.consensusMode.shortLabel}`;
+
+    // Region chips
+    document.querySelectorAll('.region-chip').forEach((chip) => {
+      const id = chip.dataset.region;
+      const isAct = spacetime.activeRegionIds.includes(id);
+      const isLead = id === spacetime.leaderRegionId;
+      chip.classList.toggle('active', isAct);
+      chip.classList.toggle('leader', isLead);
+      chip.textContent = isLead ? `★ ${id}` : id;
+    });
+
+    // Top KPIs
+    const kpiCommit = document.getElementById('kpi-commit');
+    if (spacetime.hasQuorum && Number.isFinite(spacetime.coordinatorCommitMs)) {
+      kpiCommit.textContent = `${spacetime.coordinatorCommitMs.toFixed(1)} ms`;
+      kpiCommit.className = `kpi-value ${spacetime.coordinatorCommitMs < 130 ? 'good' : 'warn'}`;
+    } else {
+      kpiCommit.textContent = 'QUORUM LOST';
+      kpiCommit.className = 'kpi-value bad';
+    }
+
+    const kpiRead = document.getElementById('kpi-read-p95');
+    if (Number.isFinite(spacetime.readStats.p95Ms)) {
+      kpiRead.textContent = `${spacetime.readStats.p95Ms.toFixed(1)} ms`;
+      kpiRead.className = `kpi-value ${spacetime.readStats.p95Ms <= 85 ? 'cyan' : 'warn'}`;
+    } else {
+      kpiRead.textContent = 'PARTITION';
+      kpiRead.className = 'kpi-value bad';
+    }
+
+    const kpiAnomaly = document.getElementById('kpi-anomaly');
+    kpiAnomaly.textContent =
+      spacetime.causalAnomalyWindowMs === 0
+        ? '0.0 ms (Strict)'
+        : `${spacetime.causalAnomalyWindowMs.toFixed(1)} ms`;
+    kpiAnomaly.className = `kpi-value ${spacetime.causalAnomalyWindowMs === 0 ? 'good' : 'warn'}`;
+
+    const kpiRoi = document.getElementById('kpi-roi');
+    const roiSign = finops.netAnnualRoiUsd >= 0 ? '+' : '';
+    kpiRoi.textContent = `${roiSign}${formatUsdCompact(finops.netAnnualRoiUsd)}/yr`;
+    kpiRoi.className = `kpi-value ${finops.netAnnualRoiUsd >= 0 ? 'good' : 'bad'}`;
+
+    // Right dock wavefronts
+    const qBadge = document.getElementById('quorum-ratio-badge');
+    qBadge.textContent = spacetime.hasQuorum
+      ? `${spacetime.requiredAcks}/${spacetime.totalReplicas} Quorum`
+      : `BROKEN (${spacetime.reachableReplicaCount}/${spacetime.requiredAcks})`;
+    qBadge.style.color = spacetime.hasQuorum ? '#10b981' : '#f43f5e';
+
+    const wfList = document.getElementById('wavefront-list');
+    wfList.innerHTML = '';
+    spacetime.replicaWavefronts.forEach((wf, idx) => {
+      const inQ = idx < spacetime.requiredAcks && wf.reachable;
+      const row = document.createElement('div');
+      row.className = `wf-item ${wf.isLeader ? 'leader' : inQ ? 'quorum' : ''}`;
+      const rttTxt = wf.reachable ? `${wf.ackReturnMs.toFixed(1)} ms` : 'CUT';
+      const roleTag = wf.isLeader ? '★ LDR' : inQ ? '✓ QRM' : 'ASYNC';
+      row.innerHTML = `
+        <span style="color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${wf.city}</span>
+        <span style="color:${wf.isLeader ? '#facc15' : inQ ? '#10b981' : '#64748b'};font-size:10px;">${roleTag}${wf.usesLeo ? '·LEO' : ''}</span>
+        <span style="color:${wf.reachable ? '#cbd5e1' : '#f43f5e'};font-weight:700;">${rttTxt}</span>
+      `;
+      wfList.appendChild(row);
+    });
+
+    // FinOps boxes
+    document.getElementById('fin-cloud').textContent = `$${(finops.totalMonthlyCloudUsd / 1000).toFixed(1)}k/mo`;
+    document.getElementById('fin-bleed').textContent = `${formatUsdCompact(finops.monthlyLatencyBleedUsd)}/mo`;
+    document.getElementById('fin-write-p95').textContent = Number.isFinite(spacetime.writeStats.p95Ms)
+      ? `${spacetime.writeStats.p95Ms.toFixed(1)} ms`
+      : 'TIMEOUT';
+    document.getElementById('fin-carbon').textContent = `${finops.avgCarbonGPerKwh} g/kWh`;
+
+    const slaBadge = document.getElementById('sla-badge');
+    const slaOk = finops.readSlaMet && finops.writeSlaMet;
+    slaBadge.textContent = slaOk ? 'SLA PASS' : 'SLA BREACH';
+    slaBadge.style.color = slaOk ? '#10b981' : '#f43f5e';
+
+    if (document.getElementById('missions-modal').classList.contains('open')) {
+      renderMissionsModal();
+    }
+    if (document.getElementById('export-modal').classList.contains('open')) {
+      refreshExportCode();
+    }
+  }
+
+  // Tool mode switching
+  document.querySelectorAll('.tool-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.tool = btn.dataset.tool;
+      document.querySelectorAll('.tool-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      canvas.classList.toggle('tool-sever', state.tool === INTERACTION_TOOLS.SEVER_CABLE);
+    });
+  });
+
+  // Left dock controls
+  document.getElementById('select-consensus').addEventListener('change', (e) => {
+    state.consensusModeId = e.target.value;
+    state.presetId = '';
+    recomputeAndSyncUI(true);
+  });
+  document.getElementById('select-medium').addEventListener('change', (e) => {
+    state.mediumId = e.target.value;
+    state.presetId = '';
+    recomputeAndSyncUI(true);
+  });
+  document.getElementById('select-transport').addEventListener('change', (e) => {
+    state.transportId = e.target.value;
+    state.presetId = '';
+    recomputeAndSyncUI(true);
+  });
+  document.getElementById('slider-epsilon').addEventListener('input', (e) => {
+    state.clockUncertaintyEpsilonMs = Number(e.target.value);
+    recomputeAndSyncUI(false);
+  });
+  document.getElementById('chk-leo-fallback').addEventListener('change', (e) => {
+    state.leoFallbackEnabled = e.target.checked;
+    recomputeAndSyncUI(true);
+  });
+  document.getElementById('chk-autorotate').addEventListener('change', (e) => {
+    state.autoRotate = e.target.checked;
+  });
+  document.getElementById('slider-gmv').addEventListener('input', (e) => {
+    const millions = Number(e.target.value);
+    state.monthlyGmvUsd = millions * 1_000_000;
+    document.getElementById('val-gmv').textContent = `$${millions.toFixed(1)}M/mo`;
+    recomputeAndSyncUI(false);
+  });
+
+  // Top action buttons
+  document.getElementById('btn-fire-pulse').addEventListener('click', () => firePulse());
+  document.getElementById('btn-auto-optimize').addEventListener('click', () => {
+    // Switch to TrueTime + QUIC 0-RTT if on legacy monolith settings for true global optimization
+    if (state.transportId === 'MTLS_LEGACY') state.transportId = 'QUIC_0RTT';
+    if (state.activeRegionIds.length === 1 && state.consensusModeId === 'RAFT_QUORUM') {
+      state.consensusModeId = 'SPANNER_TRUETIME';
+    }
+    const opt = optimizeGlobalTopology({
+      consensusModeId: state.consensusModeId,
+      mediumId: state.mediumId,
+      transportId: state.transportId,
+      clockUncertaintyEpsilonMs: state.clockUncertaintyEpsilonMs,
+      severedCableIds: state.severedCableIds,
+      leoFallbackEnabled: state.leoFallbackEnabled,
+      monthlyBudgetCapUsd: 13_500,
+      business: { monthlyGmvUsd: state.monthlyGmvUsd },
+    });
+    state.activeRegionIds = opt.activeRegionIds;
+    state.leaderRegionId = opt.leaderRegionId;
+    state.presetId = '';
+    recomputeAndSyncUI(true);
+  });
+
+  document.getElementById('btn-audio').addEventListener('click', (e) => {
+    const on = sonar.toggle();
+    e.currentTarget.textContent = on ? '🔊 Sonar On' : '🔊 Sonar Off';
+    e.currentTarget.classList.toggle('active', on);
+  });
+
+  // Chaos shortcuts
+  document.getElementById('btn-cut-redsea').addEventListener('click', () => {
+    state.severedCableIds.add('seamewe6-redsea');
+    state.severedCableIds.add('peace-redsea');
+    state.cameraLon = 42;
+    state.cameraLat = 16;
+    sonar.playCableSeverSnap();
+    recomputeAndSyncUI(true);
+  });
+  document.getElementById('btn-cut-luzon').addEventListener('click', () => {
+    state.severedCableIds.add('sjc2-luzon');
+    state.severedCableIds.add('apg-scs');
+    state.cameraLon = 120;
+    state.cameraLat = 20;
+    sonar.playCableSeverSnap();
+    recomputeAndSyncUI(true);
+  });
+  document.getElementById('btn-cut-atlantic').addEventListener('click', () => {
+    state.severedCableIds.add('marea');
+    state.severedCableIds.add('dunant');
+    state.severedCableIds.add('grace-hopper');
+    state.cameraLon = -36;
+    state.cameraLat = 42;
+    sonar.playCableSeverSnap();
+    recomputeAndSyncUI(true);
+  });
+  document.getElementById('btn-heal-cables').addEventListener('click', () => {
+    state.severedCableIds.clear();
+    recomputeAndSyncUI(true);
+  });
+
+  // Globe pointer interactions (drag orbit, hover probe, click actions)
+  let dragging = false;
+  let dragMoved = false;
+  let lastX = 0;
+  let lastY = 0;
+  const tooltip = document.getElementById('hover-tooltip');
+
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    dragMoved = false;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (dragging) {
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      if (Math.hypot(dx, dy) > 3) dragMoved = true;
+      state.cameraLon = ((state.cameraLon - dx * 0.34 + 540) % 360) - 180;
+      state.cameraLat = Math.max(-72, Math.min(72, state.cameraLat + dy * 0.28));
+      lastX = e.clientX;
+      lastY = e.clientY;
+      tooltip.style.display = 'none';
+      return;
+    }
+
+    const hit = renderer.hitTest(e.clientX, e.clientY);
+    state.hoveredRegionId = hit?.type === 'region' ? hit.id : null;
+    state.hoveredCableId = hit?.type === 'cable' ? hit.id : null;
+
+    if (!hit) {
+      tooltip.style.display = 'none';
+      return;
+    }
+
+    tooltip.style.display = 'block';
+    tooltip.style.left = `${Math.min(window.innerWidth - 270, e.clientX + 14)}px`;
+    tooltip.style.top = `${Math.min(window.innerHeight - 110, e.clientY + 14)}px`;
+
+    if (hit.type === 'region') {
+      const reg = hit.region;
+      const isAct = spacetime.activeRegionIds.includes(reg.id);
+      const isLead = reg.id === spacetime.leaderRegionId;
+      const leaderRoute = spacetime.routing[spacetime.leaderRegionId]?.[reg.id];
+      const rttStr = leaderRoute?.reachable ? `${leaderRoute.rttMs.toFixed(1)} ms` : 'UNREACHABLE';
+      tooltip.innerHTML = `
+        <div style="font-weight:700;color:#f8fafc;">${reg.city} (${reg.code})</div>
+        <div style="color:#94a3b8;font-family:var(--font-mono);font-size:10.5px;margin-top:2px;">
+          Status: ${isLead ? '★ Coordinator Leader' : isAct ? '✓ Voting Replica' : 'Idle Region'}<br/>
+          Leader RTT: ${rttStr} (Vacuum min: ${leaderRoute?.vacuumLowerBoundRttMs.toFixed(1)} ms)<br/>
+          Replica Cost: $${reg.monthlyReplicaUsd}/mo · ${reg.carbonGPerKwh} gCO₂/kWh
+        </div>
+      `;
+    } else if (hit.type === 'cable') {
+      const c = hit.cable;
+      const metrics = computeCableOneWayMs(c, state.mediumId);
+      const isCut = state.severedCableIds.has(c.id);
+      tooltip.innerHTML = `
+        <div style="font-weight:700;color:${isCut ? '#fda4af' : '#6ee7b7'};">${c.name} ${isCut ? '(SEVERED)' : ''}</div>
+        <div style="color:#94a3b8;font-family:var(--font-mono);font-size:10.5px;margin-top:2px;">
+          Span: ${REGION_MAP[c.from]?.city} ↔ ${REGION_MAP[c.to]?.city}<br/>
+          Length: ${Math.round(metrics.physicalFiberKm).toLocaleString()} km · One-Way: ${metrics.oneWayMs.toFixed(1)} ms<br/>
+          Choke Point: ${c.chokePoint} · ${c.capacityTbps} Tbps
+        </div>
+      `;
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    canvas.releasePointerCapture(e.pointerId);
+    if (dragMoved) return;
+
+    const hit = renderer.hitTest(e.clientX, e.clientY);
+    if (!hit) return;
+
+    if (hit.type === 'cable' && (state.tool === INTERACTION_TOOLS.SEVER_CABLE || e.altKey)) {
+      if (state.severedCableIds.has(hit.id)) {
+        state.severedCableIds.delete(hit.id);
+      } else {
+        state.severedCableIds.add(hit.id);
+        sonar.playCableSeverSnap();
+      }
+      recomputeAndSyncUI(true);
+    } else if (hit.type === 'region') {
+      if (state.tool === INTERACTION_TOOLS.SET_LEADER || e.shiftKey) {
+        if (!state.activeRegionIds.includes(hit.id)) state.activeRegionIds.push(hit.id);
+        state.leaderRegionId = hit.id;
+        recomputeAndSyncUI(true);
+      } else if (state.tool === INTERACTION_TOOLS.TOGGLE_REGION) {
+        toggleRegion(hit.id);
+        recomputeAndSyncUI(true);
+      } else {
+        // Default Orbit & Probe click on active node triggers wavefront pulse; on inactive toggles replica
+        if (state.activeRegionIds.includes(hit.id)) {
+          firePulse();
+        } else {
+          toggleRegion(hit.id);
+          recomputeAndSyncUI(true);
+        }
+      }
+    } else if (hit.type === 'cable' && state.tool === INTERACTION_TOOLS.ORBIT_PROBE) {
+      // Quick-toggle cable sever on direct click if user clicks a cable
+      if (state.severedCableIds.has(hit.id)) {
+        state.severedCableIds.delete(hit.id);
+      } else {
+        state.severedCableIds.add(hit.id);
+        sonar.playCableSeverSnap();
+      }
+      recomputeAndSyncUI(true);
+    }
+  });
+
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? -0.07 : 0.07;
+      state.cameraZoom = Math.max(0.68, Math.min(1.65, state.cameraZoom + delta));
+    },
+    { passive: false }
+  );
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      firePulse();
+    }
+  });
+
+  // Missions Modal
+  const missionsModal = document.getElementById('missions-modal');
+  function renderMissionsModal() {
+    const container = document.getElementById('missions-container');
+    container.innerHTML = '';
+    MISSIONS.forEach((m) => {
+      const res = m.evaluate(spacetime, finops, state.severedCableIds);
+      const card = document.createElement('div');
+      card.className = `mission-card ${res.passed ? 'passed' : ''}`;
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="font-size:13px;">Mission ${m.number}: ${m.title}</strong>
+          <span style="font-family:var(--font-mono);font-weight:700;color:${res.passed ? '#10b981' : '#f59e0b'};">
+            ${res.passed ? '★ PASSED' : `${res.score}/100`}
+          </span>
+        </div>
+        <div style="color:#cbd5e1;font-size:12px;">${m.goalSummary}</div>
+        <div style="color:#94a3b8;font-size:11px;">Tip: ${m.hint}</div>
+        <div class="mission-checks">
+          ${res.checks
+            .map(
+              (c) =>
+                `<span class="chk-pill ${c.ok ? 'ok' : 'fail'}">${c.ok ? '✓' : '×'} ${c.label} (${c.actual})</span>`
+            )
+            .join('')}
+        </div>
+        <div>
+          <button class="action-btn" data-load-mission="${m.presetId}" style="margin-top:4px;height:26px;">Load Starting Scenario</button>
+        </div>
+      `;
+      card.querySelector('[data-load-mission]').addEventListener('click', () => {
+        applyPreset(m.presetId);
+      });
+      container.appendChild(card);
+    });
+  }
+
+  document.getElementById('btn-missions').addEventListener('click', () => {
+    missionsModal.classList.add('open');
+    missionsModal.setAttribute('aria-hidden', 'false');
+    renderMissionsModal();
+  });
+  document.getElementById('btn-close-missions').addEventListener('click', () => {
+    missionsModal.classList.remove('open');
+    missionsModal.setAttribute('aria-hidden', 'true');
+  });
+
+  // Export Modal
+  const exportModal = document.getElementById('export-modal');
+  function refreshExportCode() {
+    const box = document.getElementById('export-code-box');
+    if (state.exportTab === 'terraform') {
+      box.textContent = generateTerraformHcl(spacetime, finops, state.severedCableIds);
+    } else if (state.exportTab === 'sql') {
+      box.textContent = generateSpannerCockroachSql(spacetime);
+    } else {
+      box.textContent = exportTopologyJson(state, spacetime, finops);
+    }
+    document.querySelectorAll('[data-exp-tab]').forEach((btn) => {
+      btn.classList.toggle('emerald', btn.dataset.expTab === state.exportTab);
+    });
+  }
+
+  document.getElementById('btn-export').addEventListener('click', () => {
+    exportModal.classList.add('open');
+    exportModal.setAttribute('aria-hidden', 'false');
+    refreshExportCode();
+  });
+  document.getElementById('btn-close-export').addEventListener('click', () => {
+    exportModal.classList.remove('open');
+    exportModal.setAttribute('aria-hidden', 'true');
+  });
+  document.querySelectorAll('[data-exp-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.exportTab = btn.dataset.expTab;
+      refreshExportCode();
+    });
+  });
+
+  document.getElementById('btn-copy-code').addEventListener('click', (e) => {
+    const text = document.getElementById('export-code-box').textContent;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    const btn = e.currentTarget;
+    const prev = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => {
+      btn.textContent = prev;
+    }, 1400);
+  });
+
+  function triggerDownload(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  document.getElementById('btn-download-code').addEventListener('click', () => {
+    const text = document.getElementById('export-code-box').textContent;
+    const extMap = {
+      terraform: ['lightcone-multiregion.tf', 'text/plain'],
+      sql: ['lightcone-topology.sql', 'application/sql'],
+      json: ['lightcone-topology.json', 'application/json'],
+    };
+    const [fname, mime] = extMap[state.exportTab] || extMap.terraform;
+    triggerDownload(fname, text, mime);
+  });
+
+  document.getElementById('btn-download-svg').addEventListener('click', () => {
+    const svg = generateArchitectureSvgPoster(spacetime, finops, state.severedCableIds);
+    triggerDownload('lightcone-cloud-blueprint.svg', svg, 'image/svg+xml');
+  });
+
+  document.getElementById('input-import-json').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const txt = await file.text();
+      const cfg = parseTopologyJson(txt);
+      state.activeRegionIds = cfg.activeRegionIds;
+      state.leaderRegionId = cfg.leaderRegionId;
+      state.consensusModeId = cfg.consensusModeId;
+      state.mediumId = cfg.mediumId;
+      state.transportId = cfg.transportId;
+      state.clockUncertaintyEpsilonMs = cfg.clockUncertaintyEpsilonMs;
+      state.severedCableIds = new Set(cfg.severedCableIds);
+      state.leoFallbackEnabled = cfg.leoFallbackEnabled;
+      state.presetId = '';
+      recomputeAndSyncUI(true);
+    } catch (err) {
+      console.warn('Topology JSON import rejected:', err);
+    }
+  });
+
+  // Resize & 60 FPS Animation Loop
+  const handleResize = () => renderer.resize();
+  window.addEventListener('resize', handleResize, { passive: true });
+  renderer.resize();
+  recomputeAndSyncUI(true);
+
+  let lastFrameSec = performance.now() / 1000;
+  function frame(nowMs) {
+    const nowSec = nowMs / 1000;
+    const dt = Math.min(0.1, nowSec - lastFrameSec);
+    lastFrameSec = nowSec;
+
+    if (state.autoRotate && !dragging) {
+      state.cameraLon = ((state.cameraLon + dt * 3.8 + 540) % 360) - 180;
+    }
+
+    renderer.render(state, spacetime, nowSec);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLightConeApp, { once: true });
+  } else {
+    initLightConeApp();
+  }
+}
+
+})();
+  </script>
+
+<!-- __SUITE_HOME_BTN_START__ -->
+<style id="suite-home-btn-style">
+  .suite-home-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 9px;
+    margin-right: 4px;
+    border-radius: 7px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.78);
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+    box-sizing: border-box;
+    z-index: 20;
+  }
+  .suite-home-btn:hover {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.65);
+    color: #ffffff;
+  }
+  .suite-home-btn:active {
+    transform: translateY(1px);
+  }
+  .suite-home-btn:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+  .suite-home-btn svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    display: block;
+  }
+  .suite-home-btn.suite-home-btn--compact {
+    padding: 0 7px;
+    margin-right: 2px;
+    gap: 0;
+  }
+  .suite-home-btn.suite-home-btn--compact .suite-home-label {
+    display: none;
+  }
+  header.suite-home-tight {
+    gap: 6px !important;
+    padding-inline: 8px !important;
+  }
+  header.suite-home-tight .brand {
+    gap: 5px !important;
+  }
+  header.suite-home-tight .preset-pills {
+    gap: 3px !important;
+  }
+  header.suite-home-tight .preset-pills button,
+  header.suite-home-tight .preset-pills .pill {
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+  }
+  .suite-home-btn--floating {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 9999;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  @media (max-width: 1380px) {
+    .suite-home-btn {
+      padding: 0 7px;
+      margin-right: 2px;
+      gap: 0;
+    }
+    .suite-home-btn .suite-home-label {
+      display: none;
+    }
+  }
+</style>
+<script>
+(() => {
+  try {
+    if (window.self !== window.top) return;
+  } catch {
+    return;
+  }
+  function fitHomeButton(link, header) {
+    if (!header) return;
+    link.classList.remove('suite-home-btn--compact');
+    header.classList.remove('suite-home-tight');
+    const checkOverflow = () => {
+      if (header.scrollWidth > header.clientWidth + 1) return true;
+      const strips = header.querySelectorAll('nav, .preset-pills, .preset-strip, .preset-bar, .topbar-right, .top-actions, .kpi-strip');
+      for (const el of strips) {
+        if (el.scrollWidth > el.clientWidth + 1) return true;
+      }
+      return false;
+    };
+    if (checkOverflow()) {
+      link.classList.add('suite-home-btn--compact');
+      if (checkOverflow()) {
+        header.classList.add('suite-home-tight');
+      }
+    }
+  }
+  function mountHomeButton() {
+    if (document.querySelector('.suite-home-btn')) return;
+    const link = document.createElement('a');
+    link.className = 'suite-home-btn';
+    link.href = '../';
+    link.title = 'Back to Gemini Neon Apps Home';
+    link.setAttribute('aria-label', 'Back to Gemini Neon Apps Home');
+    link.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M3 10.5L12 3l9 7.5"/>' +
+        '<path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/>' +
+      '</svg>' +
+      '<span class="suite-home-label">Home</span>';
+
+    const header = document.querySelector('header');
+    const brand = document.querySelector('header .brand');
+    if (brand) {
+      brand.insertBefore(link, brand.firstChild);
+    } else if (header) {
+      header.insertBefore(link, header.firstChild);
+    } else {
+      link.classList.add('suite-home-btn--floating');
+      document.body.appendChild(link);
+      return;
+    }
+
+    const refit = () => fitHomeButton(link, header);
+    requestAnimationFrame(() => {
+      refit();
+      setTimeout(refit, 150);
+    });
+    window.addEventListener('resize', refit, { passive: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountHomeButton, { once: true });
+  } else {
+    mountHomeButton();
+  }
+})();
+</script>
+<!-- __SUITE_HOME_BTN_END__ -->
+</body>
+</html>

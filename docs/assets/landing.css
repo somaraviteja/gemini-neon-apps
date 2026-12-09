@@ -21,6 +21,8 @@
   --wavefield: #34d399;
   --foundry: #60a5fa;
   --climate: #fb7185;
+  --lightcone: #10b981;
+  --cascade: #fb923c;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -157,11 +159,11 @@ a {
 .nav-links a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 11px;
+  gap: 5px;
+  padding: 7px 8px;
   border-radius: var(--radius-sm);
   text-decoration: none;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 500;
   color: var(--ink-secondary);
   transition: color 150ms ease, background-color 150ms ease;
@@ -186,6 +188,8 @@ a {
 .dot--wavefield { background: var(--wavefield); }
 .dot--foundry { background: var(--foundry); }
 .dot--climate { background: var(--climate); }
+.dot--lightcone { background: var(--lightcone); }
+.dot--cascade { background: var(--cascade); }
 
 .nav-actions {
   display: flex;
@@ -333,6 +337,18 @@ a {
   color: #1f050b;
 }
 .btn--climate:hover { background: #fda4af; transform: translateY(-1px); }
+
+.btn--lightcone {
+  background: var(--lightcone);
+  color: #031a12;
+}
+.btn--lightcone:hover { background: #34d399; transform: translateY(-1px); }
+
+.btn--cascade {
+  background: var(--cascade);
+  color: #1f0d02;
+}
+.btn--cascade:hover { background: #fdba74; transform: translateY(-1px); }
 
 /* Hero */
 .hero {
@@ -988,7 +1004,7 @@ kbd {
   }
 }
 
-@media (max-width: 820px) {
+@media (max-width: 1080px) {
   .nav-links,
   .nav-actions .btn {
     display: none;

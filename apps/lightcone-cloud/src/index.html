@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LightCone Cloud — Relativistic Subsea Fiber, Quorum Wavefronts &amp; TrueTime Spacetime Twin</title>
+  <meta name="description" content="Interactive 3D planetary speed-of-light simulator for distributed databases, subsea fiber cuts, Minkowski spacetime consensus light cones, and multi-region Cloud FinOps." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="stage" aria-label="LightCone Cloud 3D Subsea Fiber and Relativistic Quorum Planet"></canvas>
+
+  <!-- TOP TELEMETRY & PRESET HEADER -->
+  <header id="topbar" class="hud-panel">
+    <div class="brand-group">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="#10b981" stroke-width="1.8"/>
+            <path d="M4.5 12h15M12 3.5c2.7 2.4 2.7 14.6 0 17M12 3.5c-2.7 2.4-2.7 14.6 0 17" stroke="#38bdf8" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">LIGHTCONE CLOUD</h1>
+          <div class="brand-sub"><span class="status-dot"></span><span id="brand-sub-text">0.681c Subsea Fiber · Spacetime Twin</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-strip" aria-label="Relativistic Consensus Telemetry">
+      <div class="kpi-card">
+        <span class="kpi-label">Quorum Commit</span>
+        <span id="kpi-commit" class="kpi-value good">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Global Read P95</span>
+        <span id="kpi-read-p95" class="kpi-value cyan">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Split-Brain Risk</span>
+        <span id="kpi-anomaly" class="kpi-value good">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Net Annual ROI</span>
+        <span id="kpi-roi" class="kpi-value good">--</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-fire-pulse" class="action-btn emerald" title="Fire a relativistic Quorum Write Pulse across Earth's fiber mesh (Space)">
+        ⚡ Fire Quorum
+      </button>
+      <button id="btn-auto-optimize" class="action-btn cyan" title="Auto-solve multi-region placement &amp; leader to maximize Net Annual ROI">
+        ✦ Auto-Optimize
+      </button>
+      <button id="btn-missions" class="action-btn amber" title="Open 5 Scored Distributed Systems &amp; Subsea Chaos Missions">
+        ★ Missions
+      </button>
+      <button id="btn-export" class="action-btn" title="Export Terraform HCL, CockroachDB/Spanner SQL, JSON, or Vector SVG Poster">
+        ⇵ Terraform / SQL
+      </button>
+      <button id="btn-audio" class="action-btn" title="Toggle Web Audio DWDM Optical Carrier &amp; Quorum Sonar">
+        🔊 Sonar Off
+      </button>
+    </div>
+  </header>
+
+  <nav id="preset-bar" class="hud-panel" aria-label="Global Topology Archetypes">
+    <div id="preset-pills" class="preset-pills" role="group"></div>
+  </nav>
+
+  <!-- LEFT DOCK: GLOBE TOOLS, OPTICAL MEDIUM, CONSENSUS & ACTIVE REGIONS -->
+  <aside id="left-dock" class="hud-panel" aria-label="Optical Physics and Consensus Controls">
+    <div class="dock-section">
+      <div class="section-title">
+        <span>3D Globe Interaction Mode</span>
+        <span id="sever-count-badge" style="color:#fda4af;">0 Cut</span>
+      </div>
+      <div class="tool-grid">
+        <button class="tool-btn active" data-tool="ORBIT_PROBE" id="tool-orbit">🌐 Orbit &amp; Probe</button>
+        <button class="tool-btn" data-tool="TOGGLE_REGION" id="tool-region">⊕ Toggle Replica</button>
+        <button class="tool-btn" data-tool="SET_LEADER" id="tool-leader">★ Crown Leader</button>
+        <button class="tool-btn" data-tool="SEVER_CABLE" id="tool-sever">✂ Sever Cable</button>
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title"><span>Consensus &amp; Consistency Physics</span></div>
+      <select id="select-consensus" class="select-control" aria-label="Consensus Protocol">
+        <option value="SPANNER_TRUETIME">Spanner TrueTime (Paxos + 2ε Shield)</option>
+        <option value="RAFT_QUORUM">Raft / Multi-Paxos Leader Quorum</option>
+        <option value="SYNC_ZERO_RPO">All-Region Sync (Zero-RPO Ledger)</option>
+        <option value="EDGE_CRDT_ASYNC">Edge CRDT / Async Gossip</option>
+        <option value="LLM_KV_ROUTER">Global LLM Speculative KV-Edge</option>
+      </select>
+
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Clock Uncertainty (±ε)</span>
+          <span id="val-epsilon" class="mono-val">±2.5 ms</span>
+        </div>
+        <input id="slider-epsilon" type="range" min="0.5" max="20" step="0.5" value="2.5" aria-label="Clock Uncertainty Epsilon Milliseconds" />
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title"><span>Optical Medium &amp; Transport</span></div>
+      <select id="select-medium" class="select-control" aria-label="Optical Fiber Medium">
+        <option value="SMF28_SILICA">SMF-28 Subsea Silica (0.681c · n=1.468)</option>
+        <option value="HOLLOW_CORE_PCF">Hollow-Core Photonic Fiber (0.997c · n=1.003)</option>
+        <option value="LEO_LASER_ISL">LEO Orbital Laser Mesh (1.00c · 550km)</option>
+      </select>
+
+      <select id="select-transport" class="select-control" aria-label="Transport Handshake Profile">
+        <option value="QUIC_0RTT">HTTP/3 QUIC 0-RTT (Edge Pooled)</option>
+        <option value="TLS13_1RTT">TCP + TLS 1.3 (1-RTT Handshake)</option>
+        <option value="MTLS_LEGACY">TCP + TLS 1.2 (2-RTT Legacy)</option>
+      </select>
+
+      <label class="toggle-row" for="chk-leo-fallback">
+        <span>Starlink/LEO Laser Partition Backup</span>
+        <input id="chk-leo-fallback" type="checkbox" />
+      </label>
+      <label class="toggle-row" for="chk-autorotate">
+        <span>Gentle Planetary Rotation</span>
+        <input id="chk-autorotate" type="checkbox" />
+      </label>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Cloud Regions (Click = Replica · Shift = ★)</span>
+        <span id="active-node-count">5/18</span>
+      </div>
+      <div id="region-chips" class="region-chips"></div>
+    </div>
+  </aside>
+
+  <!-- RIGHT DOCK: MINKOWSKI SPACETIME LIGHT CONE, WAVEFRONT ACKS & FINOPS -->
+  <aside id="right-dock" class="hud-panel" aria-label="Minkowski Light-Cone and Cloud FinOps">
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Minkowski Spacetime Light-Cone (x vs ct)</span>
+        <span id="quorum-ratio-badge" style="color:#10b981;">3/5 Quorum</span>
+      </div>
+      <canvas id="minkowski-canvas" width="306" height="168" aria-label="Minkowski Spacetime Light-Cone Diagram"></canvas>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Relativistic Replica Wavefronts</span>
+        <span>Ack RTT</span>
+      </div>
+      <div id="wavefront-list" class="wavefront-list"></div>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Business Justification &amp; Cloud FinOps</span>
+        <span id="sla-badge" style="color:#10b981;">SLA PASS</span>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Monthly Digital Revenue GMV</span>
+          <span id="val-gmv" class="mono-val">$12.0M/mo</span>
+        </div>
+        <input id="slider-gmv" type="range" min="2" max="50" step="1" value="12" aria-label="Monthly Digital GMV Millions USD" />
+      </div>
+      <div class="finops-grid">
+        <div class="fin-box">
+          <span class="lbl">Multi-Region Cloud</span>
+          <span id="fin-cloud" class="val" style="color:#cbd5e1;">--</span>
+        </div>
+        <div class="fin-box">
+          <span class="lbl">Latency Conv. Bleed</span>
+          <span id="fin-bleed" class="val" style="color:#fbbf24;">--</span>
+        </div>
+        <div class="fin-box">
+          <span class="lbl">Write P95 Global</span>
+          <span id="fin-write-p95" class="val" style="color:#38bdf8;">--</span>
+        </div>
+        <div class="fin-box">
+          <span class="lbl">Grid Carbon Avg</span>
+          <span id="fin-carbon" class="val" style="color:#6ee7b7;">--</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- BOTTOM CHAOS CHIPS -->
+  <div id="bottom-bar" class="hud-panel" role="toolbar" aria-label="Subsea Cable Chaos Shortcuts">
+    <button id="btn-cut-redsea" class="mini-chip danger">✂ Cut Red Sea (Bab-el-Mandeb)</button>
+    <button id="btn-cut-luzon" class="mini-chip danger">✂ Cut Luzon Strait (APAC)</button>
+    <button id="btn-cut-atlantic" class="mini-chip danger">✂ Cut Transatlantic Trio</button>
+    <button id="btn-heal-cables" class="mini-chip">✦ Heal All Subsea Cables</button>
+  </div>
+
+  <div id="hover-tooltip" role="tooltip"></div>
+
+  <!-- MISSIONS MODAL -->
+  <div id="missions-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="missions-modal-title">
+      <div class="modal-head">
+        <h2 id="missions-modal-title">★ Relativistic Architecture &amp; Subsea Chaos Missions</h2>
+        <button id="btn-close-missions" class="close-btn" aria-label="Close Missions">×</button>
+      </div>
+      <p style="color:#94a3b8;font-size:12px;">Load any scenario below and re-architect the planet's consensus nodes, optical medium, or failover routing to pass live verification.</p>
+      <div id="missions-container" class="mission-list"></div>
+    </div>
+  </div>
+
+  <!-- EXPORT TERRAFORM / SQL / SVG MODAL -->
+  <div id="export-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="export-modal-title">
+      <div class="modal-head">
+        <h2 id="export-modal-title">⇵ Export Infrastructure Code &amp; Spacetime Blueprint</h2>
+        <button id="btn-close-export" class="close-btn" aria-label="Close Export Dialog">×</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="action-btn emerald" data-exp-tab="terraform" id="tab-exp-tf">Terraform main.tf</button>
+        <button class="action-btn" data-exp-tab="sql" id="tab-exp-sql">CockroachDB / Spanner SQL</button>
+        <button class="action-btn" data-exp-tab="json" id="tab-exp-json">Topology JSON (I/O)</button>
+        <button class="action-btn cyan" id="btn-download-svg">⬇ 1600×1000 Vector SVG Poster</button>
+      </div>
+      <pre id="export-code-box" class="code-preview"></pre>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;">
+          <button id="btn-copy-code" class="action-btn emerald">Copy to Clipboard</button>
+          <button id="btn-download-code" class="action-btn">Download File</button>
+        </div>
+        <label class="action-btn" style="cursor:pointer;">
+          Import Topology JSON
+          <input id="input-import-json" type="file" accept=".json,application/json" style="display:none;" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

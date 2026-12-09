@@ -1,0 +1,3492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cascade Reactor — 2.5D Hydrodynamic Distributed Systems, Retry Hysteresis &amp; Resilience Forge</title>
+  <meta name="description" content="Simulate microservices, Redis cache stampedes, Postgres pools, and vLLM H100 batchers as a 2.5D pressurized hydrodynamic reactor. Visualize bistable retry-storm hysteresis, import docker-compose.yml, and export Envoy YAML &amp; TypeScript resilience code." />
+  <style>
+/* Cascade Reactor — 2.5D Isometric Hydrodynamic Distributed Systems & Hysteresis HUD
+ * Palette: Obsidian Deck (#05080f), Titanium Slate (#0c1322),
+ * Laminar Emerald (#10b981), Coolant Cyan (#38bdf8), Turbulent Amber (#f59e0b), Supercritical Crimson (#f43f5e).
+ */
+
+:root {
+  --bg: #05080f;
+  --panel: rgba(11, 17, 30, 0.89);
+  --panel-solid: #0c1322;
+  --border: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(148, 163, 184, 0.34);
+  --ink: #f8fafc;
+  --ink-sec: #cbd5e1;
+  --muted: #94a3b8;
+  --emerald: #10b981;
+  --cyan: #38bdf8;
+  --amber: #f59e0b;
+  --copper: #fb923c;
+  --crimson: #f43f5e;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  cursor: pointer;
+}
+
+.hud-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(2, 5, 12, 0.55);
+}
+
+#topbar {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  min-height: 52px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 30;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+#preset-bar {
+  position: fixed;
+  top: 70px;
+  left: 48.5%;
+  transform: translateX(-50%);
+  padding: 4px 6px;
+  z-index: 25;
+  max-width: calc(100vw - 650px);
+}
+
+@media (max-width: 1180px) {
+  #preset-bar {
+    left: 50%;
+    max-width: calc(100vw - 24px);
+  }
+}
+
+.preset-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.preset-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.preset-pill {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-sec);
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 140ms ease;
+}
+
+.preset-pill:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.preset-pill.active {
+  background: rgba(245, 158, 11, 0.19);
+  border-color: rgba(245, 158, 11, 0.62);
+  color: #fff;
+  font-weight: 600;
+}
+
+.kpi-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.kpi-card {
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(6, 10, 19, 0.66);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  min-width: 80px;
+}
+
+.kpi-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.kpi-value {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.kpi-value.good { color: var(--emerald); }
+.kpi-value.warn { color: var(--amber); }
+.kpi-value.bad { color: var(--crimson); }
+.kpi-value.cyan { color: var(--cyan); }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.action-btn {
+  appearance: none;
+  height: 29px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 140ms ease;
+}
+
+.action-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--border-strong);
+}
+
+.action-btn.emerald {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #6ee7b7;
+}
+.action-btn.emerald:hover { background: rgba(16, 185, 129, 0.28); color: #fff; }
+
+.action-btn.cyan {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #7dd3fc;
+}
+
+.action-btn.amber {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.52);
+  color: #fcd34d;
+}
+
+.action-btn.active {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: var(--cyan);
+  color: #fff;
+}
+
+/* Metastable Hysteresis Trap Alert Banner */
+#metastable-alert {
+  position: fixed;
+  top: 112px;
+  left: 48.5%;
+  transform: translateX(-50%);
+  z-index: 28;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: rgba(127, 29, 29, 0.92);
+  border: 1px solid rgba(244, 63, 94, 0.72);
+  color: #fecdd3;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 26px rgba(244, 63, 94, 0.28);
+}
+
+#left-dock {
+  position: fixed;
+  top: 72px;
+  left: 10px;
+  width: 288px;
+  max-height: calc(100vh - 84px);
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 20;
+}
+
+#right-dock {
+  position: fixed;
+  top: 72px;
+  right: 10px;
+  width: 332px;
+  max-height: calc(100vh - 84px);
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 20;
+}
+
+.dock-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dock-section:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.section-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.valve-brush-list {
+  display: grid;
+  gap: 5px;
+}
+
+.brush-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-sec);
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 130ms ease;
+}
+
+.brush-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.brush-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--cyan);
+  color: #fff;
+}
+
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-sec);
+}
+
+.mono-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--amber);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--amber);
+  cursor: pointer;
+}
+
+.inspector-card {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: rgba(6, 10, 19, 0.72);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.valve-toggles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.v-tog {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  padding: 5px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.v-tog.on {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: var(--emerald);
+  color: #d1fae5;
+}
+
+#hysteresis-canvas {
+  width: 100%;
+  height: 156px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #070c17;
+  display: block;
+}
+
+.finops-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.fin-box {
+  padding: 7px 8px;
+  border-radius: 7px;
+  background: rgba(6, 10, 19, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.13);
+}
+
+.fin-box .lbl {
+  font-size: 10px;
+  color: var(--muted);
+  display: block;
+}
+
+.fin-box .val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 2px;
+  display: block;
+}
+
+#bottom-bar {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 20;
+}
+
+.mini-chip {
+  appearance: none;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-sec);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mini-chip:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.mini-chip.danger {
+  border-color: rgba(244, 63, 94, 0.48);
+  color: #fda4af;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 6, 12, 0.78);
+  backdrop-filter: blur(6px);
+  z-index: 60;
+  display: none;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal-backdrop.open {
+  display: grid;
+}
+
+.modal-card {
+  width: min(820px, 95vw);
+  max-height: 87vh;
+  overflow-y: auto;
+  background: var(--panel-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.close-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.code-preview, .yaml-textarea {
+  width: 100%;
+  min-height: 240px;
+  max-height: 350px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: #060912;
+  border: 1px solid var(--border);
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.48;
+  white-space: pre;
+  user-select: text;
+}
+
+.mission-list {
+  display: grid;
+  gap: 10px;
+}
+
+.mission-card {
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mission-card.passed {
+  border-color: rgba(16, 185, 129, 0.65);
+  background: rgba(16, 185, 129, 0.07);
+}
+
+.mission-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chk-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.chk-pill.ok { color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+.chk-pill.fail { color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+
+@media (max-width: 1220px) {
+  .kpi-strip { display: none; }
+}
+
+@media (max-width: 900px) {
+  #left-dock {
+    top: auto;
+    bottom: 54px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: 35vh;
+  }
+  #right-dock { display: none; }
+  #bottom-bar {
+    bottom: 8px;
+    width: calc(100vw - 16px);
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Cascade Reactor 2.5D Isometric Hydrodynamic Distributed Systems Canvas"></canvas>
+
+  <!-- TOP TELEMETRY & PRESET HEADER -->
+  <header id="topbar" class="hud-panel">
+    <div class="brand-group">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+            <path d="M6 4h12v5a6 6 0 0 1-12 0V4Z" stroke="#f59e0b" stroke-width="1.8"/>
+            <path d="M12 15v5M8 20h8M4 8h2M18 8h2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">CASCADE REACTOR</h1>
+          <div class="brand-sub"><span class="status-dot"></span><span id="brand-sub-text">Queuing Hydrodynamics · Hysteresis Lab</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-strip" aria-label="Cluster Hydrodynamic Telemetry">
+      <div class="kpi-card">
+        <span class="kpi-label">Goodput SLO</span>
+        <span id="kpi-goodput" class="kpi-value good">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">End-to-End P99</span>
+        <span id="kpi-p99" class="kpi-value cyan">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Retry Amp</span>
+        <span id="kpi-retry" class="kpi-value good">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Resilience Value</span>
+        <span id="kpi-value" class="kpi-value good">--</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-stabilize" class="action-btn emerald" title="Install optimal $0/mo Singleflight, Jitter Budget, CoDel Shed &amp; Circuit Breaker valves">
+        ✦ Auto-Stabilize
+      </button>
+      <button id="btn-compose" class="action-btn cyan" title="Import docker-compose.yml or Export Envoy YAML, TypeScript Middleware &amp; SVG Blueprint">
+        ⇵ Compose / Envoy
+      </button>
+      <button id="btn-missions" class="action-btn amber" title="Open 5 Scored SRE Chaos Engineering Drills">
+        ★ Chaos Drills
+      </button>
+      <button id="btn-audio" class="action-btn" title="Toggle Web Audio Reactor Turbine &amp; Cavitation Synth">
+        🔊 Audio Off
+      </button>
+      <button id="btn-reset" class="action-btn" title="Reset current topology to untouched baseline">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <nav id="preset-bar" class="hud-panel" aria-label="Production Incident Topologies">
+    <div id="preset-pills" class="preset-pills" role="group"></div>
+  </nav>
+
+  <!-- METASTABLE HYSTERESIS TRAP WARNING BANNER -->
+  <div id="metastable-alert" role="status">
+    <span>⚠ METASTABLE RETRY TRAP: Traffic is normal (≤1.25×), yet retry storm keeps cluster locked in meltdown!</span>
+    <button id="btn-banner-fix" class="action-btn emerald" style="height:24px;padding:0 8px;">Break Loop</button>
+  </div>
+
+  <!-- LEFT DOCK: TRAFFIC SURGE, VALVE BRUSHES & SELECTED VESSEL INSPECTOR -->
+  <aside id="left-dock" class="hud-panel" aria-label="Traffic Load and Resilience Valve Controls">
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Ingress Traffic Surge</span>
+        <span id="demand-rps-label" style="color:#38bdf8;">3,200 RPS</span>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Load Multiplier (λ)</span>
+          <span id="val-load" class="mono-val">1.15×</span>
+        </div>
+        <input id="slider-load" type="range" min="0.4" max="3.2" step="0.05" value="1.15" aria-label="Ingress Traffic Load Multiplier" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Max Client Retries</span>
+          <span id="val-retries" class="mono-val">3×</span>
+        </div>
+        <input id="slider-retries" type="range" min="0" max="5" step="1" value="3" aria-label="Max Client Retries" />
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Resilience Valve Brush (Click Vessel)</span>
+      </div>
+      <div class="valve-brush-list">
+        <button class="brush-btn active" data-brush="INSPECT"><span>🔍 Inspect Pressure Vessel</span><span style="color:#94a3b8;">Select</span></button>
+        <button class="brush-btn" data-brush="SINGLEFLIGHT"><span>⇶ Singleflight Coalescer</span><span style="color:#10b981;">$0/mo</span></button>
+        <button class="brush-btn" data-brush="JITTER_BUDGET"><span>∿ Retry Budget + Jitter</span><span style="color:#38bdf8;">$0/mo</span></button>
+        <button class="brush-btn" data-brush="CODEL_SHED"><span>⇟ CoDel + LIFO Shedder</span><span style="color:#f59e0b;">$0/mo</span></button>
+        <button class="brush-btn" data-brush="CIRCUIT_BREAKER"><span>⊘ Adaptive Circuit Breaker</span><span style="color:#fb923c;">$0/mo</span></button>
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Selected Pressure Vessel</span>
+        <span id="insp-pressure" style="color:#10b981;">1.2 bar</span>
+      </div>
+      <div class="inspector-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="insp-name" style="font-family:var(--font-mono);font-size:12.5px;">--</strong>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <button id="btn-rep-minus" class="mini-chip" style="height:22px;padding:0 7px;">−</button>
+            <span id="insp-replicas" style="font-family:var(--font-mono);font-weight:700;">×4</span>
+            <button id="btn-rep-plus" class="mini-chip" style="height:22px;padding:0 7px;">+</button>
+          </div>
+        </div>
+        <div id="insp-stats" style="font-family:var(--font-mono);font-size:10.5px;color:#94a3b8;line-height:1.45;"></div>
+        <div id="insp-valves" class="valve-toggles"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT DOCK: HYSTERESIS CUSP-CATASTROPHE SCOPE & FINOPS BUSINESS CASE -->
+  <aside id="right-dock" class="hud-panel" aria-label="Bistable Hysteresis Scope and SRE FinOps">
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Bifurcation &amp; Hysteresis Phase Scope</span>
+        <span id="hyst-gap-badge" style="color:#f43f5e;">Gap --%</span>
+      </div>
+      <canvas id="hysteresis-canvas" width="306" height="156" aria-label="Cusp Catastrophe Hysteresis Phase Portrait"></canvas>
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:#94a3b8;">
+        <span><span style="color:#10b981;">━</span> Sweep Up (Healthy)</span>
+        <span><span style="color:#f43f5e;">┅</span> Sweep Down (Retry Trap)</span>
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="section-title">
+        <span>Business Justification &amp; FinOps ROI</span>
+        <span id="valves-active-badge" style="color:#38bdf8;">0 Valves</span>
+      </div>
+      <div class="finops-grid">
+        <div class="fin-box">
+          <span class="lbl">Current Infra Spend</span>
+          <span id="fin-infra" class="val" style="color:#cbd5e1;">--</span>
+        </div>
+        <div class="fin-box">
+          <span class="lbl">3.4× Brute-Force Cost</span>
+          <span id="fin-brute" class="val" style="color:#94a3b8;">--</span>
+        </div>
+        <div class="fin-box">
+          <span class="lbl">Live Outage SLA Burn</span>
+          <span id="fin-burn" class="val" style="color:#f43f5e;">--</span>
+        </div>
+        <div class="fin-box">
+          <span class="lbl">Effective Inflow</span>
+          <span id="fin-inflow" class="val" style="color:#38bdf8;">--</span>
+        </div>
+      </div>
+      <p style="font-size:11px;color:#94a3b8;line-height:1.45;">
+        Push traffic to <strong>2.8×</strong> then back to <strong>1.0×</strong> without valves to watch the cluster stay trapped in a metastable retry loop — then engage <strong>✦ Auto-Stabilize</strong>!
+      </p>
+    </div>
+  </aside>
+
+  <!-- BOTTOM CHAOS INJECTION TOOLBAR -->
+  <div id="bottom-bar" class="hud-panel" role="toolbar" aria-label="Chaos Fault Injection Actions">
+    <button id="btn-flush-cache" class="mini-chip danger">⚡ Flush Redis (Cache Stampede)</button>
+    <button id="btn-spike-3x" class="mini-chip danger">🌊 Trigger 2.8× Flash Crowd</button>
+    <button id="btn-drop-1x" class="mini-chip">↩ Return Traffic to 1.0× (Test Trap)</button>
+    <button id="btn-fault-slow" class="mini-chip danger">🔥 Toggle 5.5× Downstream Stall</button>
+  </div>
+
+  <!-- CHAOS MISSIONS MODAL -->
+  <div id="missions-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="chaos-modal-title">
+      <div class="modal-head">
+        <h2 id="chaos-modal-title" style="font-size:16px;">★ SRE Chaos Engineering &amp; Hysteresis Drills</h2>
+        <button id="btn-close-missions" class="close-btn" aria-label="Close Chaos Drills">×</button>
+      </div>
+      <div id="missions-container" class="mission-list"></div>
+    </div>
+  </div>
+
+  <!-- DOCKER-COMPOSE IMPORT & ENVOY / TYPESCRIPT EXPORT MODAL -->
+  <div id="compose-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="compose-modal-title">
+      <div class="modal-head">
+        <h2 id="compose-modal-title" style="font-size:16px;">⇵ Import docker-compose.yml · Export Envoy YAML &amp; TypeScript Middleware</h2>
+        <button id="btn-close-compose" class="close-btn" aria-label="Close Compose Dialog">×</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="action-btn emerald" data-io-tab="envoy" id="tab-io-envoy">Envoy Circuit-Breaker YAML</button>
+        <button class="action-btn" data-io-tab="ts" id="tab-io-ts">TypeScript Resilience.ts</button>
+        <button class="action-btn" data-io-tab="md" id="tab-io-md">SRE FinOps Postmortem.md</button>
+        <button class="action-btn" data-io-tab="import" id="tab-io-import">📥 Paste docker-compose.yml</button>
+        <button class="action-btn cyan" id="btn-download-svg">⬇ 1600×1000 Vector SVG Blueprint</button>
+      </div>
+
+      <pre id="io-code-preview" class="code-preview"></pre>
+
+      <div id="import-pane" style="display:none;flex-direction:column;gap:8px;">
+        <textarea id="compose-textarea" class="yaml-textarea" spellcheck="false" aria-label="Paste docker-compose.yml content"></textarea>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btn-run-compose-import" class="action-btn emerald">⚡ Build 2.5D Reactor from YAML</button>
+          <button id="btn-load-sample-compose" class="action-btn">Load Sample Microservice + vLLM Stack</button>
+          <span id="compose-import-status" style="font-family:var(--font-mono);font-size:11px;color:#6ee7b7;"></span>
+        </div>
+      </div>
+
+      <div id="export-actions-row" style="display:flex;gap:8px;">
+        <button id="btn-copy-io" class="action-btn emerald">Copy to Clipboard</button>
+        <button id="btn-download-io" class="action-btn">Download Deliverable</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(() => {
+'use strict';
+
+// ===== constants.js =====
+/**
+ * Cascade Reactor — Node Archetypes, Resilience Valves & Hydrodynamic Constants
+ */
+
+const NODE_KINDS = {
+  GATEWAY: {
+    id: 'GATEWAY',
+    label: 'Edge / API Gateway',
+    shortLabel: 'GATEWAY',
+    baseLatencyMs: 4.5,
+    defaultReplicas: 4,
+    concurrencyPerReplica: 320,
+    monthlyCostPerReplicaUsd: 240,
+    contentionExponent: 1.4,
+    vesselColor: '#38bdf8',
+  },
+  CACHE: {
+    id: 'CACHE',
+    label: 'In-Memory Cache (Redis)',
+    shortLabel: 'CACHE',
+    baseLatencyMs: 1.2,
+    defaultReplicas: 2,
+    concurrencyPerReplica: 1400,
+    monthlyCostPerReplicaUsd: 380,
+    contentionExponent: 1.2,
+    defaultHitRate: 0.86,
+    vesselColor: '#10b981',
+  },
+  SERVICE: {
+    id: 'SERVICE',
+    label: 'App Microservice Pool',
+    shortLabel: 'SERVICE',
+    baseLatencyMs: 18.0,
+    defaultReplicas: 4,
+    concurrencyPerReplica: 120,
+    monthlyCostPerReplicaUsd: 310,
+    contentionExponent: 1.8,
+    vesselColor: '#60a5fa',
+  },
+  DATABASE: {
+    id: 'DATABASE',
+    label: 'Transactional DB (Postgres)',
+    shortLabel: 'POSTGRES',
+    baseLatencyMs: 14.0,
+    defaultReplicas: 2,
+    concurrencyPerReplica: 95,
+    monthlyCostPerReplicaUsd: 1450,
+    contentionExponent: 3.2, // Lock & MVCC contention degrades steeply near pool saturation!
+    vesselColor: '#f59e0b',
+  },
+  QUEUE: {
+    id: 'QUEUE',
+    label: 'Async Event Broker (Kafka)',
+    shortLabel: 'KAFKA',
+    baseLatencyMs: 3.5,
+    defaultReplicas: 3,
+    concurrencyPerReplica: 900,
+    monthlyCostPerReplicaUsd: 520,
+    contentionExponent: 1.25,
+    isAsyncBuffer: true,
+    vesselColor: '#2dd4bf',
+  },
+  GPU_BATCHER: {
+    id: 'GPU_BATCHER',
+    label: 'vLLM H100 GPU Batcher',
+    shortLabel: 'vLLM GPU',
+    baseLatencyMs: 65.0,
+    defaultReplicas: 2,
+    concurrencyPerReplica: 48,
+    monthlyCostPerReplicaUsd: 3200, // H100 GPU cloud instance $/mo
+    contentionExponent: 2.9, // KV-cache VRAM paging wall!
+    vesselColor: '#fb923c',
+  },
+  WEBHOOK: {
+    id: 'WEBHOOK',
+    label: '3rd-Party Partner API',
+    shortLabel: 'WEBHOOK',
+    baseLatencyMs: 95.0,
+    defaultReplicas: 2,
+    concurrencyPerReplica: 70,
+    monthlyCostPerReplicaUsd: 120,
+    contentionExponent: 2.4,
+    vesselColor: '#94a3b8',
+  },
+};
+
+const RESILIENCE_VALVES = {
+  SINGLEFLIGHT: {
+    id: 'SINGLEFLIGHT',
+    label: 'Singleflight Coalescer',
+    shortLabel: 'Singleflight',
+    icon: '⇶',
+    color: '#10b981',
+    description: 'Deduplicates concurrent identical cache-miss / hot-key requests into 1 upstream flight (defeats Cache Stampedes).',
+  },
+  JITTER_BUDGET: {
+    id: 'JITTER_BUDGET',
+    label: 'Retry Budget + Jitter',
+    shortLabel: 'Jitter Cap',
+    icon: '∿',
+    color: '#38bdf8',
+    description: 'Caps retries at ≤ 15% of traffic with AWS Decorrelated Jitter Backoff (breaks Metastable Retry Hysteresis).',
+  },
+  CODEL_SHED: {
+    id: 'CODEL_SHED',
+    label: 'CoDel + LIFO Load Shed',
+    shortLabel: 'CoDel LIFO',
+    icon: '⇟',
+    color: '#f59e0b',
+    description: 'Controlled-Delay LIFO admission valve drops stale queued requests early with fast 429s so workers stay productive.',
+  },
+  CIRCUIT_BREAKER: {
+    id: 'CIRCUIT_BREAKER',
+    label: 'Adaptive Circuit Breaker',
+    shortLabel: 'Breaker',
+    icon: '⊘',
+    color: '#fb923c',
+    description: 'Trips half-open when downstream error/timeout rate crosses 25%, shielding upstream thread pools from cascading collapse.',
+  },
+};
+
+const VALVE_BRUSHES = {
+  INSPECT: 'INSPECT',
+  SINGLEFLIGHT: 'SINGLEFLIGHT',
+  JITTER_BUDGET: 'JITTER_BUDGET',
+  CODEL_SHED: 'CODEL_SHED',
+  CIRCUIT_BREAKER: 'CIRCUIT_BREAKER',
+  SCALE_UP: 'SCALE_UP',
+};
+
+// ===== hydro-solver.js =====
+/**
+ * Cascade Reactor — Nonlinear Queuing Hydrodynamics, Cache-Stampede Water-Hammer
+ * & Metastable Cusp-Catastrophe Retry Hysteresis Solver
+ *
+ * Models each service i as a pressurized fluid reservoir obeying:
+ *   - Conservation of request flow: dQ_i/dt = λ_admitted - μ_completed - λ_timeout - λ_shed
+ *   - Contention-degraded service rate (lock contention / GPU KV-cache paging):
+ *       μ_eff(u, q) = μ_max / (1 + α_contention * max(0, qRatio - 0.55)^γ * faultSlowdown)
+ *   - Retry Storm Feedback Loop:
+ *       Timed-out & queuing-stalled requests spawn R_eff retries back into the pipeline!
+ *       Because μ_eff drops when Q_i is flooded AND retries increase λ_eff when Q_i is high,
+ *       unguarded systems exhibit true bistable hysteresis (metastable supercritical collapse):
+ *       pushing external load 1.0x -> 2.6x -> 1.0x leaves the cluster TRAPPED in meltdown!
+ */
+
+function createReactorSimulation(topology) {
+  const nodes = topology.nodes.map((n) => {
+    const kind = NODE_KINDS[n.kind] || NODE_KINDS.SERVICE;
+    const replicas = n.replicas ?? kind.defaultReplicas;
+    const baseLatencyMs = n.baseLatencyMs ?? kind.baseLatencyMs;
+    const maxConcurrency = replicas * (n.concurrencyPerReplica ?? kind.concurrencyPerReplica);
+    // Little's Law peak throughput RPS = concurrency / (baseLatencySec)
+    const nominalCapacityRps = (maxConcurrency / Math.max(0.5, baseLatencyMs)) * 1000 * 0.16;
+    const maxQueueDepth = Math.max(120, Math.round(nominalCapacityRps * 1.35));
+
+    return {
+      id: n.id,
+      name: n.name,
+      kind: kind.id,
+      kindMeta: kind,
+      tier: n.tier ?? 0,
+      lane: n.lane ?? 0,
+      replicas,
+      baseReplicas: replicas,
+      baseLatencyMs,
+      nominalCapacityRps,
+      maxQueueDepth,
+      hitRate: n.kind === 'CACHE' ? (n.hitRate ?? kind.defaultHitRate ?? 0.86) : 0,
+      baseHitRate: n.kind === 'CACHE' ? (n.hitRate ?? kind.defaultHitRate ?? 0.86) : 0,
+      critical: n.critical !== false,
+      valves: new Set(n.valves || []),
+      // Live dynamic state variables
+      queueDepth: 0,
+      retryBacklogRps: 0,
+      inflowRps: 0,
+      primaryInflowRps: 0,
+      retryInflowRps: 0,
+      goodputRps: 0,
+      shedRps: 0,
+      timeoutRps: 0,
+      utilization: 0,
+      latencyP99Ms: baseLatencyMs,
+      pressureBar: 0.1,
+      breakerOpenFraction: 0,
+      kvCachePct: n.kind === 'GPU_BATCHER' ? 28 : 0,
+      faultSlowdown: 1.0,
+    };
+  });
+
+  const nodeMap = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const edges = topology.edges
+    .filter((e) => nodeMap[e.from] && nodeMap[e.to])
+    .map((e) => ({
+      from: e.from,
+      to: e.to,
+      weight: e.weight ?? 1.0,
+      critical: e.critical !== false,
+      flowRps: 0,
+      retryFlowRps: 0,
+    }));
+
+  return {
+    id: topology.id || 'custom',
+    name: topology.name || 'Custom Topology',
+    baseIngressRps: topology.baseIngressRps || 2400,
+    loadMultiplier: topology.initialLoadMultiplier ?? 1.0,
+    maxClientRetries: topology.maxClientRetries ?? 3,
+    clientTimeoutMs: topology.clientTimeoutMs ?? 450,
+    cacheFlushTimerSec: 0,
+    shockwaves: [],
+    nodes,
+    nodeMap,
+    edges,
+    // Global telemetry summary
+    telemetry: {
+      externalDemandRps: 2400,
+      effectiveTotalInflowRps: 2400,
+      goodputRps: 2400,
+      goodputPct: 100,
+      endToEndP99Ms: 42,
+      retryAmplification: 1.0,
+      trappedInMetastable: false,
+      activeValvesCount: 0,
+    },
+  };
+}
+
+function recalcNodeCapacity(node) {
+  const kind = NODE_KINDS[node.kind] || NODE_KINDS.SERVICE;
+  const maxConcurrency = node.replicas * kind.concurrencyPerReplica;
+  node.nominalCapacityRps = (maxConcurrency / Math.max(0.5, node.baseLatencyMs)) * 1000 * 0.16;
+  node.maxQueueDepth = Math.max(120, Math.round(node.nominalCapacityRps * 1.35));
+}
+
+/**
+ * Advances the coupled hydrodynamic ODE system by `dtSec` (sub-stepped for unconditional stability).
+ */
+function stepReactorPhysics(sim, dtSec = 1 / 60) {
+  const substeps = Math.max(1, Math.ceil(dtSec / 0.02));
+  const h = dtSec / substeps;
+
+  for (let step = 0; step < substeps; step++) {
+    _substep(sim, h);
+  }
+
+  // Decay visual shockwaves
+  for (let i = sim.shockwaves.length - 1; i >= 0; i--) {
+    sim.shockwaves[i].age += dtSec;
+    if (sim.shockwaves[i].age > sim.shockwaves[i].maxAge) {
+      sim.shockwaves.splice(i, 1);
+    }
+  }
+
+  return sim.telemetry;
+}
+
+function _substep(sim, h) {
+  // Handle cache stampede recovery ramp if cache was flushed
+  if (sim.cacheFlushTimerSec > 0) {
+    sim.cacheFlushTimerSec = Math.max(0, sim.cacheFlushTimerSec - h);
+  }
+
+  const externalRps = sim.baseIngressRps * sim.loadMultiplier;
+
+  // Reset per-substep accumulators
+  const incomingPrimary = Object.fromEntries(sim.nodes.map((n) => [n.id, 0]));
+  const incomingRetry = Object.fromEntries(sim.nodes.map((n) => [n.id, 0]));
+
+  // Seed tier-0 ingress nodes with external demand
+  const tier0 = sim.nodes.filter((n) => n.tier === 0);
+  const ingressNodes = tier0.length > 0 ? tier0 : [sim.nodes[0]];
+  const share = 1 / Math.max(1, ingressNodes.length);
+
+  const globalHasJitter = sim.nodes.some((n) => n.valves.has('JITTER_BUDGET'));
+
+  for (const ing of ingressNodes) {
+    incomingPrimary[ing.id] += externalRps * share;
+  }
+
+  // Topological sort by tier so flow propagates cleanly upstream -> downstream
+  const orderedNodes = [...sim.nodes].sort((a, b) => a.tier - b.tier);
+
+  for (const edge of sim.edges) {
+    edge.flowRps = 0;
+    edge.retryFlowRps = 0;
+  }
+
+  for (const node of orderedNodes) {
+    recalcNodeCapacity(node);
+
+    // Cache hit-rate physics (drops to 4% during cold cache stampede!)
+    if (node.kind === 'CACHE') {
+      if (sim.cacheFlushTimerSec > 0) {
+        const singleflightShield = node.valves.has('SINGLEFLIGHT') ? 0.78 : 0.05;
+        const warmProgress = 1 - Math.min(1, sim.cacheFlushTimerSec / 4.5);
+        node.hitRate = singleflightShield + (node.baseHitRate - singleflightShield) * warmProgress;
+      } else {
+        node.hitRate = node.baseHitRate;
+      }
+    }
+
+    // Add internal retry storm recirculation loop into this node!
+    const hasLocalJitter = node.valves.has('JITTER_BUDGET') || globalHasJitter;
+    const retryCapRps = hasLocalJitter
+      ? Math.max(25, incomingPrimary[node.id] * 0.14) // Strict 14% retry budget!
+      : node.nominalCapacityRps * 3.8; // Unguarded exponential retry storm!
+
+    const activeRetryRps = Math.min(retryCapRps, node.retryBacklogRps);
+    const rawPrimary = incomingPrimary[node.id];
+    const rawRetry = incomingRetry[node.id] + activeRetryRps;
+
+    // Singleflight coalescing compresses duplicate burst spikes!
+    let coalescedPrimary = rawPrimary;
+    let coalescedRetry = rawRetry;
+    if (node.valves.has('SINGLEFLIGHT')) {
+      const burstExcess = Math.max(0, rawPrimary - node.nominalCapacityRps * 0.75);
+      coalescedPrimary = rawPrimary - burstExcess * 0.72;
+      coalescedRetry = rawRetry * 0.18;
+    }
+
+    const totalAttempted = coalescedPrimary + coalescedRetry;
+    const qRatio = Math.min(1.5, node.queueDepth / Math.max(1, node.maxQueueDepth));
+
+    // Contention-degraded throughput (Database lock thrashing / GPU KV-cache VRAM paging!)
+    // When reservoir fills past 52%, worker efficiency collapses nonlinearly unless load-shed!
+    const overloadDepth = Math.max(0, qRatio - 0.48);
+    const contentionPenalty =
+      1 + 4.8 * Math.pow(overloadDepth, node.kindMeta.contentionExponent * 0.65);
+    const effectiveCapacityRps =
+      node.nominalCapacityRps / (contentionPenalty * Math.max(1, node.faultSlowdown));
+
+    // CoDel + LIFO Load Shedding valve vents excess traffic cleanly BEFORE queue collapse!
+    let shedRps = 0;
+    let admittedRps = totalAttempted;
+    if (node.valves.has('CODEL_SHED')) {
+      const safeCeiling = effectiveCapacityRps * (qRatio > 0.16 ? 0.93 : 0.98);
+      if (admittedRps > safeCeiling) {
+        shedRps = admittedRps - safeCeiling;
+        admittedRps = safeCeiling;
+      }
+      // Actively drain standing bloated queue via CoDel early drop
+      if (qRatio > 0.18) {
+        const drainBoost = node.queueDepth * 4.2;
+        node.queueDepth = Math.max(0, node.queueDepth - drainBoost * h);
+      }
+    }
+
+    // Async Event Queue (Kafka) acts as an elastic shock absorber with high reservoir ceiling
+    const serviceDrainRps = Math.min(
+      effectiveCapacityRps,
+      admittedRps + node.queueDepth / Math.max(h, 0.02)
+    );
+
+    // Timeout flow when queue waiting time exceeds client timeout
+    const queueWaitMs =
+      (node.queueDepth / Math.max(20, effectiveCapacityRps)) * 1000 +
+      node.baseLatencyMs * node.faultSlowdown * (1 + overloadDepth * 3.5);
+
+    let timeoutFraction = 0;
+    if (queueWaitMs > sim.clientTimeoutMs * 0.65) {
+      timeoutFraction = Math.min(
+        0.92,
+        ((queueWaitMs - sim.clientTimeoutMs * 0.65) / Math.max(80, sim.clientTimeoutMs)) * 0.95
+      );
+    }
+    if (qRatio >= 0.98 && !node.valves.has('CODEL_SHED')) {
+      timeoutFraction = Math.max(timeoutFraction, 0.78);
+    }
+
+    const timeoutRps =
+      (node.kind === 'QUEUE' ? 0.05 : 1.0) *
+      timeoutFraction *
+      (admittedRps * 0.65 + (node.queueDepth / Math.max(0.25, sim.clientTimeoutMs / 1000)) * 0.35);
+
+    // Integrate queue reservoir depth dQ/dt
+    const dQ = admittedRps - serviceDrainRps - timeoutRps * 0.55;
+    node.queueDepth = Math.max(0, Math.min(node.maxQueueDepth * 1.25, node.queueDepth + dQ * h));
+
+    // Goodput = completed work that didn't already expire client timeout!
+    const timelyCompletionRatio = Math.max(0.04, 1 - timeoutFraction * 0.92);
+    const goodputRps = serviceDrainRps * timelyCompletionRatio;
+
+    // Update Metastable Retry Storm Backlog!
+    // Each timed-out request triggers client retries unless damped by Circuit Breaker or Jitter Budget!
+    const breakerDamping = node.valves.has('CIRCUIT_BREAKER') ? 0.08 : 1.0;
+    const jitterDecay = hasLocalJitter ? 5.2 : 1.35;
+    const retrySpawn =
+      timeoutRps * Math.max(0, sim.maxClientRetries) * 0.85 * breakerDamping;
+    const dRetry = retrySpawn - node.retryBacklogRps * jitterDecay;
+    node.retryBacklogRps = Math.max(
+      0,
+      Math.min(node.nominalCapacityRps * 4.5, node.retryBacklogRps + dRetry * h)
+    );
+
+    if (node.valves.has('CIRCUIT_BREAKER')) {
+      const targetOpen = timeoutFraction > 0.22 || node.faultSlowdown > 2.2 ? 0.85 : 0;
+      node.breakerOpenFraction += (targetOpen - node.breakerOpenFraction) * Math.min(1, h * 5);
+    } else {
+      node.breakerOpenFraction = 0;
+    }
+
+    node.inflowRps = totalAttempted;
+    node.primaryInflowRps = coalescedPrimary;
+    node.retryInflowRps = coalescedRetry;
+    node.goodputRps = goodputRps;
+    node.shedRps = shedRps;
+    node.timeoutRps = timeoutRps;
+    node.utilization = Math.min(1.4, totalAttempted / Math.max(1, effectiveCapacityRps));
+    node.latencyP99Ms = Math.min(9999, queueWaitMs * (1 + 0.35 * node.utilization));
+    node.pressureBar = Math.min(
+      10.0,
+      0.4 + (node.queueDepth / Math.max(1, node.maxQueueDepth)) * 6.5 + node.utilization * 1.8
+    );
+
+    if (node.kind === 'GPU_BATCHER') {
+      node.kvCachePct = Math.min(
+        100,
+        Math.round(18 + (node.queueDepth / Math.max(1, node.maxQueueDepth)) * 72 + node.utilization * 18)
+      );
+    }
+
+    // Propagate flow downstream along outgoing edges
+    const outEdges = sim.edges.filter((e) => e.from === node.id);
+    if (outEdges.length > 0) {
+      // Cache absorbs hitRate fraction; only cache misses (1 - hitRate) slam downstream DB!
+      const passThroughRatio = node.kind === 'CACHE' ? Math.max(0.02, 1 - node.hitRate) : 1.0;
+      const forwardedPrimary =
+        (node.kind === 'QUEUE' ? serviceDrainRps : Math.min(admittedRps, effectiveCapacityRps * 1.45)) *
+        passThroughRatio;
+      const forwardedRetry =
+        (node.kind === 'QUEUE' ? 0 : coalescedRetry * 0.72) * passThroughRatio;
+
+      for (const edge of outEdges) {
+        const dst = sim.nodeMap[edge.to];
+        const dstBreakerBlock =
+          dst && dst.valves.has('CIRCUIT_BREAKER') ? 1 - dst.breakerOpenFraction * 0.88 : 1.0;
+        const pFlow = forwardedPrimary * edge.weight * dstBreakerBlock;
+        const rFlow = forwardedRetry * edge.weight * dstBreakerBlock;
+        edge.flowRps = pFlow + rFlow;
+        edge.retryFlowRps = rFlow;
+        incomingPrimary[edge.to] += pFlow;
+        incomingRetry[edge.to] += rFlow;
+      }
+    }
+  }
+
+  // Compute End-to-End Cluster Goodput, P99 Latency, Retry Amplification & Metastable Trap Status
+  const criticalNodes = sim.nodes.filter((n) => n.critical);
+  let bottleneckSurvival = 1.0;
+  let criticalP99Sum = 0;
+  let totalInflowAll = 0;
+  let totalRetryAll = 0;
+  let valvesTotal = 0;
+
+  for (const n of sim.nodes) {
+    totalInflowAll += n.inflowRps;
+    totalRetryAll += n.retryInflowRps;
+    valvesTotal += n.valves.size;
+
+    if (n.critical && n.inflowRps > 5) {
+      const nodeSuccess = Math.min(1, n.goodputRps / Math.max(1, n.primaryInflowRps));
+      bottleneckSurvival = Math.min(bottleneckSurvival, nodeSuccess);
+      // Cache reduces downstream probability weight
+      const pathWeight = n.tier >= 2 && sim.nodes.some((c) => c.kind === 'CACHE') ? 0.35 : 0.85;
+      criticalP99Sum += n.latencyP99Ms * pathWeight;
+    } else if (!n.critical && !n.valves.has('CIRCUIT_BREAKER') && n.timeoutRps > 40) {
+      // Unisolated non-critical fan-out dependency drags parent thread pool!
+      const drag = Math.max(0.25, 1 - (n.timeoutRps / Math.max(100, n.inflowRps)) * 0.85);
+      bottleneckSurvival = Math.min(bottleneckSurvival, drag);
+      criticalP99Sum += n.latencyP99Ms * 0.75;
+    }
+  }
+
+  const goodputPct = Math.max(0, Math.min(100, bottleneckSurvival * 100));
+  const goodputRps = (externalRps * goodputPct) / 100;
+  const retryAmp =
+    externalRps > 1 ? 1 + totalRetryAll / Math.max(100, totalInflowAll - totalRetryAll) : 1.0;
+
+  // Metastable trap detection: external load <= 1.25x nominal capacity, yet retry backlog keeps goodput < 68%!
+  const trapped = sim.loadMultiplier <= 1.28 && goodputPct < 68 && totalRetryAll > externalRps * 0.25;
+
+  sim.telemetry = {
+    externalDemandRps: Math.round(externalRps),
+    effectiveTotalInflowRps: Math.round(totalInflowAll),
+    goodputRps: Math.round(goodputRps),
+    goodputPct,
+    endToEndP99Ms: Math.min(9999, Math.round(criticalP99Sum)),
+    retryAmplification: Number(retryAmp.toFixed(2)),
+    trappedInMetastable: trapped,
+    activeValvesCount: valvesTotal,
+  };
+}
+
+/**
+ * Triggers a live Cache Stampede (Water-Hammer shockwave across the reactor!).
+ */
+function triggerCacheStampede(sim) {
+  sim.cacheFlushTimerSec = 4.5;
+  for (const n of sim.nodes) {
+    if (n.kind === 'CACHE') {
+      n.hitRate = 0.04;
+      sim.shockwaves.push({ nodeId: n.id, age: 0, maxAge: 1.8, color: '#f59e0b' });
+    }
+  }
+}
+
+/**
+ * Injects or clears a downstream latency/lock fault (e.g., 6× DB lock or slow 3rd-party webhook).
+ */
+function toggleDownstreamFault(sim, targetNodeId = null) {
+  const target =
+    (targetNodeId && sim.nodeMap[targetNodeId]) ||
+    sim.nodes.find((n) => !n.critical) ||
+    sim.nodes.find((n) => n.kind === 'DATABASE' || n.kind === 'GPU_BATCHER') ||
+    sim.nodes[sim.nodes.length - 1];
+  if (!target) return null;
+
+  target.faultSlowdown = target.faultSlowdown > 1.5 ? 1.0 : 5.5;
+  sim.shockwaves.push({
+    nodeId: target.id,
+    age: 0,
+    maxAge: 1.9,
+    color: target.faultSlowdown > 1.5 ? '#f43f5e' : '#10b981',
+  });
+  return target;
+}
+
+/**
+ * Computes the Upward Sweep vs Downward Sweep Bifurcation Hysteresis Manifold
+ * (loadMultiplier 0.4x -> 3.2x -> 0.4x) on a cloned sandbox copy of the topology
+ * so the Phase-Space Scope displays the exact Cusp-Catastrophe Hysteresis Loop!
+ */
+function computeHysteresisManifold(simSnapshotConfig) {
+  const cloneSim = createReactorSimulation(simSnapshotConfig);
+  for (const srcNode of simSnapshotConfig.nodes) {
+    const dst = cloneSim.nodeMap[srcNode.id];
+    if (dst) {
+      dst.replicas = srcNode.replicas;
+      dst.valves = new Set(srcNode.valves || []);
+      dst.faultSlowdown = srcNode.faultSlowdown || 1.0;
+    }
+  }
+
+  const loads = [];
+  for (let m = 0.4; m <= 3.201; m += 0.2) loads.push(Number(m.toFixed(2)));
+
+  const upCurve = [];
+  for (const m of loads) {
+    cloneSim.loadMultiplier = m;
+    for (let k = 0; k < 42; k++) _substep(cloneSim, 0.05);
+    upCurve.push({ load: m, goodputPct: cloneSim.telemetry.goodputPct });
+  }
+
+  const downCurve = [];
+  for (let i = loads.length - 1; i >= 0; i--) {
+    const m = loads[i];
+    cloneSim.loadMultiplier = m;
+    for (let k = 0; k < 42; k++) _substep(cloneSim, 0.05);
+    downCurve.push({ load: m, goodputPct: cloneSim.telemetry.goodputPct });
+  }
+  downCurve.reverse();
+
+  // Compute maximum hysteresis gap (difference between upward healthy branch & downward trapped branch)
+  let maxHysteresisGapPct = 0;
+  for (let i = 0; i < loads.length; i++) {
+    maxHysteresisGapPct = Math.max(
+      maxHysteresisGapPct,
+      upCurve[i].goodputPct - downCurve[i].goodputPct
+    );
+  }
+
+  return {
+    upCurve,
+    downCurve,
+    maxHysteresisGapPct,
+  };
+}
+
+function serializeSimConfig(sim) {
+  return {
+    id: sim.id,
+    name: sim.name,
+    baseIngressRps: sim.baseIngressRps,
+    initialLoadMultiplier: sim.loadMultiplier,
+    maxClientRetries: sim.maxClientRetries,
+    clientTimeoutMs: sim.clientTimeoutMs,
+    nodes: sim.nodes.map((n) => ({
+      id: n.id,
+      name: n.name,
+      kind: n.kind,
+      tier: n.tier,
+      lane: n.lane,
+      replicas: n.replicas,
+      baseLatencyMs: n.baseLatencyMs,
+      hitRate: n.baseHitRate,
+      critical: n.critical,
+      faultSlowdown: n.faultSlowdown,
+      valves: Array.from(n.valves),
+    })),
+    edges: sim.edges.map((e) => ({
+      from: e.from,
+      to: e.to,
+      weight: e.weight,
+      critical: e.critical,
+    })),
+  };
+}
+
+// ===== finops-roi.js =====
+/**
+ * Cascade Reactor — SRE Error-Budget, SLA Burn & FinOps Resilience ROI Engine
+ *
+ * Quantifies WHY algorithmic resilience valves ($0/mo software) beat brute-force
+ * cloud/GPU over-provisioning:
+ *   1. Monthly Cloud & GPU Replica Spend ($/mo)
+ *   2. Live SLA Outage & Failed-Request Revenue Burn ($/hr)
+ *   3. Brute-Force Over-Provisioning Equivalent ($/mo to survive 3.2x burst via raw hardware)
+ *   4. Net Annual Engineering Value ($/yr saved vs panic scaling + avoided downtime)
+ */
+
+function evaluateReactorFinOps(sim, slaDollarPerHourFullOutage = 60_000) {
+  let monthlyInfraUsd = 0;
+  let bruteForce3xMonthlyUsd = 0;
+
+  for (const node of sim.nodes) {
+    const unitCost = node.kindMeta.monthlyCostPerReplicaUsd;
+    monthlyInfraUsd += node.replicas * unitCost;
+    // Without singleflight / CoDel / retry budgets, teams typically over-provision 3.4x replicas
+    bruteForce3xMonthlyUsd += Math.ceil(node.baseReplicas * 3.4) * unitCost;
+  }
+
+  const dropFraction = Math.max(0, (100 - sim.telemetry.goodputPct) / 100);
+  // SLA burn scales superlinearly once goodput drops below 98% (99% SLO breach penalty + lost checkouts)
+  const hourlySlaBurnUsd =
+    dropFraction < 0.015
+      ? 0
+      : Math.round(slaDollarPerHourFullOutage * Math.pow(dropFraction, 0.82));
+
+  // Assume 2 flash-crowd / deploy-flush events per month (avg 2.5 hrs if trapped in metastable loop!)
+  const expectedMonthlyOutageHours = sim.telemetry.trappedInMetastable
+    ? 5.0
+    : dropFraction > 0.1
+      ? 2.2
+      : 0.1;
+  const expectedMonthlyIncidentLossUsd = Math.round(hourlySlaBurnUsd * expectedMonthlyOutageHours);
+
+  const monthlySavingsVsBruteForceUsd =
+    bruteForce3xMonthlyUsd - monthlyInfraUsd - expectedMonthlyIncidentLossUsd;
+
+  return {
+    monthlyInfraUsd: Math.round(monthlyInfraUsd),
+    bruteForce3xMonthlyUsd: Math.round(bruteForce3xMonthlyUsd),
+    hourlySlaBurnUsd,
+    expectedMonthlyIncidentLossUsd,
+    netAnnualResilienceValueUsd: Math.round(monthlySavingsVsBruteForceUsd * 12),
+  };
+}
+
+/**
+ * Installs optimal $0/mo algorithmic resilience valves across the reactor
+ * (`✦ Auto-Stabilize`) to break metastable retry hysteresis and survive cache stampedes!
+ */
+function autoStabilizeReactor(sim) {
+  for (const node of sim.nodes) {
+    if (node.kind === 'GATEWAY') {
+      node.valves.add('JITTER_BUDGET');
+      node.valves.add('CODEL_SHED');
+    } else if (node.kind === 'CACHE') {
+      node.valves.add('SINGLEFLIGHT');
+    } else if (node.kind === 'DATABASE' || node.kind === 'GPU_BATCHER') {
+      node.valves.add('CODEL_SHED');
+      node.valves.add('SINGLEFLIGHT');
+    } else if (node.kind === 'SERVICE') {
+      node.valves.add('JITTER_BUDGET');
+      if (!node.critical) {
+        node.valves.add('CIRCUIT_BREAKER');
+      }
+    } else if (node.kind === 'WEBHOOK') {
+      node.valves.add('CIRCUIT_BREAKER');
+      node.valves.add('JITTER_BUDGET');
+    }
+    // Rapidly vent trapped metastable retry storm backlog upon valve installation
+    node.retryBacklogRps *= 0.12;
+  }
+}
+
+function formatMoneyCompact(n) {
+  if (!Number.isFinite(n)) return '∞';
+  const sign = n < 0 ? '-' : '';
+  const abs = Math.abs(n);
+  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
+  if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(1)}k`;
+  return `${sign}$${Math.round(abs)}`;
+}
+
+// ===== presets.js =====
+/**
+ * Cascade Reactor — 5 Iconic Production Meltdown & AI Infrastructure Topologies
+ */
+
+const REACTOR_PRESETS = [
+  {
+    id: 'flash-sale-stampede',
+    name: 'Flash-Sale Cache Stampede',
+    shortName: 'Cache Stampede',
+    description:
+      'API Gateway → Redis Cache → Checkout API → Postgres Primary. Click ⚡ Flush Cache or push Traffic > 2.2x to witness a Water-Hammer shockwave & retry meltdown!',
+    baseIngressRps: 3200,
+    initialLoadMultiplier: 1.15,
+    maxClientRetries: 3,
+    clientTimeoutMs: 420,
+    nodes: [
+      { id: 'gw', name: 'envoy-gateway', kind: 'GATEWAY', tier: 0, lane: 0, replicas: 4, critical: true, valves: [] },
+      { id: 'checkout', name: 'checkout-api', kind: 'SERVICE', tier: 1, lane: 0, replicas: 5, critical: true, valves: [] },
+      { id: 'redis', name: 'redis-catalog', kind: 'CACHE', tier: 2, lane: -0.6, replicas: 2, hitRate: 0.88, critical: true, valves: [] },
+      { id: 'pg', name: 'postgres-ledger', kind: 'DATABASE', tier: 3, lane: 0, replicas: 2, critical: true, valves: [] },
+    ],
+    edges: [
+      { from: 'gw', to: 'checkout', weight: 1.0 },
+      { from: 'checkout', to: 'redis', weight: 1.0 },
+      { from: 'redis', to: 'pg', weight: 1.0 },
+    ],
+  },
+  {
+    id: 'metastable-retry-trap',
+    name: 'Trapped Metastable Retry Storm',
+    shortName: 'Metastable Trap ⚡',
+    description:
+      'Traffic already returned to normal 1.0x after a brief spike — yet the cluster is LOCKED at <28% goodput by its own retry storm! Break the hysteresis loop.',
+    baseIngressRps: 1800,
+    initialLoadMultiplier: 1.0,
+    preTrapMeltdown: true, // boots directly inside the lower bistable hysteresis attractor!
+    maxClientRetries: 4,
+    clientTimeoutMs: 360,
+    nodes: [
+      { id: 'alb', name: 'aws-alb-ingress', kind: 'GATEWAY', tier: 0, lane: 0, replicas: 3, critical: true, valves: [] },
+      { id: 'auth', name: 'auth-session-svc', kind: 'SERVICE', tier: 1, lane: -0.7, replicas: 3, critical: true, valves: [] },
+      { id: 'orders', name: 'order-engine', kind: 'SERVICE', tier: 1, lane: 0.7, replicas: 3, critical: true, valves: [] },
+      { id: 'rds', name: 'aurora-primary', kind: 'DATABASE', tier: 2, lane: 0, replicas: 2, critical: true, valves: [] },
+    ],
+    edges: [
+      { from: 'alb', to: 'auth', weight: 0.55 },
+      { from: 'alb', to: 'orders', weight: 0.85 },
+      { from: 'auth', to: 'rds', weight: 0.5 },
+      { from: 'orders', to: 'rds', weight: 0.9 },
+    ],
+  },
+  {
+    id: 'llm-agent-swarm',
+    name: 'LLM Agent KV-Cache Meltdown',
+    shortName: 'vLLM Agent Loop',
+    description:
+      'Autonomous RAG agents retrying tool calls saturate H100 vLLM KV-cache VRAM, pushing P99 TTFT past client timeouts.',
+    baseIngressRps: 205,
+    initialLoadMultiplier: 1.35,
+    maxClientRetries: 3,
+    clientTimeoutMs: 620,
+    nodes: [
+      { id: 'edge', name: 'ai-edge-router', kind: 'GATEWAY', tier: 0, lane: 0, replicas: 2, critical: true, valves: [] },
+      { id: 'agent', name: 'agent-orchestrator', kind: 'SERVICE', tier: 1, lane: 0, replicas: 3, baseLatencyMs: 28, critical: true, valves: [] },
+      { id: 'qdrant', name: 'vector-cache', kind: 'CACHE', tier: 2, lane: -0.8, replicas: 1, hitRate: 0.55, critical: true, valves: [] },
+      { id: 'vllm', name: 'vllm-h100-pool', kind: 'GPU_BATCHER', tier: 2, lane: 0.65, replicas: 2, critical: true, valves: [] },
+      { id: 'tool', name: 'serp-tool-webhook', kind: 'WEBHOOK', tier: 3, lane: 0.65, replicas: 1, critical: false, valves: [] },
+    ],
+    edges: [
+      { from: 'edge', to: 'agent', weight: 1.0 },
+      { from: 'agent', to: 'qdrant', weight: 0.9 },
+      { from: 'agent', to: 'vllm', weight: 1.0 },
+      { from: 'vllm', to: 'tool', weight: 0.45, critical: false },
+    ],
+  },
+  {
+    id: 'sync-fanout-bomb',
+    name: '5-Service Sync Fan-Out Bomb',
+    shortName: 'Fan-Out Tail P99',
+    description:
+      'A GraphQL BFF calls Core DB + a slow non-critical Recommendation Webhook synchronously without a Circuit Breaker.',
+    baseIngressRps: 2600,
+    initialLoadMultiplier: 1.1,
+    maxClientRetries: 3,
+    clientTimeoutMs: 380,
+    nodes: [
+      { id: 'cdn', name: 'graphql-gateway', kind: 'GATEWAY', tier: 0, lane: 0, replicas: 4, critical: true, valves: [] },
+      { id: 'bff', name: 'storefront-bff', kind: 'SERVICE', tier: 1, lane: 0, replicas: 4, critical: true, valves: [] },
+      { id: 'core-db', name: 'catalog-postgres', kind: 'DATABASE', tier: 2, lane: -0.75, replicas: 2, critical: true, valves: [] },
+      { id: 'recs-api', name: 'ml-promo-webhook', kind: 'WEBHOOK', tier: 2, lane: 0.85, replicas: 1, critical: false, faultSlowdown: 4.8, valves: [] },
+    ],
+    edges: [
+      { from: 'cdn', to: 'bff', weight: 1.0 },
+      { from: 'bff', to: 'core-db', weight: 0.75 },
+      { from: 'bff', to: 'recs-api', weight: 0.95, critical: false },
+    ],
+  },
+  {
+    id: 'kafka-shock-absorber',
+    name: 'Over-Scaled FinOps Cloud Drain',
+    shortName: 'FinOps Over-Scale',
+    description:
+      'Team panic-scaled to 8 H100 GPUs and 8 Postgres nodes ($39k/mo!) instead of adding Singleflight + CoDel + Jitter valves.',
+    baseIngressRps: 520,
+    initialLoadMultiplier: 1.25,
+    maxClientRetries: 3,
+    clientTimeoutMs: 550,
+    nodes: [
+      { id: 'ing', name: 'api-ingress', kind: 'GATEWAY', tier: 0, lane: 0, replicas: 6, critical: true, valves: [] },
+      { id: 'cache', name: 'prompt-redis', kind: 'CACHE', tier: 1, lane: -0.6, replicas: 4, hitRate: 0.72, critical: true, valves: [] },
+      { id: 'kafka', name: 'kafka-ingest', kind: 'QUEUE', tier: 1, lane: 0.65, replicas: 4, critical: true, valves: [] },
+      { id: 'gpu', name: 'h100-inference', kind: 'GPU_BATCHER', tier: 2, lane: 0.4, replicas: 8, critical: true, valves: [] },
+      { id: 'db', name: 'billing-postgres', kind: 'DATABASE', tier: 2, lane: -0.65, replicas: 6, critical: true, valves: [] },
+    ],
+    edges: [
+      { from: 'ing', to: 'cache', weight: 0.85 },
+      { from: 'ing', to: 'kafka', weight: 0.65 },
+      { from: 'cache', to: 'db', weight: 1.0 },
+      { from: 'kafka', to: 'gpu', weight: 1.0 },
+    ],
+  },
+];
+
+function getReactorPresetById(id) {
+  return REACTOR_PRESETS.find((p) => p.id === id) || REACTOR_PRESETS[0];
+}
+
+// ===== challenges.js =====
+/**
+ * Cascade Reactor — 5 Scored SRE Chaos Engineering & Resilience Missions
+ */
+
+const CHAOS_MISSIONS = [
+  {
+    id: 'c1-break-metastable-trap',
+    number: 1,
+    title: 'Break the Metastable Retry Hysteresis Trap',
+    presetId: 'metastable-retry-trap',
+    goalSummary: 'Recover Goodput ≥ 96% and P99 < 140 ms at ≥ 1.0× Traffic WITHOUT scaling hardware cost above $5.8k/mo.',
+    hint: 'Do NOT drop external traffic! Paint Retry Budget + Jitter on ALB/Services and CoDel LIFO Shed on Aurora Primary.',
+    evaluate(sim, finops) {
+      const loadOk = sim.loadMultiplier >= 1.0;
+      const goodputOk = sim.telemetry.goodputPct >= 96;
+      const p99Ok = sim.telemetry.endToEndP99Ms < 140;
+      const costOk = finops.monthlyInfraUsd <= 5800;
+      const score = Math.round(
+        (loadOk ? 20 : 0) +
+          (goodputOk ? 35 : (sim.telemetry.goodputPct / 96) * 35) +
+          (p99Ok ? 25 : Math.max(0, 25 - (sim.telemetry.endToEndP99Ms - 140) * 0.05)) +
+          (costOk ? 20 : 0)
+      );
+      return {
+        passed: loadOk && goodputOk && p99Ok && costOk,
+        score: Math.max(0, Math.min(100, score)),
+        checks: [
+          { label: 'Traffic Load ≥ 1.0×', ok: loadOk, actual: `${sim.loadMultiplier.toFixed(2)}×` },
+          { label: 'Goodput ≥ 96%', ok: goodputOk, actual: `${sim.telemetry.goodputPct.toFixed(1)}%` },
+          { label: 'End-to-End P99 < 140 ms', ok: p99Ok, actual: `${sim.telemetry.endToEndP99Ms} ms` },
+          { label: 'Infra Spend ≤ $5.8k/mo', ok: costOk, actual: `$${(finops.monthlyInfraUsd / 1000).toFixed(1)}k/mo` },
+        ],
+      };
+    },
+  },
+  {
+    id: 'c2-stampede-shield',
+    number: 2,
+    title: 'Survive a 2.0× Flash-Sale Cache Stampede',
+    presetId: 'flash-sale-stampede',
+    goalSummary: 'Sustain Goodput ≥ 92% at ≥ 2.0× Traffic with Singleflight + CoDel active and Hysteresis Gap < 12%.',
+    hint: 'Install Singleflight Coalescer on Redis + Postgres, Retry Budget + Jitter on Gateway, and push Traffic to ≥ 2.0×.',
+    evaluate(sim, _finops, hysteresisGapPct) {
+      const burstOk = sim.loadMultiplier >= 2.0;
+      const goodputOk = sim.telemetry.goodputPct >= 92;
+      const hasSingleflight = sim.nodes.some((n) => n.valves.has('SINGLEFLIGHT'));
+      const hystOk = hysteresisGapPct < 12;
+      const score = Math.round(
+        (burstOk ? 25 : (sim.loadMultiplier / 2.0) * 20) +
+          (goodputOk ? 35 : (sim.telemetry.goodputPct / 92) * 30) +
+          (hasSingleflight ? 20 : 0) +
+          (hystOk ? 20 : 5)
+      );
+      return {
+        passed: burstOk && goodputOk && hasSingleflight && hystOk,
+        score: Math.max(0, Math.min(100, score)),
+        checks: [
+          { label: 'Flash-Sale Traffic ≥ 2.0×', ok: burstOk, actual: `${sim.loadMultiplier.toFixed(2)}×` },
+          { label: 'Cluster Goodput ≥ 92%', ok: goodputOk, actual: `${sim.telemetry.goodputPct.toFixed(1)}%` },
+          { label: 'Singleflight Coalescer Active', ok: hasSingleflight, actual: hasSingleflight ? 'ON' : 'OFF' },
+          { label: 'Hysteresis Gap < 12%', ok: hystOk, actual: `${hysteresisGapPct.toFixed(1)}%` },
+        ],
+      };
+    },
+  },
+  {
+    id: 'c3-fanout-breaker',
+    number: 3,
+    title: 'Isolate the Poisoned Fan-Out Webhook',
+    presetId: 'sync-fanout-bomb',
+    goalSummary: 'Keep Storefront Goodput ≥ 97% and P99 < 110 ms while ml-promo-webhook remains stalled (≥ 4× fault).',
+    hint: 'Paint an Adaptive Circuit Breaker onto ml-promo-webhook so its 5× stall stops starving storefront-bff threads!',
+    evaluate(sim) {
+      const webhook = sim.nodeMap['recs-api'];
+      const faultKept = Boolean(webhook && webhook.faultSlowdown >= 3.5);
+      const goodputOk = sim.telemetry.goodputPct >= 97;
+      const p99Ok = sim.telemetry.endToEndP99Ms < 110;
+      const score = (faultKept ? 30 : 0) + (goodputOk ? 40 : 10) + (p99Ok ? 30 : 5);
+      return {
+        passed: faultKept && goodputOk && p99Ok,
+        score,
+        checks: [
+          { label: 'Webhook Fault Still Active', ok: faultKept, actual: webhook ? `${webhook.faultSlowdown.toFixed(1)}× slow` : 'N/A' },
+          { label: 'Storefront Goodput ≥ 97%', ok: goodputOk, actual: `${sim.telemetry.goodputPct.toFixed(1)}%` },
+          { label: 'End-to-End P99 < 110 ms', ok: p99Ok, actual: `${sim.telemetry.endToEndP99Ms} ms` },
+        ],
+      };
+    },
+  },
+  {
+    id: 'c4-vllm-kv-tamer',
+    number: 4,
+    title: 'Tame Runaway vLLM H100 KV-Cache Thrashing',
+    presetId: 'llm-agent-swarm',
+    goalSummary: 'Keep vLLM KV-Cache ≤ 78%, Retry Amp ≤ 1.18×, and Goodput ≥ 93% under ≥ 1.35× AI Agent traffic.',
+    hint: 'Apply Singleflight + CoDel LIFO Shed on vllm-h100-pool, Circuit Breaker on serp-tool-webhook, and Jitter Cap on Orchestrator.',
+    evaluate(sim) {
+      const gpu = sim.nodeMap['vllm'];
+      const kvOk = Boolean(gpu && gpu.kvCachePct <= 78);
+      const ampOk = sim.telemetry.retryAmplification <= 1.18;
+      const goodputOk = sim.telemetry.goodputPct >= 93 && sim.loadMultiplier >= 1.35;
+      const score = (kvOk ? 35 : 10) + (ampOk ? 30 : 5) + (goodputOk ? 35 : 10);
+      return {
+        passed: kvOk && ampOk && goodputOk,
+        score,
+        checks: [
+          { label: 'H100 KV-Cache VRAM ≤ 78%', ok: kvOk, actual: gpu ? `${gpu.kvCachePct}%` : 'N/A' },
+          { label: 'Retry Amplification ≤ 1.18×', ok: ampOk, actual: `${sim.telemetry.retryAmplification}×` },
+          { label: 'Goodput ≥ 93% @ ≥ 1.35× Load', ok: goodputOk, actual: `${sim.telemetry.goodputPct.toFixed(1)}%` },
+        ],
+      };
+    },
+  },
+  {
+    id: 'c5-finops-downscale',
+    number: 5,
+    title: 'FinOps Rescue: Cut H100/DB Spend Below $19k/mo',
+    presetId: 'kafka-shock-absorber',
+    goalSummary: 'Trim over-scaled replicas to cut Cloud Spend ≤ $19.0k/mo while keeping Goodput ≥ 96% at ≥ 1.25× load.',
+    hint: 'Select nodes and scale down excess H100 GPUs (8 → 3) and Postgres (6 → 2), then engage ✦ Auto-Stabilize Valves!',
+    evaluate(sim, finops) {
+      const spendOk = finops.monthlyInfraUsd <= 19_000;
+      const goodputOk = sim.telemetry.goodputPct >= 96 && sim.loadMultiplier >= 1.25;
+      const slaZero = finops.hourlySlaBurnUsd === 0;
+      const score = (spendOk ? 45 : 10) + (goodputOk ? 35 : 10) + (slaZero ? 20 : 0);
+      return {
+        passed: spendOk && goodputOk && slaZero,
+        score,
+        checks: [
+          { label: 'Cloud Spend ≤ $19.0k/mo', ok: spendOk, actual: `$${(finops.monthlyInfraUsd / 1000).toFixed(1)}k/mo` },
+          { label: 'Goodput ≥ 96% @ ≥ 1.25×', ok: goodputOk, actual: `${sim.telemetry.goodputPct.toFixed(1)}%` },
+          { label: 'SLA Burn = $0/hr', ok: slaZero, actual: `$${finops.hourlySlaBurnUsd}/hr` },
+        ],
+      };
+    },
+  },
+];
+
+// ===== sonification.js =====
+/**
+ * Cascade Reactor — Web Audio Hydrodynamic Turbine, Cavitation & Relief-Valve Synth
+ * Audibly sonifies production cluster health:
+ *   - Smooth 110 Hz harmonic turbine drone when flow is laminar
+ *   - Rising pitch & dissonant cavitation crackle during retry storms / queue saturation
+ *   - Crisp pneumatic valve click on resilience valve toggle or cache stampede water-hammer
+ */
+
+class ReactorAudioSynth {
+  constructor() {
+    this.ctx = null;
+    this.droneOsc = null;
+    this.droneGain = null;
+    this.stressOsc = null;
+    this.stressGain = null;
+    this.enabled = false;
+  }
+
+  toggle() {
+    this.enabled = !this.enabled;
+    if (this.enabled) {
+      this._startEngine();
+    } else {
+      this._stopEngine();
+    }
+    return this.enabled;
+  }
+
+  _startEngine() {
+    if (typeof window === 'undefined') return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!this.ctx) this.ctx = new AudioCtx();
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+
+    if (!this.droneOsc) {
+      this.droneOsc = this.ctx.createOscillator();
+      this.droneGain = this.ctx.createGain();
+      this.droneOsc.type = 'triangle';
+      this.droneOsc.frequency.value = 110;
+      this.droneGain.gain.value = 0.022;
+      this.droneOsc.connect(this.droneGain);
+      this.droneGain.connect(this.ctx.destination);
+      this.droneOsc.start();
+
+      this.stressOsc = this.ctx.createOscillator();
+      this.stressGain = this.ctx.createGain();
+      this.stressOsc.type = 'sawtooth';
+      this.stressOsc.frequency.value = 165;
+      this.stressGain.gain.value = 0.0001;
+      this.stressOsc.connect(this.stressGain);
+      this.stressGain.connect(this.ctx.destination);
+      this.stressOsc.start();
+    }
+  }
+
+  _stopEngine() {
+    if (this.droneGain && this.ctx) {
+      this.droneGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05);
+    }
+    if (this.stressGain && this.ctx) {
+      this.stressGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05);
+    }
+  }
+
+  updateTelemetry(telemetry) {
+    if (!this.enabled || !this.ctx || !this.droneOsc) return;
+    const now = this.ctx.currentTime;
+    const loadPitch = 98 + Math.min(180, (telemetry.effectiveTotalInflowRps / 3000) * 65);
+    this.droneOsc.frequency.setTargetAtTime(loadPitch, now, 0.08);
+    this.droneGain.gain.setTargetAtTime(0.024, now, 0.08);
+
+    // Dissonant tritone cavitation harmonic when retry amplification > 1.25x or goodput < 85%
+    const stressLevel = Math.max(
+      0,
+      Math.min(1, (100 - telemetry.goodputPct) / 70 + (telemetry.retryAmplification - 1.15) * 0.5)
+    );
+    this.stressOsc.frequency.setTargetAtTime(loadPitch * 1.414, now, 0.08);
+    this.stressGain.gain.setTargetAtTime(0.0001 + stressLevel * 0.026, now, 0.08);
+  }
+
+  playWaterHammer() {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(195, now);
+    osc.frequency.exponentialRampToValueAtTime(48, now + 0.34);
+    g.gain.setValueAtTime(0.11, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+    osc.connect(g);
+    g.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.38);
+  }
+
+  playValveClick() {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(740, now);
+    osc.frequency.exponentialRampToValueAtTime(990, now + 0.06);
+    g.gain.setValueAtTime(0.045, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+    osc.connect(g);
+    g.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  }
+}
+
+// ===== compose-io.js =====
+/**
+ * Cascade Reactor — docker-compose.yml Topology Importer & Production Resilience Exporter
+ *   1. parseDockerComposeYaml()         : Parses real docker-compose.yml into 2.5D Reactor Topology
+ *   2. generateEnvoyResilienceYaml()    : Generates Envoy circuit_breakers & retry_budget config
+ *   3. generateTypeScriptResilienceCode(): Zero-dep TypeScript Singleflight + CoDel + Jitter middleware
+ *   4. generatePostmortemMarkdown()     : Executive SRE & FinOps Chaos Audit Report
+ *   5. generateReactorSvgPoster()       : 1600x1000 Vector SVG Hydrodynamic & Hysteresis Blueprint
+ */
+
+
+const SAMPLE_DOCKER_COMPOSE = `version: "3.9"
+services:
+  envoy-edge:
+    image: envoyproxy/envoy:v1.31
+    deploy:
+      replicas: 4
+    depends_on:
+      - api-core
+      - ai-copilot
+
+  api-core:
+    image: acme/checkout-service:latest
+    deploy:
+      replicas: 4
+    depends_on:
+      - redis-session
+      - postgres-primary
+
+  ai-copilot:
+    image: acme/rag-agent:latest
+    deploy:
+      replicas: 3
+    depends_on:
+      - redis-session
+      - vllm-h100
+
+  redis-session:
+    image: redis:7.4-alpine
+    deploy:
+      replicas: 2
+    depends_on:
+      - postgres-primary
+
+  vllm-h100:
+    image: vllm/vllm-openai:latest
+    deploy:
+      replicas: 2
+
+  postgres-primary:
+    image: postgres:16
+    deploy:
+      replicas: 2
+`;
+
+function classifyServiceKind(name, image = '') {
+  const token = `${name} ${image}`.toLowerCase();
+  if (/(envoy|nginx|traefik|kong|caddy|haproxy|gateway|ingress|alb|cdn|edge)/.test(token)) {
+    return 'GATEWAY';
+  }
+  if (/(redis|valkey|memcached|dragonfly|cache)/.test(token)) {
+    return 'CACHE';
+  }
+  if (/(vllm|ollama|triton|tgi|tensorrt|h100|gpu|llm)/.test(token)) {
+    return 'GPU_BATCHER';
+  }
+  if (/(kafka|redpanda|rabbitmq|nats|pulsar|sqs|celery|queue|broker)/.test(token)) {
+    return 'QUEUE';
+  }
+  if (/(postgres|mysql|mariadb|mongo|cockroach|scylladb|cassandra|aurora|rds|db|ledger)/.test(token)) {
+    return 'DATABASE';
+  }
+  if (/(webhook|stripe|twilio|partner|serp|external)/.test(token)) {
+    return 'WEBHOOK';
+  }
+  return 'SERVICE';
+}
+
+/**
+ * Zero-dependency indentation-aware docker-compose.yml topology parser.
+ */
+function parseDockerComposeYaml(yamlText) {
+  if (!yamlText || typeof yamlText !== 'string') {
+    throw new Error('Empty docker-compose YAML.');
+  }
+
+  const lines = yamlText.replace(/\r\n/g, '\n').split('\n');
+  const services = {};
+  let inServices = false;
+  let servicesIndent = -1;
+  let currentSvc = null;
+  let svcIndent = -1;
+  let activeSection = null;
+  let sectionIndent = -1;
+
+  for (const rawLine of lines) {
+    const strippedComment = rawLine.replace(/\s+#.*$/, '').replace(/^#.*$/, '');
+    if (!strippedComment.trim()) continue;
+
+    const indent = strippedComment.match(/^(\s*)/)[1].length;
+    const trimmed = strippedComment.trim();
+
+    if (!inServices) {
+      if (/^services\s*:/.test(trimmed)) {
+        inServices = true;
+        servicesIndent = indent;
+      }
+      continue;
+    }
+
+    // Exited services block
+    if (indent <= servicesIndent && !/^services\s*:/.test(trimmed)) {
+      inServices = false;
+      currentSvc = null;
+      continue;
+    }
+
+    // Service declaration level
+    if (svcIndent === -1 && indent > servicesIndent && /^[A-Za-z0-9_.-]+\s*:/.test(trimmed)) {
+      svcIndent = indent;
+    }
+
+    if (indent === svcIndent && /^([A-Za-z0-9_.-]+)\s*:\s*$/.test(trimmed)) {
+      const name = trimmed.replace(/\s*:\s*$/, '');
+      currentSvc = name;
+      services[name] = { name, image: '', replicas: null, deps: new Set() };
+      activeSection = null;
+      continue;
+    }
+
+    if (!currentSvc || indent <= svcIndent) continue;
+    const svc = services[currentSvc];
+
+    const imgMatch = trimmed.match(/^image\s*:\s*['"]?([^\s'"]+)['"]?/);
+    if (imgMatch) {
+      svc.image = imgMatch[1];
+      continue;
+    }
+
+    const repMatch = trimmed.match(/^replicas\s*:\s*(\d+)/);
+    if (repMatch) {
+      svc.replicas = Math.max(1, Math.min(32, Number(repMatch[1])));
+      continue;
+    }
+
+    if (/^(depends_on|links)\s*:/.test(trimmed)) {
+      activeSection = 'deps';
+      sectionIndent = indent;
+      // Inline array e.g. depends_on: [redis, db]
+      const inlineArr = trimmed.match(/\[([^\]]+)\]/);
+      if (inlineArr) {
+        inlineArr[1]
+          .split(',')
+          .map((s) => s.trim().replace(/['"]/g, ''))
+          .filter(Boolean)
+          .forEach((d) => svc.deps.add(d.split(':')[0]));
+        activeSection = null;
+      }
+      continue;
+    }
+
+    if (activeSection === 'deps') {
+      if (indent <= sectionIndent) {
+        activeSection = null;
+      } else {
+        const listMatch = trimmed.match(/^-\s*['"]?([A-Za-z0-9_.-]+)/);
+        const mapKeyMatch =
+          indent === sectionIndent + 2 ? trimmed.match(/^([A-Za-z0-9_.-]+)\s*:/) : null;
+        const depName = listMatch?.[1] || mapKeyMatch?.[1];
+        if (depName && depName !== 'condition') {
+          svc.deps.add(depName);
+        }
+      }
+    }
+  }
+
+  const svcNames = Object.keys(services);
+  if (svcNames.length === 0) {
+    throw new Error('No services found under `services:` in docker-compose YAML.');
+  }
+
+  // Filter deps to known services & compute topological tiers (0 = ingress, max = leaf DB/GPU)
+  const edges = [];
+  const incomingCount = Object.fromEntries(svcNames.map((n) => [n, 0]));
+  for (const s of svcNames) {
+    for (const d of services[s].deps) {
+      if (services[d] && d !== s) {
+        edges.push({ from: s, to: d, weight: 0.9 });
+        incomingCount[d]++;
+      }
+    }
+  }
+
+  // If user pasted services without depends_on, wire smart tier chain Gateway -> Service -> Cache -> DB/GPU
+  const kinds = Object.fromEntries(
+    svcNames.map((n) => [n, classifyServiceKind(n, services[n].image)])
+  );
+  if (edges.length === 0 && svcNames.length > 1) {
+    const rankOrder = ['GATEWAY', 'SERVICE', 'CACHE', 'QUEUE', 'GPU_BATCHER', 'DATABASE', 'WEBHOOK'];
+    const sortedByKind = [...svcNames].sort(
+      (a, b) => rankOrder.indexOf(kinds[a]) - rankOrder.indexOf(kinds[b])
+    );
+    for (let i = 0; i < sortedByKind.length - 1; i++) {
+      edges.push({ from: sortedByKind[i], to: sortedByKind[i + 1], weight: 0.9 });
+      incomingCount[sortedByKind[i + 1]]++;
+    }
+  }
+
+  // Longest-path DAG tier assignment (cycle-safe)
+  const tierOf = Object.fromEntries(svcNames.map((n) => [n, 0]));
+  for (let pass = 0; pass < svcNames.length; pass++) {
+    for (const e of edges) {
+      if (tierOf[e.from] + 1 > tierOf[e.to] && tierOf[e.from] < 6) {
+        tierOf[e.to] = tierOf[e.from] + 1;
+      }
+    }
+  }
+
+  // Group by tier to assign balanced symmetric 2.5D lanes
+  const byTier = {};
+  for (const n of svcNames) {
+    const t = tierOf[n];
+    if (!byTier[t]) byTier[t] = [];
+    byTier[t].push(n);
+  }
+
+  const nodes = svcNames.map((name) => {
+    const t = tierOf[name];
+    const siblings = byTier[t];
+    const idx = siblings.indexOf(name);
+    const lane = siblings.length === 1 ? 0 : (idx - (siblings.length - 1) / 2) * 1.15;
+    const kind = kinds[name];
+    return {
+      id: name,
+      name,
+      kind,
+      tier: t,
+      lane,
+      replicas: services[name].replicas ?? undefined,
+      critical: kind !== 'WEBHOOK',
+      valves: [],
+    };
+  });
+
+  return {
+    id: 'docker-compose-import',
+    name: 'Imported docker-compose Stack',
+    baseIngressRps: kinds[svcNames[0]] === 'GPU_BATCHER' || svcNames.some((n) => kinds[n] === 'GPU_BATCHER') ? 650 : 2800,
+    initialLoadMultiplier: 1.15,
+    maxClientRetries: 3,
+    clientTimeoutMs: 440,
+    nodes,
+    edges,
+  };
+}
+
+function generateEnvoyResilienceYaml(sim) {
+  const lines = [
+    `# ============================================================================`,
+    `# Cascade Reactor — Generated Envoy Proxy Circuit-Breaker & Retry-Budget YAML`,
+    `# Topology: ${sim.name} | Goodput: ${sim.telemetry.goodputPct.toFixed(1)}% | P99: ${sim.telemetry.endToEndP99Ms} ms`,
+    `# ============================================================================`,
+    `static_resources:`,
+    `  clusters:`,
+  ];
+
+  for (const node of sim.nodes) {
+    const maxReq = Math.round(node.nominalCapacityRps * 0.9);
+    const maxPending = node.valves.has('CODEL_SHED')
+      ? Math.max(32, Math.round(node.maxQueueDepth * 0.28))
+      : node.maxQueueDepth;
+    const retryPct = node.valves.has('JITTER_BUDGET') ? '14.0' : '25.0';
+
+    lines.push(
+      `    - name: ${node.name}_cluster`,
+      `      connect_timeout: 0.25s`,
+      `      lb_policy: LEAST_REQUEST`,
+      `      circuit_breakers:`,
+      `        thresholds:`,
+      `          - priority: DEFAULT`,
+      `            max_connections: ${node.replicas * node.kindMeta.concurrencyPerReplica}`,
+      `            max_requests: ${maxReq}`,
+      `            max_pending_requests: ${maxPending}`,
+      `            retry_budget:`,
+      `              budget_percent:`,
+      `                value: ${retryPct}`,
+      `              min_retry_concurrency: 5`,
+      ...(node.valves.has('CIRCUIT_BREAKER')
+        ? [
+            `      outlier_detection:`,
+            `        consecutive_5xx: 4`,
+            `        interval: 2s`,
+            `        base_ejection_time: 15s`,
+            `        max_ejection_percent: 50`,
+          ]
+        : [])
+    );
+  }
+  return lines.join('\n');
+}
+
+function generateTypeScriptResilienceCode(sim) {
+  return `/**
+ * Cascade Reactor — Zero-Dependency Production Resilience Primitives
+ * Generated for topology: ${sim.name} (Client Timeout: ${sim.clientTimeoutMs}ms)
+ */
+
+/** 1. Singleflight Coalescer — Defeats Redis/DB Cache Stampedes (Water-Hammer Protection) */
+class SingleflightGroup<T> {
+  private readonly inflight = new Map<string, Promise<T>>();
+
+  async do(key: string, fn: () => Promise<T>): Promise<T> {
+    const existing = this.inflight.get(key);
+    if (existing) return existing;
+    const promise = fn().finally(() => this.inflight.delete(key));
+    this.inflight.set(key, promise);
+    return promise;
+  }
+}
+
+/** 2. CoDel + LIFO Load Shedder — Prevents Metastable Queue Saturation */
+class LifoCoDelShedder {
+  private active = 0;
+  private readonly waitQueue: Array<{ resolve: () => void; reject: (e: Error) => void; enqueuedAt: number }> = [];
+
+  constructor(
+    private readonly maxConcurrency = 128,
+    private readonly maxQueueDepth = 64,
+    private readonly targetSojournMs = ${Math.round(sim.clientTimeoutMs * 0.25)}
+  ) {}
+
+  async execute<T>(fn: () => Promise<T>): Promise<T> {
+    if (this.active >= this.maxConcurrency) {
+      if (this.waitQueue.length >= this.maxQueueDepth) {
+        // Drop oldest stale item so fresh LIFO requests complete inside client timeout!
+        const stale = this.waitQueue.shift();
+        stale?.reject(new Error('HTTP_429_CODEL_SHED_STALE'));
+      }
+      const admittedAt = performance.now();
+      await new Promise<void>((resolve, reject) => {
+        this.waitQueue.push({ resolve, reject, enqueuedAt: admittedAt });
+      });
+      if (performance.now() - admittedAt > this.targetSojournMs * 2.2) {
+        throw new Error('HTTP_503_SOJOURN_DEADLINE_EXCEEDED');
+      }
+    }
+    this.active++;
+    try {
+      return await fn();
+    } finally {
+      this.active--;
+      // LIFO pop keeps tail latency crisp during overload bursts
+      const next = this.waitQueue.pop();
+      next?.resolve();
+    }
+  }
+}
+
+/** 3. AWS Decorrelated Jitter + Token Retry Budget — Breaks Bistable Retry Hysteresis */
+export async function withDecorrelatedJitterRetry<T>(
+  fn: () => Promise<T>,
+  opts = { maxAttempts: 3, baseMs: 25, capMs: ${sim.clientTimeoutMs} }
+): Promise<T> {
+  let sleepMs = opts.baseMs;
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= opts.maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      if (attempt === opts.maxAttempts) break;
+      sleepMs = Math.min(opts.capMs, opts.baseMs + Math.random() * (sleepMs * 3 - opts.baseMs));
+      await new Promise((r) => setTimeout(r, sleepMs));
+    }
+  }
+  throw lastErr;
+}
+`;
+}
+
+function generatePostmortemMarkdown(sim, finops, manifold) {
+  const valveSummary = sim.nodes
+    .map((n) => {
+      const list = Array.from(n.valves)
+        .map((v) => RESILIENCE_VALVES[v]?.shortLabel || v)
+        .join(', ');
+      return `| \`${n.name}\` | ${n.kind} | ×${n.replicas} | ${n.utilization >= 1 ? '**' + Math.round(n.utilization * 100) + '%**' : Math.round(n.utilization * 100) + '%'} | ${Math.round(n.latencyP99Ms)} ms | ${list || '_None_'} |`;
+    })
+    .join('\n');
+
+  return `# Cascade Reactor — Hydrodynamic Resilience & FinOps Audit
+
+- **Architecture:** ${sim.name} (\`${sim.nodes.length}\` vessels, \`${sim.edges.length}\` fluid conduits)
+- **External Demand:** \`${sim.telemetry.externalDemandRps.toLocaleString()} RPS\` (\`${sim.loadMultiplier.toFixed(2)}×\` baseline)
+- **Effective Cluster Goodput:** \`${sim.telemetry.goodputPct.toFixed(1)}%\` (\`${sim.telemetry.goodputRps.toLocaleString()} RPS\`)
+- **End-to-End P99 Latency:** \`${sim.telemetry.endToEndP99Ms} ms\` | **Retry Amplification:** \`${sim.telemetry.retryAmplification}×\`
+- **Bistable Hysteresis Gap:** \`${manifold.maxHysteresisGapPct.toFixed(1)}%\` ${manifold.maxHysteresisGapPct < 10 ? '(Metastable Collapse Eliminated)' : '(Bistable Retry Trap Present)'}
+
+## Business & FinOps Justification
+- **Current Monthly Cloud/GPU Spend:** \`$${finops.monthlyInfraUsd.toLocaleString()}/mo\`
+- **Brute-Force 3.4× Over-Provisioning Cost:** \`$${finops.bruteForce3xMonthlyUsd.toLocaleString()}/mo\`
+- **Live Outage SLA Burn Rate:** \`$${finops.hourlySlaBurnUsd.toLocaleString()}/hr\`
+- **Net Annual Resilience Engineering Value:** **\`${formatMoneyCompact(finops.netAnnualResilienceValueUsd)}/yr\`**
+
+## Pressure Vessel Telemetry
+| Service | Archetype | Replicas | Pressure Util | Local P99 | Active Valves |
+| --- | --- | --- | --- | --- | --- |
+${valveSummary}
+`;
+}
+
+function escSvg(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function generateReactorSvgPoster(sim, finops, manifold) {
+  const W = 1600;
+  const H = 1000;
+  const xmlns = 'http' + '://www.w3.org/2000/svg';
+  const out = [
+    `<svg xmlns="${xmlns}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Cascade Reactor Hydrodynamic Resilience Blueprint">`,
+    `<rect width="${W}" height="${H}" fill="#060911"/>`,
+    `<rect x="18" y="18" width="${W - 36}" height="${H - 36}" rx="14" fill="#0b111e" stroke="#24324a" stroke-width="1.5"/>`,
+    `<text x="44" y="64" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="700">CASCADE REACTOR — HYDRODYNAMIC QUEUING &amp; RETRY HYSTERESIS BLUEPRINT</text>`,
+    `<text x="44" y="92" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="14">${escSvg(sim.name)} · Traffic ${sim.loadMultiplier.toFixed(2)}× (${sim.telemetry.externalDemandRps} RPS) · Goodput ${sim.telemetry.goodputPct.toFixed(1)}% · P99 ${sim.telemetry.endToEndP99Ms} ms · Retry Amp ${sim.telemetry.retryAmplification}×</text>`,
+  ];
+
+  // Reactor Flow Diagram Panel
+  const rx = 44;
+  const ry = 124;
+  const rw = 960;
+  const rh = 550;
+  out.push(`<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="10" fill="#070c17" stroke="#1e293b" stroke-width="1.2"/>`);
+
+  const maxTier = Math.max(1, ...sim.nodes.map((n) => n.tier));
+  const posOf = {};
+  for (const n of sim.nodes) {
+    const x = rx + 130 + (n.tier / maxTier) * (rw - 260);
+    const y = ry + rh * 0.5 + n.lane * 145;
+    posOf[n.id] = [x, y];
+  }
+
+  for (const e of sim.edges) {
+    const p1 = posOf[e.from];
+    const p2 = posOf[e.to];
+    if (!p1 || !p2) continue;
+    const hot = e.retryFlowRps > 80;
+    out.push(
+      `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="${hot ? '#f59e0b' : '#38bdf8'}" stroke-width="4" stroke-opacity="0.72"/>`
+    );
+  }
+
+  for (const n of sim.nodes) {
+    const [cx, cy] = posOf[n.id];
+    const qRatio = Math.min(1, n.queueDepth / Math.max(1, n.maxQueueDepth));
+    const fillH = Math.round(78 * Math.max(0.12, qRatio));
+    const liqCol = qRatio > 0.72 ? '#f43f5e' : qRatio > 0.42 ? '#f59e0b' : '#10b981';
+    out.push(
+      `<rect x="${(cx - 56).toFixed(1)}" y="${(cy - 44).toFixed(1)}" width="112" height="88" rx="10" fill="#10192b" stroke="${n.kindMeta.vesselColor}" stroke-width="2"/>`,
+      `<rect x="${(cx - 52).toFixed(1)}" y="${(cy + 40 - fillH).toFixed(1)}" width="104" height="${fillH}" rx="6" fill="${liqCol}" fill-opacity="0.38"/>`,
+      `<text x="${cx.toFixed(1)}" y="${(cy - 18).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">${escSvg(n.name)}</text>`,
+      `<text x="${cx.toFixed(1)}" y="${(cy + 2).toFixed(1)}" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">${n.kindMeta.shortLabel} ×${n.replicas}</text>`,
+      `<text x="${cx.toFixed(1)}" y="${(cy + 22).toFixed(1)}" text-anchor="middle" fill="${liqCol}" font-family="ui-monospace, monospace" font-size="11" font-weight="700">${Math.round(n.latencyP99Ms)}ms · ${n.pressureBar.toFixed(1)} bar</text>`
+    );
+  }
+
+  // Right Hysteresis Phase-Space Panel
+  const hx = 1028;
+  const hw = 528;
+  out.push(
+    `<rect x="${hx}" y="${ry}" width="${hw}" height="${rh}" rx="10" fill="#0d1526" stroke="#1e2d47" stroke-width="1.2"/>`,
+    `<text x="${hx + 22}" y="${ry + 34}" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="13" font-weight="700">CUSP-CATASTROPHE HYSTERESIS MANIFOLD</text>`
+  );
+
+  const px0 = hx + 48;
+  const py0 = ry + 290;
+  const pw = hw - 76;
+  const ph = 215;
+  const mapPt = (pt) => {
+    const x = px0 + ((pt.load - 0.4) / 2.8) * pw;
+    const y = py0 - (pt.goodputPct / 100) * ph;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  };
+
+  out.push(
+    `<rect x="${px0}" y="${py0 - ph}" width="${pw}" height="${ph}" fill="#070c17" stroke="#1e293b"/>`,
+    `<polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${manifold.upCurve.map(mapPt).join(' ')}"/>`,
+    `<polyline fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-dasharray="6 4" points="${manifold.downCurve.map(mapPt).join(' ')}"/>`
+  );
+
+  // FinOps Summary Footer
+  out.push(
+    `<rect x="44" y="698" width="${W - 88}" height="254" rx="10" fill="#070c17" stroke="#1e293b"/>`,
+    `<text x="68" y="742" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="14" font-weight="700">SRE &amp; FINOPS BUSINESS JUSTIFICATION</text>`,
+    `<text x="68" y="784" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="18">Current Infra Spend: $${finops.monthlyInfraUsd.toLocaleString()}/mo   |   Brute-Force 3.4× Equivalent: $${finops.bruteForce3xMonthlyUsd.toLocaleString()}/mo</text>`,
+    `<text x="68" y="824" fill="#10b981" font-family="ui-monospace, monospace" font-size="20" font-weight="700">Net Annual Resilience Engineering Value: ${formatMoneyCompact(finops.netAnnualResilienceValueUsd)}/yr   |   Live SLA Burn: $${finops.hourlySlaBurnUsd.toLocaleString()}/hr</text>`,
+    `<text x="68" y="868" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="14">Active Valves Installed: ${sim.telemetry.activeValvesCount} ($0/mo Singleflight Coalescing, Decorrelated Jitter Retry Budgets, LIFO CoDel Load Shedding &amp; Adaptive Circuit Breakers)</text>`,
+    `</svg>`
+  );
+  return out.join('\n');
+}
+
+// ===== renderer.js =====
+/**
+ * Cascade Reactor — 2.5D Isometric Hydrodynamic Pressure-Vessel & Hysteresis Phase-Scope Renderer
+ */
+
+class CascadeIsometricRenderer {
+  constructor(canvas, hysteresisCanvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.hCanvas = hysteresisCanvas;
+    this.hCtx = hysteresisCanvas ? hysteresisCanvas.getContext('2d') : null;
+
+    this.width = 1280;
+    this.height = 800;
+    this.dpr = 1;
+    this.panX = 0;
+    this.panY = 0;
+    this.zoom = 1.0;
+
+    // Deterministic pipe droplet phases
+    this.particles = [];
+    for (let i = 0; i < 44; i++) {
+      this.particles.push({
+        offset: i / 44,
+        jitter: ((i * 73) % 19) / 19 - 0.5,
+      });
+    }
+
+    this.screenVessels = [];
+  }
+
+  resize() {
+    if (typeof window === 'undefined') return;
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    const rect = this.canvas.getBoundingClientRect();
+    this.width = Math.max(320, Math.floor(rect.width));
+    this.height = Math.max(320, Math.floor(rect.height));
+    this.canvas.width = Math.floor(this.width * this.dpr);
+    this.canvas.height = Math.floor(this.height * this.dpr);
+
+    if (this.hCanvas) {
+      const hr = this.hCanvas.getBoundingClientRect();
+      if (hr.width > 10 && hr.height > 10) {
+        this.hCanvas.width = Math.floor(hr.width * this.dpr);
+        this.hCanvas.height = Math.floor(hr.height * this.dpr);
+      }
+    }
+  }
+
+  /**
+   * Projects logical reactor coordinates (tier, lane, zHeight) into 2.5D isometric screen space.
+   */
+  projectIso(tier, lane, zPx, maxTier) {
+    const normTier = tier - maxTier * 0.5;
+    const spacingX = 165 * this.zoom;
+    const spacingY = 148 * this.zoom;
+
+    // 2.5D oblique isometric basis so upstream->downstream flows cleanly left-top to right-bottom
+    const wx = normTier * spacingX - lane * spacingY * 0.58;
+    const wy = normTier * spacingX * 0.24 + lane * spacingY * 0.68;
+
+    const cx = this.width * 0.485 + this.panX;
+    const cy = this.height * 0.52 + this.panY;
+
+    return {
+      sx: cx + wx,
+      sy: cy + wy - zPx * this.zoom,
+      sortKey: wy + normTier * 12,
+    };
+  }
+
+  render(sim, manifold, uiState, nowSec) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const W = this.width;
+    const H = this.height;
+
+    ctx.save();
+    ctx.scale(this.dpr, this.dpr);
+
+    // 1. Brushed Obsidian Reactor Deck Backdrop (Zero grid lines!)
+    const bg = ctx.createRadialGradient(W * 0.48, H * 0.48, 50, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
+    bg.addColorStop(0, sim.telemetry.trappedInMetastable ? '#1a0e16' : '#0f1829');
+    bg.addColorStop(0.58, '#080d17');
+    bg.addColorStop(1, '#05080f');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const maxTier = Math.max(1, ...sim.nodes.map((n) => n.tier));
+    const nodeAnchors = {};
+    for (const n of sim.nodes) {
+      nodeAnchors[n.id] = this.projectIso(n.tier, n.lane, 0, maxTier);
+    }
+
+    // 2. Render 3D Pressurized Isometric Fluid Conduits & Particle Streams
+    for (const edge of sim.edges) {
+      const src = sim.nodeMap[edge.from];
+      const dst = sim.nodeMap[edge.to];
+      const p1 = nodeAnchors[edge.from];
+      const p2 = nodeAnchors[edge.to];
+      if (!src || !dst || !p1 || !p2) continue;
+
+      this._drawPressurizedPipe(ctx, p1, p2, edge, dst, nowSec);
+    }
+
+    // 3. Render Water-Hammer & Fault Shockwave Rings on the Isometric Floor
+    for (const sw of sim.shockwaves) {
+      const anchor = nodeAnchors[sw.nodeId];
+      if (!anchor) continue;
+      const prog = sw.age / sw.maxAge;
+      const rx = (28 + prog * 180) * this.zoom;
+      const ry = rx * 0.52;
+      ctx.save();
+      ctx.strokeStyle = sw.color;
+      ctx.globalAlpha = Math.max(0, (1 - prog) * 0.85);
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(anchor.sx, anchor.sy + 14 * this.zoom, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. Depth-sort and render 2.5D Isometric Glass-and-Titanium Pressure Vessels
+    this.screenVessels = [];
+    const sortedNodes = [...sim.nodes].sort(
+      (a, b) => nodeAnchors[a.id].sortKey - nodeAnchors[b.id].sortKey
+    );
+
+    for (const node of sortedNodes) {
+      const anchor = nodeAnchors[node.id];
+      const bounds = this._drawPressureVessel(ctx, node, anchor, uiState, nowSec);
+      this.screenVessels.push({ id: node.id, node, ...bounds });
+    }
+
+    ctx.restore();
+
+    // 5. Render Cusp-Catastrophe Hysteresis Phase-Space Scope
+    if (this.hCtx && manifold) {
+      this._renderHysteresisScope(sim, manifold);
+    }
+  }
+
+  _drawPressurizedPipe(ctx, p1, p2, edge, dstNode, nowSec) {
+    const zPipe = 22 * this.zoom;
+    const x1 = p1.sx;
+    const y1 = p1.sy - zPipe;
+    const x2 = p2.sx;
+    const y2 = p2.sy - zPipe;
+    const midX = (x1 + x2) * 0.5;
+    const ctrlY = Math.min(y1, y2) - 10 * this.zoom;
+
+    const retryRatio = edge.flowRps > 1 ? edge.retryFlowRps / edge.flowRps : 0;
+    const isBlocked = dstNode.breakerOpenFraction > 0.4;
+
+    // Floor drop shadow of conduit
+    ctx.strokeStyle = 'rgba(2, 5, 11, 0.55)';
+    ctx.lineWidth = 13 * this.zoom;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(p1.sx, p1.sy + 8 * this.zoom);
+    ctx.quadraticCurveTo(midX, (p1.sy + p2.sy) * 0.5, p2.sx, p2.sy + 8 * this.zoom);
+    ctx.stroke();
+
+    // Outer titanium pipe casing
+    ctx.strokeStyle = isBlocked
+      ? 'rgba(251, 146, 60, 0.45)'
+      : retryRatio > 0.28
+        ? 'rgba(244, 63, 94, 0.5)'
+        : 'rgba(56, 189, 248, 0.34)';
+    ctx.lineWidth = 11 * this.zoom;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(midX, ctrlY, x2, y2);
+    ctx.stroke();
+
+    // Inner dark glass channel
+    ctx.strokeStyle = '#070d19';
+    ctx.lineWidth = 7.2 * this.zoom;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(midX, ctrlY, x2, y2);
+    ctx.stroke();
+
+    if (edge.flowRps < 2) return;
+
+    // Animated fluid droplets inside the conduit
+    const speed = Math.min(1.6, 0.28 + (edge.flowRps / 3800) * 0.85);
+    const count = Math.min(this.particles.length, Math.max(8, Math.round(edge.flowRps / 140)));
+
+    for (let i = 0; i < count; i++) {
+      const pt = this.particles[i];
+      const t = ((pt.offset + nowSec * speed) % 1 + 1) % 1;
+      const omt = 1 - t;
+      const px = omt * omt * x1 + 2 * omt * t * midX + t * t * x2;
+      const py =
+        omt * omt * y1 + 2 * omt * t * ctrlY + t * t * y2 + pt.jitter * 2.2 * this.zoom;
+
+      const isRetryDrop = i % 10 < Math.round(retryRatio * 10);
+      ctx.fillStyle = isRetryDrop ? '#fb7185' : '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(px, py, (isRetryDrop ? 2.6 : 2.1) * this.zoom, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  _drawPressureVessel(ctx, node, anchor, uiState, nowSec) {
+    const z = this.zoom;
+    const rx = 44 * z;
+    const ry = 21 * z;
+    const cylH = 88 * z;
+    const baseX = anchor.sx;
+    const baseY = anchor.sy + 12 * z;
+    const topY = baseY - cylH;
+
+    const isSelected = uiState.selectedNodeId === node.id;
+    const isHovered = uiState.hoveredNodeId === node.id;
+
+    const qRatio = Math.max(0.06, Math.min(1.0, node.queueDepth / Math.max(1, node.maxQueueDepth)));
+    const liquidColor =
+      node.utilization > 1.02 || qRatio > 0.76
+        ? '#f43f5e'
+        : node.utilization > 0.78 || qRatio > 0.45
+          ? '#f59e0b'
+          : '#10b981';
+
+    // 1. Ambient Thermal Floor Plinth Glow
+    const plinth = ctx.createRadialGradient(baseX, baseY + 4 * z, 4, baseX, baseY + 4 * z, rx * 1.55);
+    plinth.addColorStop(
+      0,
+      node.utilization > 1.0
+        ? 'rgba(244, 63, 94, 0.34)'
+        : isSelected
+          ? 'rgba(56, 189, 248, 0.32)'
+          : 'rgba(16, 185, 129, 0.16)'
+    );
+    plinth.addColorStop(1, 'rgba(5, 8, 15, 0)');
+    ctx.fillStyle = plinth;
+    ctx.beginPath();
+    ctx.ellipse(baseX, baseY + 4 * z, rx * 1.55, ry * 1.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Titanium Bottom Pedestal Flange
+    ctx.fillStyle = '#141e33';
+    ctx.strokeStyle = isSelected ? '#7dd3fc' : isHovered ? '#cbd5e1' : node.kindMeta.vesselColor;
+    ctx.lineWidth = isSelected ? 2.2 : 1.4;
+    ctx.beginPath();
+    ctx.ellipse(baseX, baseY, rx * 1.06, ry * 1.08, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 3. Back Glass Cylinder Body
+    const glassGrad = ctx.createLinearGradient(baseX - rx, topY, baseX + rx, topY);
+    glassGrad.addColorStop(0, 'rgba(15, 23, 42, 0.86)');
+    glassGrad.addColorStop(0.35, 'rgba(30, 41, 59, 0.62)');
+    glassGrad.addColorStop(1, 'rgba(10, 15, 29, 0.88)');
+
+    ctx.fillStyle = glassGrad;
+    ctx.beginPath();
+    ctx.ellipse(baseX, topY, rx, ry, 0, Math.PI, 0, false);
+    ctx.lineTo(baseX + rx, baseY);
+    ctx.ellipse(baseX, baseY, rx, ry, 0, 0, Math.PI, false);
+    ctx.closePath();
+    ctx.fill();
+
+    // 4. Rising Internal Pressurized Fluid Column!
+    const waveWobble =
+      node.utilization > 0.8 ? Math.sin(nowSec * 9 + node.tier * 2) * 2.5 * z : 0;
+    const liqH = Math.max(8 * z, Math.min(cylH - 4 * z, qRatio * (cylH - 6 * z) + waveWobble));
+    const liqTopY = baseY - liqH;
+
+    ctx.save();
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = liquidColor;
+    ctx.beginPath();
+    ctx.ellipse(baseX, liqTopY, rx * 0.94, ry * 0.9, 0, Math.PI, 0, false);
+    ctx.lineTo(baseX + rx * 0.94, baseY);
+    ctx.ellipse(baseX, baseY, rx * 0.94, ry * 0.9, 0, 0, Math.PI, false);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing meniscus surface ellipse on top of the fluid
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle =
+      liquidColor === '#f43f5e' ? '#fda4af' : liquidColor === '#f59e0b' ? '#fde047' : '#6ee7b7';
+    ctx.beginPath();
+    ctx.ellipse(baseX, liqTopY, rx * 0.93, ry * 0.88, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Boiling cavitation bubbles when overloaded!
+    if (node.utilization > 0.88) {
+      ctx.fillStyle = '#ffffff';
+      for (let b = 0; b < 5; b++) {
+        const bProg = ((nowSec * 1.9 + b * 0.21) % 1);
+        const bx = baseX + Math.sin(b * 2.4 + nowSec * 4) * rx * 0.55;
+        const by = baseY - bProg * liqH;
+        ctx.beginPath();
+        ctx.arc(bx, by, 1.9 * z, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    // 5. Specular Glass Cylinder Walls & Top Cap Ring
+    ctx.strokeStyle = isSelected
+      ? '#7dd3fc'
+      : node.faultSlowdown > 1.5
+        ? '#f43f5e'
+        : 'rgba(148, 163, 184, 0.42)';
+    ctx.lineWidth = isSelected ? 2.0 : 1.2;
+    ctx.beginPath();
+    ctx.moveTo(baseX - rx, topY);
+    ctx.lineTo(baseX - rx, baseY);
+    ctx.moveTo(baseX + rx, topY);
+    ctx.lineTo(baseX + rx, baseY);
+    ctx.stroke();
+
+    // Specular vertical highlight streak on glass
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.17)';
+    ctx.lineWidth = 3 * z;
+    ctx.beginPath();
+    ctx.moveTo(baseX - rx * 0.58, topY + 10 * z);
+    ctx.lineTo(baseX - rx * 0.58, baseY - 8 * z);
+    ctx.stroke();
+
+    // Top titanium cap dome
+    ctx.fillStyle = '#17233b';
+    ctx.strokeStyle = node.kindMeta.vesselColor;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(baseX, topY, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Archetype + Replica Stamp on Top Cap
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = `700 ${Math.round(9.5 * z)}px ui-monospace, monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`${node.kindMeta.shortLabel} ×${node.replicas}`, baseX, topY + 3.5 * z);
+
+    // 6. Floating Service Nameplate & Telemetry HUD Pill above Vessel
+    const labelY = topY - 30 * z;
+    ctx.font = `700 ${Math.round(11.5 * z)}px ui-monospace, monospace`;
+    const titleStr = node.faultSlowdown > 1.5 ? `⚠ ${node.name}` : node.name;
+    const subStr =
+      node.kind === 'CACHE'
+        ? `Hit ${Math.round(node.hitRate * 100)}% · ${Math.round(node.inflowRps)} rps`
+        : node.kind === 'GPU_BATCHER'
+          ? `KV ${node.kvCachePct}% · P99 ${Math.round(node.latencyP99Ms)}ms`
+          : `${Math.round(node.inflowRps)} rps · P99 ${Math.round(node.latencyP99Ms)}ms`;
+
+    const boxW = Math.max(122 * z, (Math.max(titleStr.length, subStr.length) * 6.8 + 16) * z);
+    const boxH = 34 * z;
+    ctx.fillStyle = 'rgba(8, 13, 24, 0.9)';
+    ctx.fillRect(baseX - boxW * 0.5, labelY - boxH * 0.5, boxW, boxH);
+    ctx.strokeStyle = isSelected ? '#38bdf8' : 'rgba(148, 163, 184, 0.3)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(baseX - boxW * 0.5, labelY - boxH * 0.5, boxW, boxH);
+
+    ctx.fillStyle = node.faultSlowdown > 1.5 ? '#fda4af' : '#f8fafc';
+    ctx.fillText(titleStr, baseX, labelY - 3 * z);
+    ctx.font = `600 ${Math.round(10 * z)}px ui-monospace, monospace`;
+    ctx.fillStyle = liquidColor === '#f43f5e' ? '#fda4af' : '#94a3b8';
+    ctx.fillText(subStr, baseX, labelY + 11 * z);
+
+    // 7. Mounted Resilience Valve Badges below Pedestal
+    const valves = Array.from(node.valves);
+    if (valves.length > 0) {
+      const chipW = 24 * z;
+      const startX = baseX - ((valves.length - 1) * (chipW + 3 * z)) * 0.5;
+      valves.forEach((vId, idx) => {
+        const meta = RESILIENCE_VALVES[vId];
+        if (!meta) return;
+        const vx = startX + idx * (chipW + 3 * z);
+        const vy = baseY + 28 * z;
+        ctx.fillStyle = 'rgba(11, 18, 32, 0.94)';
+        ctx.strokeStyle = meta.color;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.roundRect(vx - chipW * 0.5, vy - 9 * z, chipW, 18 * z, 4 * z);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = meta.color;
+        ctx.font = `700 ${Math.round(11 * z)}px ui-monospace, monospace`;
+        ctx.fillText(meta.icon, vx, vy + 4 * z);
+      });
+    }
+
+    ctx.textAlign = 'left';
+
+    return {
+      left: baseX - rx * 1.2,
+      right: baseX + rx * 1.2,
+      top: labelY - boxH * 0.5,
+      bottom: baseY + 34 * z,
+    };
+  }
+
+  _renderHysteresisScope(sim, manifold) {
+    const canvas = this.hCanvas;
+    const ctx = this.hCtx;
+    const W = canvas.width / this.dpr;
+    const H = canvas.height / this.dpr;
+    if (W < 40 || H < 40) return;
+
+    ctx.save();
+    ctx.scale(this.dpr, this.dpr);
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.fillStyle = '#070c17';
+    ctx.fillRect(0, 0, W, H);
+
+    const padL = 36;
+    const padR = 14;
+    const padT = 18;
+    const padB = 24;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+
+    const xOfLoad = (m) => padL + ((Math.max(0.4, Math.min(3.2, m)) - 0.4) / 2.8) * pw;
+    const yOfGoodput = (g) => padT + ph - (Math.max(0, Math.min(100, g)) / 100) * ph;
+
+    // Shaded Bistable Hysteresis Trap Polygon between Upward & Downward sweeps
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.14)';
+    ctx.beginPath();
+    manifold.upCurve.forEach((pt, idx) => {
+      const x = xOfLoad(pt.load);
+      const y = yOfGoodput(pt.goodputPct);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    for (let i = manifold.downCurve.length - 1; i >= 0; i--) {
+      const pt = manifold.downCurve[i];
+      ctx.lineTo(xOfLoad(pt.load), yOfGoodput(pt.goodputPct));
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Axes ticks
+    ctx.font = '9.5px ui-monospace, monospace';
+    ctx.fillStyle = '#64748b';
+    for (const g of [0, 50, 100]) {
+      const y = yOfGoodput(g);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + pw, y);
+      ctx.stroke();
+      ctx.fillText(`${g}%`, 4, y + 3);
+    }
+    for (const m of [0.5, 1.0, 2.0, 3.0]) {
+      const x = xOfLoad(m);
+      ctx.fillText(`${m.toFixed(1)}×`, x - 10, padT + ph + 15);
+    }
+
+    // Upward Sweep Curve (Healthy Laminar Branch)
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    manifold.upCurve.forEach((pt, idx) => {
+      const x = xOfLoad(pt.load);
+      const y = yOfGoodput(pt.goodputPct);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Downward Sweep Curve (Metastable Retry-Trapped Branch)
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    manifold.downCurve.forEach((pt, idx) => {
+      const x = xOfLoad(pt.load);
+      const y = yOfGoodput(pt.goodputPct);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+
+    // Live Operating State Dot!
+    const liveX = xOfLoad(sim.loadMultiplier);
+    const liveY = yOfGoodput(sim.telemetry.goodputPct);
+    const dotCol = sim.telemetry.trappedInMetastable
+      ? '#f43f5e'
+      : sim.telemetry.goodputPct > 92
+        ? '#38bdf8'
+        : '#f59e0b';
+
+    ctx.fillStyle =
+      dotCol === '#f43f5e' ? 'rgba(244, 63, 94, 0.32)' : 'rgba(56, 189, 248, 0.28)';
+    ctx.beginPath();
+    ctx.arc(liveX, liveY, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = dotCol;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(liveX, liveY, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  hitTest(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    // Check front-most drawn vessels first (reverse order)
+    for (let i = this.screenVessels.length - 1; i >= 0; i--) {
+      const v = this.screenVessels[i];
+      if (x >= v.left && x <= v.right && y >= v.top && y <= v.bottom) {
+        return v;
+      }
+    }
+    return null;
+  }
+}
+
+// ===== app.js =====
+/**
+ * Cascade Reactor — Interactive Application Controller
+ */
+
+
+
+
+
+
+
+
+function initCascadeReactorApp() {
+  const canvas = document.getElementById('stage');
+  const hCanvas = document.getElementById('hysteresis-canvas');
+  if (!canvas) return;
+
+  const renderer = new CascadeIsometricRenderer(canvas, hCanvas);
+  const audio = new ReactorAudioSynth();
+
+  let currentPresetId = REACTOR_PRESETS[0].id;
+  let sim = null;
+  let manifold = null;
+  let finops = null;
+
+  const uiState = {
+    brush: VALVE_BRUSHES.INSPECT,
+    selectedNodeId: null,
+    hoveredNodeId: null,
+    ioTab: 'envoy',
+  };
+
+  const presetStrip = document.getElementById('preset-pills');
+  REACTOR_PRESETS.forEach((p) => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-pill';
+    btn.dataset.preset = p.id;
+    btn.textContent = p.shortName;
+    btn.title = p.description;
+    btn.addEventListener('click', () => loadTopology(p, p.id));
+    presetStrip.appendChild(btn);
+  });
+
+  function loadTopology(topologyObj, presetId = '') {
+    currentPresetId = presetId;
+    sim = createReactorSimulation(topologyObj);
+    // Apply any preset faultSlowdown
+    topologyObj.nodes.forEach((srcN) => {
+      if (srcN.faultSlowdown && sim.nodeMap[srcN.id]) {
+        sim.nodeMap[srcN.id].faultSlowdown = srcN.faultSlowdown;
+      }
+    });
+
+    // If preset starts trapped inside the metastable lower hysteresis branch, pre-drive spike -> 1.0x!
+    if (topologyObj.preTrapMeltdown) {
+      sim.loadMultiplier = 2.85;
+      for (let i = 0; i < 90; i++) stepReactorPhysics(sim, 0.05);
+      sim.loadMultiplier = topologyObj.initialLoadMultiplier ?? 1.0;
+      for (let i = 0; i < 30; i++) stepReactorPhysics(sim, 0.05);
+    } else {
+      for (let i = 0; i < 28; i++) stepReactorPhysics(sim, 0.05);
+    }
+
+    uiState.selectedNodeId = sim.nodes[sim.nodes.length - 1]?.id || sim.nodes[0]?.id;
+    recomputeManifoldAndControls();
+  }
+
+  function recomputeManifoldAndControls() {
+    manifold = computeHysteresisManifold(serializeSimConfig(sim));
+    finops = evaluateReactorFinOps(sim);
+
+    document.querySelectorAll('.preset-pill').forEach((el) => {
+      el.classList.toggle('active', el.dataset.preset === currentPresetId);
+    });
+
+    document.getElementById('slider-load').value = String(sim.loadMultiplier);
+    document.getElementById('val-load').textContent = `${sim.loadMultiplier.toFixed(2)}×`;
+    document.getElementById('slider-retries').value = String(sim.maxClientRetries);
+    document.getElementById('val-retries').textContent = `${sim.maxClientRetries}×`;
+
+    const gapBadge = document.getElementById('hyst-gap-badge');
+    gapBadge.textContent = `Trap Gap ${manifold.maxHysteresisGapPct.toFixed(0)}%`;
+    gapBadge.style.color = manifold.maxHysteresisGapPct < 12 ? '#10b981' : '#f43f5e';
+
+    renderInspector();
+    if (document.getElementById('compose-modal').classList.contains('open')) {
+      refreshIoModal();
+    }
+  }
+
+  function renderInspector() {
+    const node = sim.nodeMap[uiState.selectedNodeId] || sim.nodes[0];
+    if (!node) return;
+
+    document.getElementById('insp-name').textContent = node.name;
+    document.getElementById('insp-replicas').textContent = `×${node.replicas}`;
+    document.getElementById('insp-pressure').textContent = `${node.pressureBar.toFixed(1)} bar`;
+    document.getElementById('insp-pressure').style.color =
+      node.pressureBar > 5.5 ? '#f43f5e' : node.pressureBar > 3.2 ? '#f59e0b' : '#10b981';
+
+    document.getElementById('insp-stats').innerHTML =
+      `Archetype: ${node.kindMeta.label}<br/>` +
+      `Capacity: ${Math.round(node.nominalCapacityRps)} RPS · Queue: ${Math.round(node.queueDepth)}/${node.maxQueueDepth}<br/>` +
+      `Inflow: ${Math.round(node.inflowRps)} RPS (Retry: ${Math.round(node.retryInflowRps)} RPS) · Shed: ${Math.round(node.shedRps)} RPS`;
+
+    const vWrap = document.getElementById('insp-valves');
+    vWrap.innerHTML = '';
+    Object.values(RESILIENCE_VALVES).forEach((v) => {
+      const btn = document.createElement('button');
+      const isOn = node.valves.has(v.id);
+      btn.className = `v-tog ${isOn ? 'on' : ''}`;
+      btn.textContent = `${v.icon} ${v.shortLabel}`;
+      btn.title = v.description;
+      btn.addEventListener('click', () => {
+        if (node.valves.has(v.id)) node.valves.delete(v.id);
+        else {
+          node.valves.add(v.id);
+          if (v.id === 'JITTER_BUDGET' || v.id === 'CODEL_SHED') {
+            node.retryBacklogRps *= 0.25;
+          }
+        }
+        audio.playValveClick();
+        recomputeManifoldAndControls();
+      });
+      vWrap.appendChild(btn);
+    });
+  }
+
+  function syncLiveTelemetryHud() {
+    finops = evaluateReactorFinOps(sim);
+    const t = sim.telemetry;
+
+    document.getElementById('demand-rps-label').textContent = `${t.externalDemandRps.toLocaleString()} RPS`;
+
+    const kGood = document.getElementById('kpi-goodput');
+    kGood.textContent = `${t.goodputPct.toFixed(1)}%`;
+    kGood.className = `kpi-value ${t.goodputPct >= 95 ? 'good' : t.goodputPct >= 75 ? 'warn' : 'bad'}`;
+
+    const kP99 = document.getElementById('kpi-p99');
+    kP99.textContent = `${t.endToEndP99Ms} ms`;
+    kP99.className = `kpi-value ${t.endToEndP99Ms < 150 ? 'cyan' : t.endToEndP99Ms < 380 ? 'warn' : 'bad'}`;
+
+    const kRetry = document.getElementById('kpi-retry');
+    kRetry.textContent = `${t.retryAmplification.toFixed(2)}×`;
+    kRetry.className = `kpi-value ${t.retryAmplification <= 1.2 ? 'good' : t.retryAmplification <= 1.6 ? 'warn' : 'bad'}`;
+
+    const kVal = document.getElementById('kpi-value');
+    const sign = finops.netAnnualResilienceValueUsd >= 0 ? '+' : '';
+    kVal.textContent = `${sign}${formatMoneyCompact(finops.netAnnualResilienceValueUsd)}/yr`;
+    kVal.className = `kpi-value ${finops.netAnnualResilienceValueUsd >= 0 ? 'good' : 'bad'}`;
+
+    document.getElementById('fin-infra').textContent = `$${(finops.monthlyInfraUsd / 1000).toFixed(1)}k/mo`;
+    document.getElementById('fin-brute').textContent = `$${(finops.bruteForce3xMonthlyUsd / 1000).toFixed(1)}k/mo`;
+    document.getElementById('fin-burn').textContent =
+      finops.hourlySlaBurnUsd === 0 ? '$0/hr' : `${formatMoneyCompact(finops.hourlySlaBurnUsd)}/hr`;
+    document.getElementById('fin-burn').style.color =
+      finops.hourlySlaBurnUsd === 0 ? '#10b981' : '#f43f5e';
+    document.getElementById('fin-inflow').textContent = `${t.effectiveTotalInflowRps.toLocaleString()} rps`;
+    document.getElementById('valves-active-badge').textContent = `${t.activeValvesCount} Valves`;
+
+    const alertEl = document.getElementById('metastable-alert');
+    alertEl.style.display = t.trappedInMetastable ? 'flex' : 'none';
+
+    const sel = sim.nodeMap[uiState.selectedNodeId];
+    if (sel) {
+      document.getElementById('insp-pressure').textContent = `${sel.pressureBar.toFixed(1)} bar`;
+      document.getElementById('insp-stats').innerHTML =
+        `Archetype: ${sel.kindMeta.label}<br/>` +
+        `Capacity: ${Math.round(sel.nominalCapacityRps)} RPS · Queue: ${Math.round(sel.queueDepth)}/${sel.maxQueueDepth}<br/>` +
+        `Inflow: ${Math.round(sel.inflowRps)} RPS (Retry: ${Math.round(sel.retryInflowRps)} RPS) · Shed: ${Math.round(sel.shedRps)} RPS`;
+    }
+
+    audio.updateTelemetry(t);
+  }
+
+  // Controls & Sliders
+  document.getElementById('slider-load').addEventListener('input', (e) => {
+    sim.loadMultiplier = Number(e.target.value);
+    document.getElementById('val-load').textContent = `${sim.loadMultiplier.toFixed(2)}×`;
+  });
+  document.getElementById('slider-retries').addEventListener('input', (e) => {
+    sim.maxClientRetries = Number(e.target.value);
+    document.getElementById('val-retries').textContent = `${sim.maxClientRetries}×`;
+    recomputeManifoldAndControls();
+  });
+
+  document.querySelectorAll('.brush-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      uiState.brush = btn.dataset.brush;
+      document.querySelectorAll('.brush-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.getElementById('btn-rep-minus').addEventListener('click', () => {
+    const node = sim.nodeMap[uiState.selectedNodeId];
+    if (!node || node.replicas <= 1) return;
+    node.replicas--;
+    recalcNodeCapacity(node);
+    recomputeManifoldAndControls();
+  });
+  document.getElementById('btn-rep-plus').addEventListener('click', () => {
+    const node = sim.nodeMap[uiState.selectedNodeId];
+    if (!node || node.replicas >= 24) return;
+    node.replicas++;
+    recalcNodeCapacity(node);
+    recomputeManifoldAndControls();
+  });
+
+  const runAutoStabilize = () => {
+    autoStabilizeReactor(sim);
+    sim.nodes.forEach((n) => {
+      sim.shockwaves.push({ nodeId: n.id, age: 0, maxAge: 1.4, color: '#10b981' });
+    });
+    audio.playValveClick();
+    recomputeManifoldAndControls();
+  };
+
+  document.getElementById('btn-stabilize').addEventListener('click', runAutoStabilize);
+  document.getElementById('btn-banner-fix').addEventListener('click', runAutoStabilize);
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    const p = getReactorPresetById(currentPresetId || REACTOR_PRESETS[0].id);
+    loadTopology(p, p.id);
+  });
+
+  document.getElementById('btn-audio').addEventListener('click', (e) => {
+    const on = audio.toggle();
+    e.currentTarget.textContent = on ? '🔊 Audio On' : '🔊 Audio Off';
+    e.currentTarget.classList.toggle('active', on);
+  });
+
+  // Bottom Chaos Toolbar
+  document.getElementById('btn-flush-cache').addEventListener('click', () => {
+    triggerCacheStampede(sim);
+    audio.playWaterHammer();
+  });
+  document.getElementById('btn-spike-3x').addEventListener('click', () => {
+    sim.loadMultiplier = 2.8;
+    document.getElementById('slider-load').value = '2.8';
+    document.getElementById('val-load').textContent = '2.80×';
+    audio.playWaterHammer();
+  });
+  document.getElementById('btn-drop-1x').addEventListener('click', () => {
+    sim.loadMultiplier = 1.0;
+    document.getElementById('slider-load').value = '1.0';
+    document.getElementById('val-load').textContent = '1.00×';
+  });
+  document.getElementById('btn-fault-slow').addEventListener('click', () => {
+    toggleDownstreamFault(sim, uiState.selectedNodeId);
+    audio.playWaterHammer();
+    recomputeManifoldAndControls();
+  });
+
+  // Canvas Interaction (Click Vessel to Inspect or Paint Active Resilience Valve, Drag to Pan)
+  let isPanning = false;
+  let moved = false;
+  let lastX = 0;
+  let lastY = 0;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    isPanning = true;
+    moved = false;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (isPanning) {
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      if (Math.hypot(dx, dy) > 3) moved = true;
+      if (moved) {
+        renderer.panX += dx;
+        renderer.panY += dy;
+      }
+      lastX = e.clientX;
+      lastY = e.clientY;
+      return;
+    }
+    const hit = renderer.hitTest(e.clientX, e.clientY);
+    uiState.hoveredNodeId = hit ? hit.id : null;
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (!isPanning) return;
+    isPanning = false;
+    canvas.releasePointerCapture(e.pointerId);
+    if (moved) return;
+
+    const hit = renderer.hitTest(e.clientX, e.clientY);
+    if (!hit) return;
+
+    uiState.selectedNodeId = hit.id;
+    const node = hit.node;
+    if (uiState.brush !== VALVE_BRUSHES.INSPECT && RESILIENCE_VALVES[uiState.brush]) {
+      if (node.valves.has(uiState.brush)) {
+        node.valves.delete(uiState.brush);
+      } else {
+        node.valves.add(uiState.brush);
+        node.retryBacklogRps *= 0.25;
+      }
+      sim.shockwaves.push({ nodeId: node.id, age: 0, maxAge: 1.1, color: '#38bdf8' });
+      audio.playValveClick();
+      recomputeManifoldAndControls();
+    } else {
+      renderInspector();
+    }
+  });
+
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      const dz = e.deltaY > 0 ? -0.06 : 0.06;
+      renderer.zoom = Math.max(0.62, Math.min(1.45, renderer.zoom + dz));
+    },
+    { passive: false }
+  );
+
+  // Chaos Missions Modal
+  const missionsModal = document.getElementById('missions-modal');
+  function renderMissions() {
+    const container = document.getElementById('missions-container');
+    container.innerHTML = '';
+    CHAOS_MISSIONS.forEach((m) => {
+      const res = m.evaluate(sim, finops, manifold.maxHysteresisGapPct);
+      const card = document.createElement('div');
+      card.className = `mission-card ${res.passed ? 'passed' : ''}`;
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Drill ${m.number}: ${m.title}</strong>
+          <span style="font-family:var(--font-mono);font-weight:700;color:${res.passed ? '#10b981' : '#f59e0b'};">
+            ${res.passed ? '★ STABILIZED' : `${res.score}/100`}
+          </span>
+        </div>
+        <div style="color:#cbd5e1;font-size:12px;">${m.goalSummary}</div>
+        <div style="color:#94a3b8;font-size:11px;">Tip: ${m.hint}</div>
+        <div class="mission-checks">
+          ${res.checks
+            .map(
+              (c) =>
+                `<span class="chk-pill ${c.ok ? 'ok' : 'fail'}">${c.ok ? '✓' : '×'} ${c.label} (${c.actual})</span>`
+            )
+            .join('')}
+        </div>
+        <div>
+          <button class="action-btn" data-drill="${m.presetId}" style="height:26px;margin-top:4px;">Launch Incident Scenario</button>
+        </div>
+      `;
+      card.querySelector('[data-drill]').addEventListener('click', () => {
+        const p = getReactorPresetById(m.presetId);
+        loadTopology(p, p.id);
+        renderMissions();
+      });
+      container.appendChild(card);
+    });
+  }
+
+  document.getElementById('btn-missions').addEventListener('click', () => {
+    missionsModal.classList.add('open');
+    missionsModal.setAttribute('aria-hidden', 'false');
+    renderMissions();
+  });
+  document.getElementById('btn-close-missions').addEventListener('click', () => {
+    missionsModal.classList.remove('open');
+    missionsModal.setAttribute('aria-hidden', 'true');
+  });
+
+  // docker-compose Import / Envoy & TypeScript Export Modal
+  const composeModal = document.getElementById('compose-modal');
+  const codeBox = document.getElementById('io-code-preview');
+  const importPane = document.getElementById('import-pane');
+  const exportActionsRow = document.getElementById('export-actions-row');
+  const composeTextarea = document.getElementById('compose-textarea');
+  composeTextarea.value = SAMPLE_DOCKER_COMPOSE;
+
+  function refreshIoModal() {
+    document.querySelectorAll('[data-io-tab]').forEach((b) => {
+      b.classList.toggle('emerald', b.dataset.ioTab === uiState.ioTab);
+    });
+
+    if (uiState.ioTab === 'import') {
+      codeBox.style.display = 'none';
+      exportActionsRow.style.display = 'none';
+      importPane.style.display = 'flex';
+      return;
+    }
+
+    codeBox.style.display = 'block';
+    exportActionsRow.style.display = 'flex';
+    importPane.style.display = 'none';
+
+    if (uiState.ioTab === 'envoy') {
+      codeBox.textContent = generateEnvoyResilienceYaml(sim);
+    } else if (uiState.ioTab === 'ts') {
+      codeBox.textContent = generateTypeScriptResilienceCode(sim);
+    } else {
+      codeBox.textContent = generatePostmortemMarkdown(sim, finops, manifold);
+    }
+  }
+
+  document.getElementById('btn-compose').addEventListener('click', () => {
+    composeModal.classList.add('open');
+    composeModal.setAttribute('aria-hidden', 'false');
+    refreshIoModal();
+  });
+  document.getElementById('btn-close-compose').addEventListener('click', () => {
+    composeModal.classList.remove('open');
+    composeModal.setAttribute('aria-hidden', 'true');
+  });
+  document.querySelectorAll('[data-io-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      uiState.ioTab = btn.dataset.ioTab;
+      refreshIoModal();
+    });
+  });
+
+  document.getElementById('btn-load-sample-compose').addEventListener('click', () => {
+    composeTextarea.value = SAMPLE_DOCKER_COMPOSE;
+  });
+
+  document.getElementById('btn-run-compose-import').addEventListener('click', () => {
+    const statusEl = document.getElementById('compose-import-status');
+    try {
+      const parsed = parseDockerComposeYaml(composeTextarea.value);
+      renderer.panX = 0;
+      renderer.panY = 0;
+      loadTopology(parsed, '');
+      statusEl.style.color = '#6ee7b7';
+      statusEl.textContent = `✓ Built ${parsed.nodes.length} pressure vessels & ${parsed.edges.length} conduits!`;
+      setTimeout(() => {
+        composeModal.classList.remove('open');
+      }, 650);
+    } catch (err) {
+      statusEl.style.color = '#fda4af';
+      statusEl.textContent = `× ${err.message}`;
+    }
+  });
+
+  function downloadBlob(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  document.getElementById('btn-copy-io').addEventListener('click', (e) => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(codeBox.textContent).catch(() => {});
+    }
+    const btn = e.currentTarget;
+    const prev = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => {
+      btn.textContent = prev;
+    }, 1300);
+  });
+
+  document.getElementById('btn-download-io').addEventListener('click', () => {
+    const files = {
+      envoy: ['envoy-resilience.yaml', 'text/yaml'],
+      ts: ['resilience-middleware.ts', 'text/typescript'],
+      md: ['cascade-reactor-postmortem.md', 'text/markdown'],
+    };
+    const [fname, mime] = files[uiState.ioTab] || files.envoy;
+    downloadBlob(fname, codeBox.textContent, mime);
+  });
+
+  document.getElementById('btn-download-svg').addEventListener('click', () => {
+    const svg = generateReactorSvgPoster(sim, finops, manifold);
+    downloadBlob('cascade-reactor-blueprint.svg', svg, 'image/svg+xml');
+  });
+
+  // Boot & 60 FPS Simulation Loop
+  window.addEventListener('resize', () => renderer.resize(), { passive: true });
+  renderer.resize();
+  loadTopology(REACTOR_PRESETS[0], REACTOR_PRESETS[0].id);
+
+  let lastSec = performance.now() / 1000;
+  let hudTick = 0;
+  function frame(nowMs) {
+    const nowSec = nowMs / 1000;
+    const dt = Math.min(0.08, Math.max(0.005, nowSec - lastSec));
+    lastSec = nowSec;
+
+    stepReactorPhysics(sim, dt);
+    renderer.render(sim, manifold, uiState, nowSec);
+
+    hudTick++;
+    if (hudTick % 4 === 0) {
+      syncLiveTelemetryHud();
+      if (missionsModal.classList.contains('open') && hudTick % 20 === 0) {
+        renderMissions();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  syncLiveTelemetryHud();
+  requestAnimationFrame(frame);
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCascadeReactorApp, { once: true });
+  } else {
+    initCascadeReactorApp();
+  }
+}
+
+})();
+  </script>
+</body>
+</html>

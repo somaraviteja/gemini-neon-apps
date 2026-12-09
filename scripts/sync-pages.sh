@@ -9,6 +9,8 @@ mkdir -p \
   "$DOCS/acoustics-studio" \
   "$DOCS/strata-4d" \
   "$DOCS/aerothermal-twin" \
+  "$DOCS/lightcone-cloud" \
+  "$DOCS/cascade-reactor" \
   "$DOCS/photonic-bench" \
   "$DOCS/lumen-forge" \
   "$DOCS/resonance-architect" \
@@ -34,8 +36,8 @@ if [[ -f "$ROOT/apps/sonic-glass/dist/index.html" ]]; then
   echo "Synced sonic-glass -> docs/acoustics-studio/cad-wavefield.html"
 fi
 
-# 3. Standalone Earth & Urban Microclimate Studios (with injected native Home button)
-for app in strata-4d aerothermal-twin; do
+# 3. Standalone Earth, Urban Microclimate & Distributed Systems Physics Studios (with injected native Home button)
+for app in strata-4d aerothermal-twin lightcone-cloud cascade-reactor; do
   src="$ROOT/apps/$app/dist/index.html"
   if [[ -f "$src" ]]; then
     node "$ROOT/scripts/inject-home-button.mjs" "$src" "$DOCS/$app/index.html"

@@ -1,13 +1,13 @@
 {
   "name": "gemini-neon-apps",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "4 Unified Interactive 3D Physics & Science Studios combining 6 simulation engines",
+  "description": "6 Unified Interactive 3D Physics, Science & Distributed Systems Studios combining 8 simulation engines",
   "scripts": {
     "serve": "python3 -m http.server 8080 --directory docs",
     "sync": "./scripts/sync-pages.sh",
     "verify": "./scripts/verify-all.sh",
-    "test:node": "node --test apps/sonic-glass/tests/acoustics.test.mjs apps/lumen-forge/tests/optics.test.mjs apps/aerothermal-twin/tests/microclimate.test.mjs",
-    "build:node": "node apps/sonic-glass/build.mjs && node apps/lumen-forge/build.mjs && node apps/aerothermal-twin/build.mjs"
+    "test:node": "node --test apps/sonic-glass/tests/acoustics.test.mjs apps/lumen-forge/tests/optics.test.mjs apps/aerothermal-twin/tests/microclimate.test.mjs apps/lightcone-cloud/tests/lightcone.test.mjs apps/cascade-reactor/tests/cascade.test.mjs",
+    "build:node": "node apps/sonic-glass/build.mjs && node apps/lumen-forge/build.mjs && node apps/aerothermal-twin/build.mjs && node apps/lightcone-cloud/build.mjs && node apps/cascade-reactor/build.mjs"
   }
 }
