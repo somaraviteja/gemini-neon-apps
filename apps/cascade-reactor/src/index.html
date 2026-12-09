@@ -3,225 +3,592 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cascade Reactor — 2.5D Hydrodynamic Distributed Systems, Retry Hysteresis &amp; Resilience Forge</title>
-  <meta name="description" content="Simulate microservices, Redis cache stampedes, Postgres pools, and vLLM H100 batchers as a 2.5D pressurized hydrodynamic reactor. Visualize bistable retry-storm hysteresis, import docker-compose.yml, and export Envoy YAML &amp; TypeScript resilience code." />
+  <title>Google Cloud Architecture &amp; Live Traffic Simulator — Cascade Reactor</title>
+  <meta name="description" content="Lucidchart-style Google Cloud architecture canvas with 38 GCP service icons, selectable Compute Engine &amp; Cloud SQL machine types, real-time traffic simulation, regional failover, live monthly pricing, and Terraform export." />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <canvas id="stage" aria-label="Cascade Reactor 2.5D Isometric Hydrodynamic Distributed Systems Canvas"></canvas>
+  <canvas id="stage" aria-label="Google Cloud Architecture and Real-Time Traffic Canvas"></canvas>
 
-  <!-- TOP TELEMETRY & PRESET HEADER -->
-  <header id="topbar" class="hud-panel">
+  <!-- CLEAN GOOGLE CLOUD TOP HEADER -->
+  <header id="topbar">
     <div class="brand-group">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-            <path d="M6 4h12v5a6 6 0 0 1-12 0V4Z" stroke="#f59e0b" stroke-width="1.8"/>
-            <path d="M12 15v5M8 20h8M4 8h2M18 8h2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
+        <div class="google-dots" aria-hidden="true">
+          <span style="background:#4285f4"></span>
+          <span style="background:#ea4335"></span>
+          <span style="background:#fbbc04"></span>
+          <span style="background:#34a853"></span>
         </div>
         <div>
-          <h1 class="brand-title">CASCADE REACTOR</h1>
-          <div class="brand-sub"><span class="status-dot"></span><span id="brand-sub-text">Queuing Hydrodynamics · Hysteresis Lab</span></div>
+          <h1 class="brand-title">GCP Live Architect</h1>
+          <div class="brand-sub">Cascade Reactor</div>
         </div>
+      </div>
+
+      <div class="header-divider" aria-hidden="true"></div>
+
+      <div class="template-picker-wrap">
+        <select id="template-select" class="template-select" aria-label="Select Google Cloud Architecture Template"></select>
+        <button id="btn-templates-gallery" class="g-btn g-btn--sm g-btn--tonal-blue" type="button" title="Browse all 10 Google Cloud Reference Architecture Templates">⊞ All 10</button>
+        <button id="btn-quick-blank" class="g-btn g-btn--sm" type="button" title="Start from scratch on a Blank Google Cloud Canvas">+ Blank</button>
       </div>
     </div>
 
-    <div class="kpi-strip" aria-label="Cluster Hydrodynamic Telemetry">
-      <div class="kpi-card">
-        <span class="kpi-label">Goodput SLO</span>
+    <div class="kpi-strip" aria-label="Live Architecture Metrics">
+      <div class="kpi-pill" title="Current live user HTTP/gRPC traffic flowing through the diagram">
+        <span class="kpi-label">Traffic</span>
+        <span id="kpi-demand" class="kpi-value blue">--</span>
+      </div>
+      <div class="kpi-pill" title="Percentage of clean user requests succeeding within client timeout SLA">
+        <span class="kpi-label">SLO</span>
         <span id="kpi-goodput" class="kpi-value good">--</span>
       </div>
-      <div class="kpi-card">
-        <span class="kpi-label">End-to-End P99</span>
-        <span id="kpi-p99" class="kpi-value cyan">--</span>
+      <div class="kpi-pill" title="End-to-end 99th percentile latency including cross-region fiber RTT &amp; queueing">
+        <span class="kpi-label">P99</span>
+        <span id="kpi-p99" class="kpi-value">--</span>
       </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Retry Amp</span>
-        <span id="kpi-retry" class="kpi-value good">--</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Resilience Value</span>
-        <span id="kpi-value" class="kpi-value good">--</span>
-      </div>
+      <button id="btn-bill-drawer" class="kpi-pill kpi-pill--clickable" type="button" title="Click to open Itemized Google Cloud Monthly Pricing Breakdown">
+        <span class="kpi-label">Cost</span>
+        <span id="kpi-bill" class="kpi-value blue">--</span>
+      </button>
     </div>
 
     <div class="top-actions">
-      <button id="btn-stabilize" class="action-btn emerald" title="Install optimal $0/mo Singleflight, Jitter Budget, CoDel Shed &amp; Circuit Breaker valves">
-        ✦ Auto-Stabilize
+      <button id="btn-import-vision" class="g-btn g-btn--tonal-blue" type="button" title="Upload or Paste a Lucidchart PDF, PNG, JPEG, or SVG Diagram">
+        📷 Import
       </button>
-      <button id="btn-compose" class="action-btn cyan" title="Import docker-compose.yml or Export Envoy YAML, TypeScript Middleware &amp; SVG Blueprint">
-        ⇵ Compose / Envoy
+      <button id="btn-autofix" class="g-btn g-btn--tonal-green" type="button" title="Automatically right-size bottlenecks, warm Cloud Run, or add Cloud Armor">
+        ✦ Optimize
       </button>
-      <button id="btn-missions" class="action-btn amber" title="Open 5 Scored SRE Chaos Engineering Drills">
-        ★ Chaos Drills
+      <button id="btn-view-mode" class="g-btn" type="button" title="Toggle between 2D Lucidchart Schematic and 2.5D Isometric View">
+        2.5D
       </button>
-      <button id="btn-audio" class="action-btn" title="Toggle Web Audio Reactor Turbine &amp; Cavitation Synth">
-        🔊 Audio Off
+      <button id="btn-challenges" class="g-btn" type="button" title="Open 5 Interactive Google Cloud Architecture Labs">
+        Labs
       </button>
-      <button id="btn-reset" class="action-btn" title="Reset current topology to untouched baseline">
-        Reset
+      <button id="btn-export" class="g-btn g-btn--primary" type="button" title="Export Terraform (main.tf), SVG Diagram, Import docker-compose, or Share Link">
+        Terraform
       </button>
     </div>
   </header>
 
-  <nav id="preset-bar" class="hud-panel" aria-label="Production Incident Topologies">
-    <div id="preset-pills" class="preset-pills" role="group"></div>
-  </nav>
-
-  <!-- METASTABLE HYSTERESIS TRAP WARNING BANNER -->
-  <div id="metastable-alert" role="status">
-    <span>⚠ METASTABLE RETRY TRAP: Traffic is normal (≤1.25×), yet retry storm keeps cluster locked in meltdown!</span>
-    <button id="btn-banner-fix" class="action-btn emerald" style="height:24px;padding:0 8px;">Break Loop</button>
-  </div>
-
-  <!-- LEFT DOCK: TRAFFIC SURGE, VALVE BRUSHES & SELECTED VESSEL INSPECTOR -->
-  <aside id="left-dock" class="hud-panel" aria-label="Traffic Load and Resilience Valve Controls">
-    <div class="dock-section">
-      <div class="section-title">
-        <span>Ingress Traffic Surge</span>
-        <span id="demand-rps-label" style="color:#38bdf8;">3,200 RPS</span>
+  <!-- LEFT DOCKED GOOGLE CLOUD SHAPE LIBRARY -->
+  <aside id="left-palette" aria-label="Google Cloud Services Shape Library">
+    <div class="palette-top">
+      <div class="section-heading-row">
+        <span class="section-eyebrow">GCP Shapes</span>
+        <span id="catalog-count-label" class="badge-count">38 Services</span>
       </div>
-      <div class="slider-row">
-        <div class="slider-label">
-          <span>Load Multiplier (λ)</span>
-          <span id="val-load" class="mono-val">1.15×</span>
-        </div>
-        <input id="slider-load" type="range" min="0.4" max="3.2" step="0.05" value="1.15" aria-label="Ingress Traffic Load Multiplier" />
-      </div>
-      <div class="slider-row">
-        <div class="slider-label">
-          <span>Max Client Retries</span>
-          <span id="val-retries" class="mono-val">3×</span>
-        </div>
-        <input id="slider-retries" type="range" min="0" max="5" step="1" value="3" aria-label="Max Client Retries" />
+
+      <input
+        id="palette-search"
+        class="g-input"
+        type="search"
+        placeholder="Search Compute, SQL, Spanner, AI..."
+        aria-label="Search Google Cloud Services"
+      />
+
+      <select id="category-select" class="g-select" aria-label="Filter by Google Cloud Category">
+        <option value="all">All Categories (38)</option>
+      </select>
+
+      <div class="region-adder-row">
+        <select id="add-region-select" class="g-select" aria-label="Select GCP Region Box"></select>
+        <button id="btn-add-region" class="g-btn g-btn--sm" type="button" title="Add resizable GCP Region / VPC container box">+ Region</button>
       </div>
     </div>
 
-    <div class="dock-section">
-      <div class="section-title">
-        <span>Resilience Valve Brush (Click Vessel)</span>
-      </div>
-      <div class="valve-brush-list">
-        <button class="brush-btn active" data-brush="INSPECT"><span>🔍 Inspect Pressure Vessel</span><span style="color:#94a3b8;">Select</span></button>
-        <button class="brush-btn" data-brush="SINGLEFLIGHT"><span>⇶ Singleflight Coalescer</span><span style="color:#10b981;">$0/mo</span></button>
-        <button class="brush-btn" data-brush="JITTER_BUDGET"><span>∿ Retry Budget + Jitter</span><span style="color:#38bdf8;">$0/mo</span></button>
-        <button class="brush-btn" data-brush="CODEL_SHED"><span>⇟ CoDel + LIFO Shedder</span><span style="color:#f59e0b;">$0/mo</span></button>
-        <button class="brush-btn" data-brush="CIRCUIT_BREAKER"><span>⊘ Adaptive Circuit Breaker</span><span style="color:#fb923c;">$0/mo</span></button>
-      </div>
-    </div>
+    <div id="palette-scroll" class="palette-scroll"></div>
+  </aside>
 
-    <div class="dock-section">
-      <div class="section-title">
-        <span>Selected Pressure Vessel</span>
-        <span id="insp-pressure" style="color:#10b981;">1.2 bar</span>
+  <!-- RIGHT CONTEXT-SENSITIVE INSPECTOR (SWITCHES BETWEEN OVERVIEW & PER-ICON CONFIG) -->
+  <aside id="right-inspector" aria-label="Configuration and Traffic Inspector">
+    <!-- MODE A: GLOBAL ARCHITECTURE & TRAFFIC OVERVIEW (WHEN NO NODE IS SELECTED) -->
+    <div id="inspector-global-view" class="inspector-pane">
+      <div class="section-heading-row">
+        <span class="section-eyebrow">Architecture Overview</span>
+        <button id="btn-audio" class="g-btn g-btn--sm" type="button" title="Toggle subtle audio feedback">Audio: Off</button>
       </div>
+
+      <div id="health-banner-card" class="health-card">
+        <div id="health-banner-text">Analyzing live architecture...</div>
+        <div>
+          <button id="btn-banner-fix" class="g-btn g-btn--sm g-btn--tonal-green" type="button" style="display:none;">Apply Recommended Fix</button>
+        </div>
+      </div>
+
       <div class="inspector-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong id="insp-name" style="font-family:var(--font-mono);font-size:12.5px;">--</strong>
-          <div style="display:flex;align-items:center;gap:5px;">
-            <button id="btn-rep-minus" class="mini-chip" style="height:22px;padding:0 7px;">−</button>
-            <span id="insp-replicas" style="font-family:var(--font-mono);font-weight:700;">×4</span>
-            <button id="btn-rep-plus" class="mini-chip" style="height:22px;padding:0 7px;">+</button>
+        <div class="section-eyebrow">Live Traffic Simulation</div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span>Traffic Load Multiplier</span>
+            <span id="lbl-load-mult" class="field-val">1.00×</span>
+          </div>
+          <input id="slider-load" type="range" min="0.2" max="3.4" step="0.05" value="1.0" />
+        </div>
+
+        <div style="display:flex; gap:5px;">
+          <button id="btn-normal-load" class="g-btn g-btn--sm" type="button" style="flex:1;">1.0× Normal</button>
+          <button id="btn-spike-load" class="g-btn g-btn--sm g-btn--tonal-blue" type="button" style="flex:1;">2.6× Spike</button>
+          <button id="btn-flush-cache" class="g-btn g-btn--sm" type="button" style="flex:1;" title="Flush Memorystore &amp; CDN Cache">Flush Cache</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="wave-select">Traffic Pattern</label>
+          <select id="wave-select" class="g-select">
+            <option value="STEADY">Steady Production Traffic</option>
+            <option value="DIURNAL_SINE">Diurnal Sine Wave (0.7×–1.6×)</option>
+            <option value="FLASH_SPIKE">Periodic Flash-Sale Bursts (2.8×)</option>
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field-group">
+            <label class="field-label" for="select-timeout">Client Timeout</label>
+            <select id="select-timeout" class="g-select">
+              <option value="250">250 ms (Strict)</option>
+              <option value="500" selected>500 ms (Standard)</option>
+              <option value="1200">1,200 ms (Relaxed)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="select-retries">Client Retries</label>
+            <select id="select-retries" class="g-select">
+              <option value="0">0 Retries</option>
+              <option value="2">2 Retries</option>
+              <option value="3" selected>3 Retries</option>
+              <option value="5">5 Retries (Aggressive)</option>
+            </select>
           </div>
         </div>
-        <div id="insp-stats" style="font-family:var(--font-mono);font-size:10.5px;color:#94a3b8;line-height:1.45;"></div>
-        <div id="insp-valves" class="valve-toggles"></div>
+      </div>
+
+      <div class="inspector-card">
+        <div class="section-heading-row">
+          <span class="section-eyebrow">Monthly GCP Cost Estimate</span>
+          <button id="btn-open-bill-inline" class="g-btn g-btn--sm g-btn--tonal-blue" type="button">Itemized Bill</button>
+        </div>
+
+        <div class="cost-breakdown-list">
+          <div class="cost-row"><span>Compute, GKE &amp; Cloud Run</span><strong id="fin-compute">$0/mo</strong></div>
+          <div class="cost-row"><span>Databases, Cache &amp; Pub/Sub</span><strong id="fin-db">$0/mo</strong></div>
+          <div class="cost-row"><span>Networking, LB &amp; Security</span><strong id="fin-edge">$0/mo</strong></div>
+          <div class="cost-row"><span>Vertex AI, TPUs &amp; Analytics</span><strong id="fin-ai">$0/mo</strong></div>
+          <div class="cost-row"><span>Cross-Region Data Transfer</span><strong id="fin-egress">$0/mo</strong></div>
+          <div class="cost-row cost-row--total"><span>Estimated Total</span><strong id="fin-total">$0/mo</strong></div>
+        </div>
+      </div>
+
+      <!-- MULTI-LENS DIAGNOSTICS SUMMARY (DATA & STORAGE, SECURITY POSTURE, GENAI ECONOMICS) -->
+      <div id="multi-lens-card" class="inspector-card">
+        <div class="section-eyebrow">Multi-Lens Diagnostics</div>
+
+        <!-- 1. Data & Storage -->
+        <div class="diag-section">
+          <div class="diag-head">
+            <span class="diag-title">Data &amp; Storage</span>
+            <span id="diag-data-lag" class="diag-pill good">Lag 0.0s</span>
+          </div>
+          <div class="diag-kv-row">
+            <span>Total Ingest</span>
+            <strong id="diag-data-ingest">0 B/s · 0 GB/hr</strong>
+          </div>
+          <div class="diag-kv-row">
+            <span>30d Retained Growth</span>
+            <strong id="diag-data-growth">0 GB/mo ($0/mo)</strong>
+          </div>
+        </div>
+
+        <!-- 2. Security & Compliance -->
+        <div class="diag-section">
+          <div class="diag-head">
+            <span class="diag-title">Security &amp; Compliance</span>
+            <span id="diag-sec-grade" class="diag-pill good">100/100 · Grade A</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="select-compliance" class="g-select" style="height:28px; font-size:11.5px; flex:1;" aria-label="Compliance Profile">
+              <option value="GENERAL">General</option>
+              <option value="GDPR_EU">GDPR_EU</option>
+              <option value="PCI_DSS">PCI_DSS</option>
+              <option value="HIPAA">HIPAA</option>
+            </select>
+            <button id="btn-harden-security" class="g-btn g-btn--sm g-btn--tonal-green" type="button" title="One-click Zero-Trust remediation: Cloud Armor WAF, KMS CMEK, Audit Logs &amp; VPC-SC">🛡 Harden Security</button>
+          </div>
+          <div id="diag-sec-finding" class="diag-finding">All Zero-Trust controls verified.</div>
+        </div>
+
+        <!-- 3. GenAI Token Economics (auto-shown when aiTelemetry.hasAiNodes is true) -->
+        <div id="diag-ai-section" class="diag-section" style="display:none;">
+          <div class="diag-head">
+            <span class="diag-title">GenAI Token Economics</span>
+            <span id="diag-ai-toks" class="diag-pill blue">0 tok/s · TTFT 0ms</span>
+          </div>
+          <div class="tco-tri-grid">
+            <div id="tco-col-api" class="tco-box">
+              <span class="tco-lbl">Pay-Per-Token</span>
+              <strong id="diag-ai-api">$0/mo</strong>
+            </div>
+            <div id="tco-col-gsu" class="tco-box">
+              <span class="tco-lbl">Prov. GSU</span>
+              <strong id="diag-ai-gsu">$0/mo</strong>
+            </div>
+            <div id="tco-col-tpu" class="tco-box">
+              <span class="tco-lbl">Self TPU/GPU</span>
+              <strong id="diag-ai-tpu">$0/mo</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:11.5px; color:var(--text-muted); line-height:1.45; padding:2px 4px;">
+        <strong>Tip:</strong> Click any service icon on the canvas to configure its specific <strong>machine type</strong>, <strong>database tier</strong>, <strong>storage lifecycle</strong>, or <strong>AI agent profile</strong>.
+      </div>
+    </div>
+
+    <!-- MODE B: SERVICE-SPECIFIC GOOGLE CLOUD INSPECTOR (WHEN A NODE IS SELECTED) -->
+    <div id="inspector-node-view" class="inspector-pane" style="display:none;">
+      <div class="selected-svc-header">
+        <div class="selected-svc-badge">
+          <div id="insp-svc-icon"></div>
+          <div style="min-width:0;">
+            <div id="insp-svc-product" class="selected-svc-type">Compute Engine</div>
+            <div id="insp-svc-sku-pill" style="font-size:12px; font-weight:700; color:var(--text-main);">e2-standard-4</div>
+          </div>
+        </div>
+        <button id="btn-deselect-node" class="g-btn g-btn--sm" type="button" title="Back to Global Traffic Overview">← Overview</button>
+      </div>
+
+      <!-- LIVE REAL-TIME ARCHITECTURE IMPACT METRICS FOR THIS SELECTED ICON -->
+      <div class="impact-grid" aria-label="Real-Time Component Impact">
+        <div class="impact-stat">
+          <span class="impact-stat-label">Max Throughput</span>
+          <span id="impact-cap" class="impact-stat-val">-- RPS</span>
+          <span id="impact-cap-sub" class="impact-stat-sub">per current sizing</span>
+        </div>
+        <div class="impact-stat">
+          <span class="impact-stat-label">Live Utilization</span>
+          <span id="impact-util" class="impact-stat-val">--%</span>
+          <span id="impact-inflow-sub" class="impact-stat-sub">-- RPS arriving</span>
+        </div>
+        <div class="impact-stat">
+          <span class="impact-stat-label">Local P99 Latency</span>
+          <span id="impact-lat" class="impact-stat-val">-- ms</span>
+          <span id="impact-lat-sub" class="impact-stat-sub">base + queue</span>
+        </div>
+        <div class="impact-stat">
+          <span class="impact-stat-label">Component Cost</span>
+          <span id="impact-cost" class="impact-stat-val" style="color:var(--g-blue);">$--/mo</span>
+          <span id="impact-cost-sub" class="impact-stat-sub">estimated monthly</span>
+        </div>
+      </div>
+
+      <!-- SERVICE-SPECIFIC INSTANCE TYPE, TIER & CONSOLE OPTIONS (DYNAMICALLY REBUILT PER SERVICE!) -->
+      <div class="inspector-card">
+        <div id="insp-specific-title" class="section-eyebrow">Instance &amp; SKU Configuration</div>
+
+        <div class="field-group">
+          <label class="field-label" for="insp-label">Display Name</label>
+          <input id="insp-label" class="g-input" type="text" maxlength="34" />
+        </div>
+
+        <!-- Primary SKU / Machine Type / Tier Dropdown -->
+        <div id="insp-sku-group" class="field-group">
+          <label id="insp-sku-label" class="field-label" for="insp-sku-select">Machine Type</label>
+          <select id="insp-sku-select" class="g-select"></select>
+        </div>
+
+        <!-- Dynamic Service-Specific Fields (Provisioning CUD/Spot, DB Engine, HA, Read Replicas, Concurrency, Context Window, etc.) -->
+        <div id="insp-dynamic-fields" style="display:flex; flex-direction:column; gap:9px;"></div>
+
+        <!-- Contextual Scaling / Traffic / Cache Sliders (Only the ones relevant to THIS service!) -->
+        <div id="insp-pump-group" class="field-group" style="display:none;">
+          <div class="field-label">
+            <span>Generated Traffic Rate</span>
+            <span id="lbl-insp-pump" class="field-val">2,400 RPS</span>
+          </div>
+          <input id="slider-insp-pump" type="range" min="100" max="15000" step="100" value="2400" />
+        </div>
+
+        <div id="insp-cache-group" class="field-group" style="display:none;">
+          <div class="field-label">
+            <span>Cache Hit Ratio</span>
+            <span id="lbl-insp-hit" class="field-val">85%</span>
+          </div>
+          <input id="slider-insp-hit" type="range" min="0.05" max="0.98" step="0.01" value="0.85" />
+          <div id="lbl-cache-saved" style="font-size:11px; color:var(--g-green); font-weight:600;">Offloading 0 RPS from backend</div>
+        </div>
+
+        <div id="insp-units-group" class="field-group">
+          <div class="field-label">
+            <span id="lbl-units-noun">Autoscaling Range (Min .. Max)</span>
+            <span id="lbl-insp-units" class="field-val">1 .. 16</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <span style="font-size:10.5px; color:var(--text-muted);">Min</span>
+              <input id="slider-insp-min" type="range" min="0" max="32" step="1" value="1" />
+            </div>
+            <div>
+              <span style="font-size:10.5px; color:var(--text-muted);">Max</span>
+              <input id="slider-insp-max" type="range" min="1" max="64" step="1" value="16" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTEXTUAL DOMAIN DEEP-DIVE CARDS (DATA/STORAGE, GENAI TOKEN BREAK-EVEN, SECURITY BLAST RADIUS) -->
+      <div id="insp-card-data" class="inspector-card" style="display:none;">
+        <div class="section-heading-row">
+          <span class="section-eyebrow">Data Pipeline &amp; Storage</span>
+          <span id="node-data-badge" class="diag-pill blue">Active</span>
+        </div>
+        <div class="diag-kv-row"><span>Live Ingest Rate</span><strong id="node-data-ingest">--</strong></div>
+        <div id="node-data-growth-row" class="diag-kv-row"><span>30-Day Retained Growth</span><strong id="node-data-growth">--</strong></div>
+        <div id="node-data-cost-row" class="diag-kv-row"><span>Monthly Storage Cost</span><strong id="node-data-cost">--</strong></div>
+        <div id="node-data-special-row" class="diag-kv-row"><span id="node-data-special-lbl">Pipeline Health</span><strong id="node-data-special-val">--</strong></div>
+      </div>
+
+      <div id="insp-card-ai" class="inspector-card" style="display:none;">
+        <div class="section-heading-row">
+          <span class="section-eyebrow">Token Economics &amp; Break-Even</span>
+          <span id="node-ai-toks" class="diag-pill blue">-- tok/s</span>
+        </div>
+        <div class="diag-kv-row"><span>Prefill TTFT / Decode ITL</span><strong id="node-ai-latency">-- ms / -- ms</strong></div>
+        <div class="tco-tri-grid">
+          <div id="node-tco-api" class="tco-box">
+            <span class="tco-lbl">Pay-Per-Token</span>
+            <strong id="node-ai-api">$0/mo</strong>
+          </div>
+          <div id="node-tco-gsu" class="tco-box">
+            <span class="tco-lbl">Prov. GSU</span>
+            <strong id="node-ai-gsu">$0/mo</strong>
+          </div>
+          <div id="node-tco-tpu" class="tco-box">
+            <span class="tco-lbl">Self TPU/GPU</span>
+            <strong id="node-ai-tpu">$0/mo</strong>
+          </div>
+        </div>
+        <div id="node-ai-breakeven" class="diag-finding">Break-even threshold: -- RPS</div>
+      </div>
+
+      <div id="insp-card-security" class="inspector-card" style="display:none;">
+        <div class="section-heading-row">
+          <span class="section-eyebrow">Security &amp; IAM Blast-Radius</span>
+          <span id="node-sec-risk" class="diag-pill good">LOW RISK</span>
+        </div>
+        <div class="diag-kv-row"><span>Security Posture</span><strong id="node-sec-status">Shielded ✓</strong></div>
+        <div class="diag-kv-row"><span>Reachable Data Stores</span><strong id="node-sec-stores">None</strong></div>
+        <div class="diag-kv-row"><span>Reachable Secrets / Keys</span><strong id="node-sec-secrets">None</strong></div>
+      </div>
+
+      <!-- PLACEMENT, HOT-SWAP & TRAFFIC PROTECTION -->
+      <div class="inspector-card">
+        <div class="section-eyebrow">Placement &amp; Resilience</div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field-group">
+            <label class="field-label" for="insp-region">GCP Region</label>
+            <select id="insp-region" class="g-select"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="insp-service-swap">Replace Service</label>
+            <select id="insp-service-swap" class="g-select"></select>
+          </div>
+        </div>
+
+        <div id="insp-policies-wrap" class="field-group">
+          <span class="field-label">Traffic Protection Policies</span>
+          <div class="policy-grid">
+            <button class="policy-chip" data-policy="SINGLEFLIGHT" type="button">Singleflight</button>
+            <button class="policy-chip" data-policy="JITTER_BUDGET" type="button">Retry Budget</button>
+            <button class="policy-chip" data-policy="CODEL_SHED" type="button">CoDel Shedding</button>
+            <button class="policy-chip" data-policy="CIRCUIT_BREAKER" type="button">Circuit Breaker</button>
+          </div>
+        </div>
+
+        <div id="insp-svc-description" class="selected-svc-desc"></div>
+
+        <div style="display:flex; gap:8px; padding-top:4px;">
+          <button id="btn-dup-node" class="g-btn g-btn--sm" type="button" style="flex:1;">Duplicate</button>
+          <button id="btn-del-node" class="g-btn g-btn--sm g-btn--danger" type="button" style="flex:1;">Delete</button>
+        </div>
       </div>
     </div>
   </aside>
 
-  <!-- RIGHT DOCK: HYSTERESIS CUSP-CATASTROPHE SCOPE & FINOPS BUSINESS CASE -->
-  <aside id="right-dock" class="hud-panel" aria-label="Bistable Hysteresis Scope and SRE FinOps">
-    <div class="dock-section">
-      <div class="section-title">
-        <span>Bifurcation &amp; Hysteresis Phase Scope</span>
-        <span id="hyst-gap-badge" style="color:#f43f5e;">Gap --%</span>
-      </div>
-      <canvas id="hysteresis-canvas" width="306" height="156" aria-label="Cusp Catastrophe Hysteresis Phase Portrait"></canvas>
-      <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:#94a3b8;">
-        <span><span style="color:#10b981;">━</span> Sweep Up (Healthy)</span>
-        <span><span style="color:#f43f5e;">┅</span> Sweep Down (Retry Trap)</span>
-      </div>
+  <!-- BOTTOM FLOATING LUCIDCHART CANVAS CONTROLS -->
+  <div id="canvas-toolbar" role="toolbar" aria-label="Canvas Controls">
+    <button id="btn-undo" class="g-btn g-btn--sm" type="button" title="Undo (Ctrl/Cmd+Z)" aria-label="Undo">↶</button>
+    <button id="btn-redo" class="g-btn g-btn--sm" type="button" title="Redo (Ctrl/Cmd+Shift+Z)" aria-label="Redo">↷</button>
+    <button id="btn-autolayout" class="g-btn g-btn--sm" type="button" title="Auto-align diagram left-to-right">Layout</button>
+
+    <div class="tb-sep" aria-hidden="true"></div>
+
+    <button id="btn-connector-style" class="g-btn g-btn--sm" type="button" title="Switch between Lucidchart Orthogonal Right-Angle and Curved Connectors">
+      Ortho
+    </button>
+
+    <div class="segmented" role="group" aria-label="Canvas Metric Overlay">
+      <button class="seg-btn active" data-overlay="rps" type="button">RPS</button>
+      <button class="seg-btn" data-overlay="latency" type="button">Latency</button>
+      <button class="seg-btn" data-overlay="data" type="button">Data</button>
+      <button class="seg-btn" data-overlay="security" type="button">Security</button>
+      <button class="seg-btn" data-overlay="ai" type="button">AI</button>
+      <button class="seg-btn" data-overlay="cost" type="button">$/mo</button>
     </div>
 
-    <div class="dock-section">
-      <div class="section-title">
-        <span>Business Justification &amp; FinOps ROI</span>
-        <span id="valves-active-badge" style="color:#38bdf8;">0 Valves</span>
-      </div>
-      <div class="finops-grid">
-        <div class="fin-box">
-          <span class="lbl">Current Infra Spend</span>
-          <span id="fin-infra" class="val" style="color:#cbd5e1;">--</span>
-        </div>
-        <div class="fin-box">
-          <span class="lbl">3.4× Brute-Force Cost</span>
-          <span id="fin-brute" class="val" style="color:#94a3b8;">--</span>
-        </div>
-        <div class="fin-box">
-          <span class="lbl">Live Outage SLA Burn</span>
-          <span id="fin-burn" class="val" style="color:#f43f5e;">--</span>
-        </div>
-        <div class="fin-box">
-          <span class="lbl">Effective Inflow</span>
-          <span id="fin-inflow" class="val" style="color:#38bdf8;">--</span>
-        </div>
-      </div>
-      <p style="font-size:11px;color:#94a3b8;line-height:1.45;">
-        Push traffic to <strong>2.8×</strong> then back to <strong>1.0×</strong> without valves to watch the cluster stay trapped in a metastable retry loop — then engage <strong>✦ Auto-Stabilize</strong>!
-      </p>
-    </div>
-  </aside>
+    <div class="tb-sep" aria-hidden="true"></div>
 
-  <!-- BOTTOM CHAOS INJECTION TOOLBAR -->
-  <div id="bottom-bar" class="hud-panel" role="toolbar" aria-label="Chaos Fault Injection Actions">
-    <button id="btn-flush-cache" class="mini-chip danger">⚡ Flush Redis (Cache Stampede)</button>
-    <button id="btn-spike-3x" class="mini-chip danger">🌊 Trigger 2.8× Flash Crowd</button>
-    <button id="btn-drop-1x" class="mini-chip">↩ Return Traffic to 1.0× (Test Trap)</button>
-    <button id="btn-fault-slow" class="mini-chip danger">🔥 Toggle 5.5× Downstream Stall</button>
+    <button id="btn-zoom-out" class="g-btn g-btn--sm" type="button" aria-label="Zoom out">−</button>
+    <span id="zoom-label" style="font-family:var(--font-mono); font-size:11px; min-width:36px; text-align:center; color:var(--text-muted);">100%</span>
+    <button id="btn-zoom-in" class="g-btn g-btn--sm" type="button" aria-label="Zoom in">+</button>
+    <button id="btn-fit" class="g-btn g-btn--sm" type="button">Fit</button>
+    <button id="btn-clear" class="g-btn g-btn--sm g-btn--danger" type="button" title="Clear canvas">Clear</button>
   </div>
 
-  <!-- CHAOS MISSIONS MODAL -->
-  <div id="missions-modal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card" role="dialog" aria-labelledby="chaos-modal-title">
-      <div class="modal-head">
-        <h2 id="chaos-modal-title" style="font-size:16px;">★ SRE Chaos Engineering &amp; Hysteresis Drills</h2>
-        <button id="btn-close-missions" class="close-btn" aria-label="Close Chaos Drills">×</button>
+  <!-- FLOATING DRAG GHOST & TOAST -->
+  <div id="drag-ghost" aria-hidden="true"></div>
+  <div id="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- MODAL 1: TERRAFORM / SVG / DOCKER-COMPOSE / SHARE -->
+  <div id="export-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="export-modal-title">Export Google Cloud Infrastructure &amp; Diagram</h2>
+        <button id="btn-close-export" class="g-btn g-btn--sm" type="button">✕ Close</button>
       </div>
-      <div id="missions-container" class="mission-list"></div>
+      <div class="modal-tabs">
+        <button class="g-btn g-btn--sm active" data-xtab="terraform" type="button">Terraform (main.tf)</button>
+        <button class="g-btn g-btn--sm" data-xtab="svg" type="button">Lucidchart Vector SVG</button>
+        <button class="g-btn g-btn--sm" data-xtab="typescript" type="button">Resilience Middleware (.ts)</button>
+        <button class="g-btn g-btn--sm" data-xtab="markdown" type="button">FinOps &amp; Architecture Doc (.md)</button>
+        <button class="g-btn g-btn--sm" data-xtab="compose" type="button">Import docker-compose.yml</button>
+        <button class="g-btn g-btn--sm" data-xtab="json" type="button">Diagram JSON</button>
+      </div>
+      <div class="modal-body">
+        <div id="export-desc" style="font-size:12.5px; color:var(--text-muted);"></div>
+        <textarea id="export-textarea" class="code-box" spellcheck="false"></textarea>
+        <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px;">
+            <button id="btn-copy-code" class="g-btn g-btn--primary" type="button">Copy to Clipboard</button>
+            <button id="btn-download-code" class="g-btn" type="button">Download File</button>
+            <button id="btn-share" class="g-btn g-btn--tonal-blue" type="button">Copy Shareable URL (#arch=...)</button>
+          </div>
+          <button id="btn-apply-import" class="g-btn g-btn--tonal-green" type="button" style="display:none;">Import onto Canvas</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- DOCKER-COMPOSE IMPORT & ENVOY / TYPESCRIPT EXPORT MODAL -->
-  <div id="compose-modal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card" role="dialog" aria-labelledby="compose-modal-title">
-      <div class="modal-head">
-        <h2 id="compose-modal-title" style="font-size:16px;">⇵ Import docker-compose.yml · Export Envoy YAML &amp; TypeScript Middleware</h2>
-        <button id="btn-close-compose" class="close-btn" aria-label="Close Compose Dialog">×</button>
+  <!-- MODAL 2: ITEMIZED GOOGLE CLOUD MONTHLY PRICING BREAKDOWN -->
+  <div id="bill-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bill-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="bill-modal-title">Google Cloud Monthly Pricing Breakdown</h2>
+        <button id="btn-close-bill" class="g-btn g-btn--sm" type="button">✕ Close</button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button class="action-btn emerald" data-io-tab="envoy" id="tab-io-envoy">Envoy Circuit-Breaker YAML</button>
-        <button class="action-btn" data-io-tab="ts" id="tab-io-ts">TypeScript Resilience.ts</button>
-        <button class="action-btn" data-io-tab="md" id="tab-io-md">SRE FinOps Postmortem.md</button>
-        <button class="action-btn" data-io-tab="import" id="tab-io-import">📥 Paste docker-compose.yml</button>
-        <button class="action-btn cyan" id="btn-download-svg">⬇ 1600×1000 Vector SVG Blueprint</button>
+      <div class="modal-body">
+        <div id="bill-summary-header" style="font-size:13px; color:var(--text-sub);"></div>
+        <table class="bill-table">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>GCP Service</th>
+              <th>Selected Machine Type / Tier</th>
+              <th>Region</th>
+              <th>Active Units</th>
+              <th class="num">Est. Monthly</th>
+            </tr>
+          </thead>
+          <tbody id="bill-tbody"></tbody>
+        </table>
       </div>
+    </div>
+  </div>
 
-      <pre id="io-code-preview" class="code-preview"></pre>
+  <!-- MODAL 3: 5 INTERACTIVE GOOGLE CLOUD ARCHITECTURE LABS -->
+  <div id="challenges-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="challenges-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="challenges-modal-title">Google Cloud Architecture &amp; Live Chaos Labs</h2>
+        <button id="btn-close-challenges" class="g-btn g-btn--sm" type="button">✕ Close</button>
+      </div>
+      <div id="challenges-body" class="modal-body"></div>
+    </div>
+  </div>
 
-      <div id="import-pane" style="display:none;flex-direction:column;gap:8px;">
-        <textarea id="compose-textarea" class="yaml-textarea" spellcheck="false" aria-label="Paste docker-compose.yml content"></textarea>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <button id="btn-run-compose-import" class="action-btn emerald">⚡ Build 2.5D Reactor from YAML</button>
-          <button id="btn-load-sample-compose" class="action-btn">Load Sample Microservice + vLLM Stack</button>
-          <span id="compose-import-status" style="font-family:var(--font-mono);font-size:11px;color:#6ee7b7;"></span>
+  <!-- MODAL 4: 10 GOOGLE CLOUD REFERENCE ARCHITECTURE TEMPLATES GALLERY -->
+  <div id="templates-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="templates-modal-title">
+    <div class="modal-card" style="width:min(960px, 95vw);">
+      <div class="modal-header">
+        <div>
+          <h2 id="templates-modal-title">Google Cloud Reference Architectures (10 Live Templates)</h2>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Click any architecture below to launch it onto the live traffic canvas immediately.</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button id="btn-new-blank" class="g-btn g-btn--sm" type="button">+ Blank Canvas</button>
+          <button id="btn-close-templates" class="g-btn g-btn--sm" type="button">✕ Close</button>
         </div>
       </div>
+      <div id="templates-gallery-body" class="modal-body"></div>
+    </div>
+  </div>
 
-      <div id="export-actions-row" style="display:flex;gap:8px;">
-        <button id="btn-copy-io" class="action-btn emerald">Copy to Clipboard</button>
-        <button id="btn-download-io" class="action-btn">Download Deliverable</button>
+  <!-- MODAL 5: LUCIDCHART SCREENSHOT (PNG/JPEG/WEBP), VECTOR PDF & SVG ARCHITECTURE IMPORTER -->
+  <div id="vision-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="vision-modal-title">
+    <div class="modal-card" style="width:min(960px, 95vw);">
+      <div class="modal-header">
+        <div>
+          <h2 id="vision-modal-title">Import Lucidchart Screenshot (PNG/JPEG/WebP), PDF, or SVG Diagram</h2>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">100% client-side computer-vision &amp; vector parser — reconstructs GCP regions, service icons, and wires directly onto the live simulator.</div>
+        </div>
+        <button id="btn-close-vision" class="g-btn g-btn--sm" type="button">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="vision-top-bar">
+          <div id="vision-dropzone" class="vision-dropzone" tabindex="0" role="button" aria-label="Upload or drop Lucidchart diagram file">
+            <input id="vision-file-input" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.svg" style="display:none;" />
+            <div style="font-size:12.5px; font-weight:600; color:var(--text-main);">Drop a Lucidchart <code>.png</code>, <code>.jpg</code>, <code>.webp</code>, <code>.pdf</code>, or <code>.svg</code> file here — click to browse, or press <kbd>Ctrl/Cmd+V</kbd> to paste a screenshot</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">Zero network uploads — pixel &amp; PDF stream parsing runs 100% locally inside your browser.</div>
+          </div>
+          <div class="vision-demo-btns">
+            <button id="btn-vision-sample-png" class="g-btn g-btn--tonal-blue" type="button">Try Sample Lucidchart Screenshot (PNG)</button>
+            <button id="btn-vision-sample-pdf" class="g-btn g-btn--tonal-green" type="button">Try Sample Lucidchart Vector PDF</button>
+          </div>
+        </div>
+
+        <div id="vision-status-bar" class="vision-status-bar">
+          Select a Lucidchart screenshot/PDF/SVG above or click one of the 1-click sample buttons to preview detected GCP components.
+        </div>
+
+        <div class="vision-workspace">
+          <div class="vision-preview-col">
+            <div class="section-heading-row">
+              <span class="section-eyebrow">Detected Boxes, Regions &amp; Wires Overlay</span>
+              <span id="vision-format-pill" class="diag-pill blue">Ready</span>
+            </div>
+            <canvas id="vision-preview-canvas" width="520" height="310"></canvas>
+          </div>
+
+          <div class="vision-summary-col">
+            <div class="section-heading-row">
+              <span class="section-eyebrow">Reconstructed GCP Services (Editable)</span>
+              <span id="vision-counts-pill" class="badge-count">0 Services</span>
+            </div>
+            <div id="vision-regions-row" class="vision-meta-strip">Regions: --</div>
+            <div id="vision-nodes-list" class="vision-nodes-list">
+              <div style="font-size:12px; color:var(--text-muted); padding:16px 8px; text-align:center;">No diagram analyzed yet.</div>
+            </div>
+            <div id="vision-wires-row" class="vision-meta-strip">Wires: --</div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-top:4px; border-top:1px solid var(--border);">
+          <span style="font-size:11.5px; color:var(--text-muted);">Undo history is preserved · <strong>+ Blank</strong> and left GCP palette remain ready for manual edits anytime.</span>
+          <button id="btn-apply-vision" class="g-btn g-btn--primary" type="button" disabled>Launch Live Architecture on Canvas →</button>
+        </div>
       </div>
     </div>
   </div>

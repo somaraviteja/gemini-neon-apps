@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency single-file bundler for Cascade Reactor.
+ * Zero-dependency single-file bundler for Cascade Reactor (GCP Edition).
  * Produces 100% offline, self-contained HTML bundles at:
  *   apps/cascade-reactor/dist/index.html
  *   apps/cascade-reactor/dist/cascade-reactor.html
@@ -18,8 +18,14 @@ const DIST_DIR = path.join(__dirname, 'dist');
 
 const MODULE_ORDER = [
   'constants.js',
+  'gcp-catalog.js',
+  'diagram-state.js',
   'hydro-solver.js',
   'finops-roi.js',
+  'data-volume-engine.js',
+  'security-posture.js',
+  'genai-token-engine.js',
+  'lucid-vision-importer.js',
   'presets.js',
   'challenges.js',
   'sonification.js',
@@ -31,7 +37,7 @@ const MODULE_ORDER = [
 function stripModuleSyntax(code, filename) {
   let out = code.replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];\s*$/gm, '');
   out = out.replace(/^\s*export\s*\{[^}]*\};\s*$/gm, '');
-  out = out.replace(/^export\s+(?=(const|let|var|function|class)\b)/gm, '');
+  out = out.replace(/^export\s+(?=(async\s+function|const|let|var|function|class)\b)/gm, '');
   return `// ===== ${filename} =====\n${out.trim()}\n`;
 }
 

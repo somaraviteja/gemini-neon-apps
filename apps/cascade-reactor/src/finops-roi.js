@@ -1,78 +1,215 @@
 /**
- * Cascade Reactor — SRE Error-Budget, SLA Burn & FinOps Resilience ROI Engine
- *
- * Quantifies WHY algorithmic resilience valves ($0/mo software) beat brute-force
- * cloud/GPU over-provisioning:
- *   1. Monthly Cloud & GPU Replica Spend ($/mo)
- *   2. Live SLA Outage & Failed-Request Revenue Burn ($/hr)
- *   3. Brute-Force Over-Provisioning Equivalent ($/mo to survive 3.2x burst via raw hardware)
- *   4. Net Annual Engineering Value ($/yr saved vs panic scaling + avoided downtime)
+ * Cascade Reactor (GCP & Lucidchart Edition) — SKU-Accurate Google Cloud Pricing Calculator,
+ * Itemized Bill of Materials, Cross-Region Egress FinOps & Smart Bottleneck Auto-Architect
  */
 
-export function evaluateReactorFinOps(sim, slaDollarPerHourFullOutage = 60_000) {
-  let monthlyInfraUsd = 0;
-  let bruteForce3xMonthlyUsd = 0;
+import { GCP_REGIONS } from './constants.js';
+import { GCP_SERVICE_MAP, resolveNodeSkuSpecs } from './gcp-catalog.js';
+import { spliceServiceOntoEdge } from './diagram-state.js';
 
-  for (const node of sim.nodes) {
-    const unitCost = node.kindMeta.monthlyCostPerReplicaUsd;
-    monthlyInfraUsd += node.replicas * unitCost;
-    // Without singleflight / CoDel / retry budgets, teams typically over-provision 3.4x replicas
-    bruteForce3xMonthlyUsd += Math.ceil(node.baseReplicas * 3.4) * unitCost;
+export function evaluateGcpFinOps(arch, fullOutageSlaPerHourUsd = 60_000) {
+  let computeMonthlyUsd = 0;
+  let databaseMonthlyUsd = 0;
+  let edgeSecurityMonthlyUsd = 0;
+  let aiAnalyticsMonthlyUsd = 0;
+  let bruteForce3xUsd = 0;
+  const lineItems = [];
+
+  for (const node of arch.nodes) {
+    const svc = GCP_SERVICE_MAP[node.serviceId];
+    if (!svc || svc.behavior === 'SOURCE_CLEAN' || svc.behavior === 'SOURCE_DDOS') {
+      node.monthlyCostUsd = 0;
+      continue;
+    }
+
+    const specs = resolveNodeSkuSpecs(node);
+    const regMult = GCP_REGIONS[node.region]?.priceMult ?? 1.0;
+    const billedUnits = Math.max(node.minUnits, node.currentUnits);
+    const monthlyMillionReqs = (node.cleanInflowRps + node.retryInflowRps) * 2.592 * 0.25;
+    const nodeCost =
+      (specs.monthlyBaseUsd + billedUnits * specs.monthlyPerUnitUsd) * regMult +
+      monthlyMillionReqs * specs.perMillionReqUsd;
+
+    node.monthlyCostUsd = Math.round(nodeCost);
+
+    if (svc.category === 'compute') computeMonthlyUsd += nodeCost;
+    else if (svc.category === 'databases' || svc.category === 'messaging') databaseMonthlyUsd += nodeCost;
+    else if (svc.category === 'ai' || svc.category === 'analytics') aiAnalyticsMonthlyUsd += nodeCost;
+    else edgeSecurityMonthlyUsd += nodeCost;
+
+    bruteForce3xUsd +=
+      (specs.monthlyBaseUsd + Math.max(2, Math.ceil(billedUnits * 3.1)) * specs.monthlyPerUnitUsd) *
+      regMult;
+
+    lineItems.push({
+      id: node.id,
+      label: node.label,
+      serviceName: svc.shortName,
+      skuSummary: specs.shortSpec,
+      region: node.region,
+      unitsText: `${billedUnits.toFixed(1)}×`,
+      monthlyUsd: Math.round(nodeCost),
+    });
   }
 
-  const dropFraction = Math.max(0, (100 - sim.telemetry.goodputPct) / 100);
-  // SLA burn scales superlinearly once goodput drops below 98% (99% SLO breach penalty + lost checkouts)
+  let crossRegionEgressUsd = 0;
+  const nodeMap = Object.fromEntries(arch.nodes.map((n) => [n.id, n]));
+  for (const e of arch.edges) {
+    const cost = e.egressUsdPerMonth || 0;
+    crossRegionEgressUsd += cost;
+    if (cost >= 1) {
+      const src = nodeMap[e.from];
+      const dst = nodeMap[e.to];
+      lineItems.push({
+        id: e.id,
+        label: `${src?.label || e.from} → ${dst?.label || e.to}`,
+        serviceName: 'Inter-Region Egress',
+        skuSummary: `${src?.region || ''} → ${dst?.region || ''}`,
+        region: 'backbone',
+        unitsText: `${Math.round(e.flowRps)} RPS`,
+        monthlyUsd: Math.round(cost),
+      });
+    }
+  }
+
+  lineItems.sort((a, b) => b.monthlyUsd - a.monthlyUsd);
+
+  const totalMonthlyGcpUsd = Math.round(
+    computeMonthlyUsd +
+      databaseMonthlyUsd +
+      edgeSecurityMonthlyUsd +
+      aiAnalyticsMonthlyUsd +
+      crossRegionEgressUsd
+  );
+
+  const dropFrac =
+    arch.telemetry.cleanDemandRps > 10
+      ? Math.max(0, (100 - arch.telemetry.goodputPct) / 100)
+      : 0;
   const hourlySlaBurnUsd =
-    dropFraction < 0.015
-      ? 0
-      : Math.round(slaDollarPerHourFullOutage * Math.pow(dropFraction, 0.82));
+    dropFrac < 0.015 ? 0 : Math.round(fullOutageSlaPerHourUsd * Math.pow(dropFrac, 0.82));
 
-  // Assume 2 flash-crowd / deploy-flush events per month (avg 2.5 hrs if trapped in metastable loop!)
-  const expectedMonthlyOutageHours = sim.telemetry.trappedInMetastable
-    ? 5.0
-    : dropFraction > 0.1
-      ? 2.2
-      : 0.1;
-  const expectedMonthlyIncidentLossUsd = Math.round(hourlySlaBurnUsd * expectedMonthlyOutageHours);
-
-  const monthlySavingsVsBruteForceUsd =
-    bruteForce3xMonthlyUsd - monthlyInfraUsd - expectedMonthlyIncidentLossUsd;
+  const incidentHoursPerMo = arch.telemetry.trappedInMetastable
+    ? 4.5
+    : dropFrac > 0.08
+      ? 2.0
+      : 0.05;
+  const expectedIncidentDragUsd = Math.round(hourlySlaBurnUsd * incidentHoursPerMo);
+  const netAnnualSavingsUsd = Math.round(
+    (Math.max(totalMonthlyGcpUsd, bruteForce3xUsd) - totalMonthlyGcpUsd - expectedIncidentDragUsd) * 12
+  );
 
   return {
-    monthlyInfraUsd: Math.round(monthlyInfraUsd),
-    bruteForce3xMonthlyUsd: Math.round(bruteForce3xMonthlyUsd),
+    computeMonthlyUsd: Math.round(computeMonthlyUsd),
+    databaseMonthlyUsd: Math.round(databaseMonthlyUsd),
+    edgeSecurityMonthlyUsd: Math.round(edgeSecurityMonthlyUsd),
+    aiAnalyticsMonthlyUsd: Math.round(aiAnalyticsMonthlyUsd),
+    crossRegionEgressUsd: Math.round(crossRegionEgressUsd),
+    totalMonthlyGcpUsd,
+    bruteForce3xUsd: Math.round(bruteForce3xUsd),
     hourlySlaBurnUsd,
-    expectedMonthlyIncidentLossUsd,
-    netAnnualResilienceValueUsd: Math.round(monthlySavingsVsBruteForceUsd * 12),
+    netAnnualSavingsUsd,
+    lineItems,
   };
 }
 
 /**
- * Installs optimal $0/mo algorithmic resilience valves across the reactor
- * (`✦ Auto-Stabilize`) to break metastable retry hysteresis and survive cache stampedes!
+ * Smart Google Cloud Auto-Architect:
+ *   1. Splices Cloud Armor at ingress if DDoS traffic is unshielded.
+ *   2. Right-sizes overloaded micro SKUs (e2-micro / db-f1-micro) & enables Cloud SQL PgBouncer pooling.
+ *   3. Sets serverless min_instances >= 2 to eliminate cold-start P99 spikes.
+ *   4. Installs Singleflight, Retry Budget + Jitter, CoDel Load Shedding & Circuit Breakers.
  */
-export function autoStabilizeReactor(sim) {
-  for (const node of sim.nodes) {
-    if (node.kind === 'GATEWAY') {
-      node.valves.add('JITTER_BUDGET');
-      node.valves.add('CODEL_SHED');
-    } else if (node.kind === 'CACHE') {
-      node.valves.add('SINGLEFLIGHT');
-    } else if (node.kind === 'DATABASE' || node.kind === 'GPU_BATCHER') {
-      node.valves.add('CODEL_SHED');
-      node.valves.add('SINGLEFLIGHT');
-    } else if (node.kind === 'SERVICE') {
-      node.valves.add('JITTER_BUDGET');
-      if (!node.critical) {
-        node.valves.add('CIRCUIT_BREAKER');
+export function autoFixGcpBottlenecks(arch) {
+  const actions = [];
+
+  const hasArmor = arch.nodes.some((n) => GCP_SERVICE_MAP[n.serviceId]?.behavior === 'WAF_SHIELD');
+  const ddosSources = arch.nodes.filter(
+    (n) => GCP_SERVICE_MAP[n.serviceId]?.behavior === 'SOURCE_DDOS'
+  );
+  if (ddosSources.length > 0 && !hasArmor) {
+    for (const src of ddosSources) {
+      const edge = arch.edges.find((e) => e.from === src.id);
+      const dst = edge && arch.nodes.find((n) => n.id === edge.to);
+      if (edge && dst) {
+        const armorNode = spliceServiceOntoEdge(
+          arch,
+          edge.id,
+          'cloud-armor',
+          (src.x + dst.x) * 0.5,
+          (src.y + dst.y) * 0.5
+        );
+        if (armorNode) {
+          for (const otherEdge of arch.edges) {
+            const oSrc = arch.nodes.find((n) => n.id === otherEdge.from);
+            if (
+              oSrc &&
+              GCP_SERVICE_MAP[oSrc.serviceId]?.behavior === 'SOURCE_CLEAN' &&
+              otherEdge.to === dst.id
+            ) {
+              otherEdge.to = armorNode.id;
+            }
+          }
+          actions.push('Spliced Cloud Armor WAF/DDoS Shield at ingress');
+        }
       }
-    } else if (node.kind === 'WEBHOOK') {
-      node.valves.add('CIRCUIT_BREAKER');
-      node.valves.add('JITTER_BUDGET');
     }
-    // Rapidly vent trapped metastable retry storm backlog upon valve installation
-    node.retryBacklogRps *= 0.12;
   }
+
+  for (const node of arch.nodes) {
+    const svc = GCP_SERVICE_MAP[node.serviceId];
+    if (!svc || svc.behavior === 'SOURCE_CLEAN' || svc.behavior === 'SOURCE_DDOS') continue;
+
+    if (svc.behavior === 'SERVERLESS' && node.minUnits < 2) {
+      node.minUnits = 2;
+      node.currentUnits = Math.max(2, node.currentUnits);
+      node.coldStartActiveMs = 0;
+      actions.push(`Set ${node.label} min_instances=2 (warm containers)`);
+    }
+
+    if (node.serviceId === 'compute-engine' && (node.skuId === 'e2-micro' || node.skuId === 'e2-medium') && node.utilization > 0.9) {
+      node.skuId = 'e2-standard-4';
+      actions.push(`Upgraded ${node.label} to e2-standard-4`);
+    }
+
+    if (node.serviceId === 'cloud-sql' && node.utilization > 0.9) {
+      if (node.skuId === 'db-f1-micro' || node.skuId === 'db-custom-2-7680') {
+        node.skuId = 'db-custom-4-16384';
+        actions.push(`Upgraded ${node.label} to db-custom-4-16384`);
+      }
+      if (!node.config?.connectionPooler) {
+        node.config = { ...(node.config || {}), connectionPooler: true };
+        actions.push(`Enabled Managed PgBouncer pooling on ${node.label}`);
+      }
+    }
+
+    if (node.utilization > 0.92 && node.maxUnits < svc.maxUnits) {
+      node.maxUnits = svc.maxUnits;
+    }
+
+    if (svc.behavior === 'EDGE_LB') {
+      node.policies.add('JITTER_BUDGET');
+      node.policies.add('CODEL_SHED');
+    } else if (svc.behavior === 'MEM_CACHE' || svc.behavior === 'EDGE_CACHE') {
+      node.policies.add('SINGLEFLIGHT');
+    } else if (svc.behavior === 'RELATIONAL_DB' || svc.behavior === 'GLOBAL_DB' || svc.behavior === 'AI_ACCELERATOR') {
+      node.policies.add('CODEL_SHED');
+      node.policies.add('SINGLEFLIGHT');
+    } else {
+      node.policies.add('JITTER_BUDGET');
+    }
+
+    if (!node.critical || node.faultSlowdown > 1.8) {
+      node.policies.add('CIRCUIT_BREAKER');
+    }
+
+    node.retryBacklogRps *= 0.1;
+  }
+
+  if (actions.length === 0) {
+    actions.push('Applied Singleflight, CoDel Load Shedding & Retry Budgets');
+  }
+  return actions;
 }
 
 export function formatMoneyCompact(n) {

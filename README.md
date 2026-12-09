@@ -1,6 +1,6 @@
 # Gemini Neon Apps — Interactive 3D Physics, Science & Distributed Systems Studios
 
-Six browser-native 3D physics, science, and software infrastructure studios combining **8 simulation engines** with zero installs, zero sign-ins, and zero external runtime dependencies (**383/383 automated physics & systems tests passing**). Everything runs locally in your browser at interactive frame rates using WebGL/WebGL2, Canvas2D, and Web Audio.
+Six browser-native 3D physics, science, and software infrastructure studios combining **8 simulation engines** with zero installs, zero sign-ins, and zero external runtime dependencies (**430/430 automated physics & systems tests passing**). Everything runs locally in your browser at interactive frame rates using WebGL/WebGL2, Canvas2D, and Web Audio.
 
 > **Try It Live Now**
 > - **Main Home Page & Guides:** https://somaraviteja.github.io/gemini-neon-apps/
@@ -19,7 +19,7 @@ Every studio opens directly as a full-screen web app and includes a native **Hom
 | **Strata 4D** | https://somaraviteja.github.io/gemini-neon-apps/strata-4d/ | **Strata 4D** | 500-million-year plate tectonics, folded rock strata cake-slicing, borehole core drilling, rain-shadow climate |
 | **AeroThermal Twin** | https://somaraviteja.github.io/gemini-neon-apps/aerothermal-twin/ | **AeroThermal Twin** | Urban heat-island & wind-tunnel simulation, EPA AQI smog, humidity plumes, GeoJSON districts, cooling ROI budgets |
 | **LightCone Cloud** | https://somaraviteja.github.io/gemini-neon-apps/lightcone-cloud/ | **LightCone Cloud** | Relativistic `0.681c` subsea fiber & LEO laser planet, Raft/Spanner TrueTime `2ε` light cones, Red Sea cable-cut BGP chaos, Cloud FinOps ROI, Terraform/SQL export |
-| **Cascade Reactor** | https://somaraviteja.github.io/gemini-neon-apps/cascade-reactor/ | **Cascade Reactor** | 2.5D hydrodynamic microservice & vLLM H100 reactor, cache-stampede shockwaves, bistable retry-storm hysteresis, `docker-compose.yml` import, Envoy/TypeScript export |
+| **Cascade Reactor** | https://somaraviteja.github.io/gemini-neon-apps/cascade-reactor/ | **Cascade Reactor** | Lucidchart-style Google Cloud live architecture simulator (38 GCP icons, Lucidchart PNG/PDF/SVG diagram importer, 6 live lenses: `RPS` / `Latency` / `Data` / `Security` / `AI` / `$/mo`, Zero-Trust hardening, GenAI token TCO break-even, `hashicorp/google` Terraform export) |
 
 *Tip: Previously shared individual URLs (`/photonic-bench/`, `/lumen-forge/`, `/resonance-architect/`, `/sonic-glass/`) automatically redirect to the matching workbench inside **Optics Studio** or **Acoustics Studio**.*
 
@@ -83,22 +83,22 @@ Every studio opens directly as a full-screen web app and includes a native **Hom
   4. Complete 5 scored **★ Missions** and export infrastructure-as-code in **⇵ Terraform / SQL**.
 - **Exports:** Multi-region Terraform HCL (`main.tf`), CockroachDB / Spanner multi-region survival DDL (`topology.sql`), lossless Topology JSON, and `1600×1000` vector SVG spacetime poster.
 
-### 6. Cascade Reactor — 2.5D Hydrodynamic Distributed Systems, Retry Hysteresis & Resilience Forge
+### 6. Cascade Reactor — Lucidchart-Style Google Cloud Live Architecture, Vision Importer & Multi-Lens Simulator
 - **Open:** https://somaraviteja.github.io/gemini-neon-apps/cascade-reactor/
-- **When to use it:** Understand and prevent cascading microservice & AI/LLM inference outages — including Redis cache-stampede water-hammer shockwaves, vLLM H100 KV-cache thrashing, and **bistable metastable retry-storm hysteresis** (where clusters stay trapped at `<30%` goodput *even after* traffic returns to normal `1.0×`).
+- **When to use it:** Design, import, stress-test, audit, and price **Google Cloud (GCP)** architectures live in real time — watch End Users pump animated HTTP/gRPC traffic across Global External LB, Cloud Armor, Cloud CDN, Cloud Run, GKE, Compute Engine, Memorystore, Pub/Sub, Dataflow, BigQuery, Vertex AI / Cloud TPU, and Cloud SQL / AlloyDB / Cloud Spanner across 6 live diagnostic lenses (`RPS`, `Latency`, `Data`, `Security`, `AI`, `$/mo`).
 - **Quickstart:**
-  1. Pick an incident preset (*Cache Stampede*, *Metastable Trap ⚡*, *vLLM Agent Loop*, *Fan-Out Tail P99*, *FinOps Over-Scale*) — or click **⇵ Compose / Envoy** → **📥 Paste docker-compose.yml** to build a 2.5D reactor from your own stack.
-  2. Click **🌊 Trigger 2.8× Flash Crowd** then **↩ Return Traffic to 1.0×** to watch the live operating dot get trapped on the crimson downward branch of the **Bifurcation & Hysteresis Phase Scope**.
-  3. Paint `$0/mo` algorithmic valves onto 2.5D pressure vessels (**⇶ Singleflight Coalescer**, **∿ Retry Budget + Jitter**, **⇟ CoDel + LIFO Shedder**, **⊘ Adaptive Circuit Breaker**) or click **✦ Auto-Stabilize** to collapse the hysteresis loop and save 50%+ vs. brute-force cloud/GPU over-scaling.
-  4. Pass 5 scored **★ Chaos Drills** and toggle **🔊 Audio** to hear reactor turbine harmonics and cavitation.
-- **Exports:** Envoy Proxy circuit-breaker & retry-budget YAML (`envoy-resilience.yaml`), zero-dependency TypeScript production middleware (`resilience-middleware.ts`), SRE & FinOps Markdown postmortem, and `1600×1000` vector SVG blueprint.
+  1. Start from any of 10 GCP reference blueprints, click **+ Blank** to build from scratch, click **📷 Import** (or press `Ctrl/Cmd+V`) to upload/paste a Lucidchart PNG/JPEG/WebP screenshot, Vector PDF, or SVG diagram, or import `docker-compose.yml` in **Terraform**.
+  2. Drag any of the **38 Google Cloud icons** across 8 categories onto the 2D Lucidchart canvas (or toggle **2.5D** for Cloudcraft isometric depth). Drop nodes inside resizable GCP Region containers (`us-central1`, `europe-west1`, `asia-southeast1`, etc.), drop an icon onto an existing node to **hot-swap** its service in place, or drop onto a live wire to **splice** it inline!
+  3. Switch bottom canvas lenses across **`RPS` | `Latency` | `Data` | `Security` | `AI` | `$/mo`** to inspect wire `MB/s`, 30-day storage `TB/mo`, BigQuery slots & Dataflow consumer lag RPO; audit *General / GDPR_EU / PCI_DSS / HIPAA* compliance, IAM lateral blast radius & click **🛡 Harden Security**; or compare Vertex AI *Pay-Per-Token* vs *Provisioned GSU* vs *Self-Hosted TPU/GPU* break-even TCO.
+  4. Spike **Traffic Load Multiplier** up to `3.4×`, click **⚡ Outage** on a Region container to test live multi-region failover, complete 5 scored **Labs**, and export `hashicorp/google` Terraform HCL.
+- **Exports:** `hashicorp/google` Terraform HCL (`main.tf`), zero-dependency TypeScript resilience middleware (`gcp-resilience.ts`), GCP FinOps & SRE Markdown report, lossless Architecture JSON, shareable `#arch=...` URLs, and `1600×1000` vector SVG diagram.
 
 ---
 
 ## Browser Requirements & Privacy
 
 - **Supported Browsers:** Any modern desktop or mobile browser (Chrome, Edge, Firefox, Safari) with WebGL / WebGL2 enabled. Audio features use the built-in Web Audio API; click **Play / Clap / Listen / Sonar / Audio** to unlock browser audio playback.
-- **100% Local & Private:** Every simulation runs completely client-side with zero telemetry, zero accounts, and zero external CDN requests. Any photo, audio file, microphone feed, Zemax `.zmx` file, GeoJSON map, or `docker-compose.yml` you load stays strictly inside your browser.
+- **100% Local & Private:** Every simulation runs completely client-side with zero telemetry, zero accounts, and zero external CDN requests. Any photo, audio file, microphone feed, Zemax `.zmx` file, GeoJSON map, Lucidchart PNG/PDF/SVG diagram, or `docker-compose.yml` you load stays strictly inside your browser.
 
 ---
 
@@ -135,7 +135,7 @@ gemini-neon-apps/
 │   ├── strata-4d/               # Deep-time geology — TypeScript + Three.js + Vite (40/40 Vitest tests)
 │   ├── aerothermal-twin/        # Urban microclimate — ES Modules + WebGL2 (49/49 Node tests)
 │   ├── lightcone-cloud/         # Relativistic subsea fiber & consensus spacetime (20/20 Node tests)
-│   └── cascade-reactor/         # 2.5D queuing hydrodynamics & retry hysteresis (20/20 Node tests)
+│   └── cascade-reactor/         # Lucidchart GCP live architecture, Vision I/O & Multi-Lens physics (67/67 Node tests)
 ├── docs/                        # Published GitHub Pages website (branch: main, path: /docs)
 │   ├── index.html               # Main landing page with previews & guides
 │   ├── assets/                  # Landing page CSS, JS & WebP previews

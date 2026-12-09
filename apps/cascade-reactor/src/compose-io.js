@@ -1,86 +1,296 @@
 /**
- * Cascade Reactor — docker-compose.yml Topology Importer & Production Resilience Exporter
- *   1. parseDockerComposeYaml()         : Parses real docker-compose.yml into 2.5D Reactor Topology
- *   2. generateEnvoyResilienceYaml()    : Generates Envoy circuit_breakers & retry_budget config
- *   3. generateTypeScriptResilienceCode(): Zero-dep TypeScript Singleflight + CoDel + Jitter middleware
- *   4. generatePostmortemMarkdown()     : Executive SRE & FinOps Chaos Audit Report
- *   5. generateReactorSvgPoster()       : 1600x1000 Vector SVG Hydrodynamic & Hysteresis Blueprint
+ * Cascade Reactor (GCP Edition) — hashicorp/google Terraform Generator,
+ * docker-compose.yml -> GCP Mapper, TypeScript Middleware & Vector SVG Diagram Exporter
  */
 
-import { RESILIENCE_VALVES } from './constants.js';
+import { GCP_REGIONS } from './constants.js';
+import { GCP_SERVICE_MAP, resolveNodeSkuSpecs } from './gcp-catalog.js';
+import {
+  createArchitectureFromSpec,
+  getNodePortPosition,
+  NODE_CARD_H,
+  NODE_CARD_W,
+  serializeArchitectureSpec,
+} from './diagram-state.js';
 import { formatMoneyCompact } from './finops-roi.js';
 
 export const SAMPLE_DOCKER_COMPOSE = `version: "3.9"
 services:
-  envoy-edge:
+  global-lb:
     image: envoyproxy/envoy:v1.31
-    deploy:
-      replicas: 4
     depends_on:
-      - api-core
-      - ai-copilot
+      - storefront-api
+      - gemini-rag-worker
 
-  api-core:
-    image: acme/checkout-service:latest
-    deploy:
-      replicas: 4
-    depends_on:
-      - redis-session
-      - postgres-primary
-
-  ai-copilot:
-    image: acme/rag-agent:latest
+  storefront-api:
+    image: gcr.io/acme/storefront:latest
     deploy:
       replicas: 3
     depends_on:
-      - redis-session
-      - vllm-h100
+      - redis-cache
 
-  redis-session:
-    image: redis:7.4-alpine
+  gemini-rag-worker:
+    image: gcr.io/acme/ai-agent:latest
     deploy:
       replicas: 2
     depends_on:
-      - postgres-primary
+      - pubsub-events
+      - vllm-tpu
 
-  vllm-h100:
+  redis-cache:
+    image: redis:7.4-alpine
+    depends_on:
+      - postgres-db
+
+  pubsub-events:
+    image: kafka:latest
+
+  vllm-tpu:
     image: vllm/vllm-openai:latest
     deploy:
-      replicas: 2
+      replicas: 3
 
-  postgres-primary:
+  postgres-db:
     image: postgres:16
-    deploy:
-      replicas: 2
 `;
 
-function classifyServiceKind(name, image = '') {
-  const token = `${name} ${image}`.toLowerCase();
-  if (/(envoy|nginx|traefik|kong|caddy|haproxy|gateway|ingress|alb|cdn|edge)/.test(token)) {
-    return 'GATEWAY';
-  }
-  if (/(redis|valkey|memcached|dragonfly|cache)/.test(token)) {
-    return 'CACHE';
-  }
-  if (/(vllm|ollama|triton|tgi|tensorrt|h100|gpu|llm)/.test(token)) {
-    return 'GPU_BATCHER';
-  }
-  if (/(kafka|redpanda|rabbitmq|nats|pulsar|sqs|celery|queue|broker)/.test(token)) {
-    return 'QUEUE';
-  }
-  if (/(postgres|mysql|mariadb|mongo|cockroach|scylladb|cassandra|aurora|rds|db|ledger)/.test(token)) {
-    return 'DATABASE';
-  }
-  if (/(webhook|stripe|twilio|partner|serp|external)/.test(token)) {
-    return 'WEBHOOK';
-  }
-  return 'SERVICE';
+function sanitizeTfId(str) {
+  return (
+    String(str || 'resource')
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'gcp_node'
+  );
 }
 
 /**
- * Zero-dependency indentation-aware docker-compose.yml topology parser.
+ * Compiles the live Google Cloud architecture canvas into idiomatic hashicorp/google Terraform HCL (main.tf).
  */
-export function parseDockerComposeYaml(yamlText) {
+export function generateGcpTerraformHcl(arch, finops) {
+  const usedRegions = Array.from(
+    new Set(
+      arch.nodes
+        .map((n) => n.region)
+        .filter((r) => r && r !== 'global' && r !== 'on-prem')
+    )
+  );
+  const defaultRegion = usedRegions[0] || 'us-central1';
+
+  const lines = [
+    `# ============================================================================`,
+    `# Cascade Reactor — Generated Google Cloud Terraform Blueprint (main.tf)`,
+    `# Architecture : ${arch.name} (${arch.nodes.length} nodes, ${arch.edges.length} links)`,
+    `# Live Goodput : ${arch.telemetry.goodputPct.toFixed(1)}% (${arch.telemetry.goodputRps.toLocaleString()} RPS) | End-to-End P99: ${arch.telemetry.endToEndP99Ms} ms`,
+    `# Est. GCP Bill: $${finops.totalMonthlyGcpUsd.toLocaleString()}/mo (Cross-Region Egress: $${finops.crossRegionEgressUsd.toLocaleString()}/mo)`,
+    `# ============================================================================`,
+    ``,
+    `terraform {`,
+    `  required_version = ">= 1.6.0"`,
+    `  required_providers {`,
+    `    google = {`,
+    `      source  = "hashicorp/google"`,
+    `      version = "~> 6.12"`,
+    `    }`,
+    `  }`,
+    `}`,
+    ``,
+    `variable "project_id" {`,
+    `  type    = string`,
+    `  default = "my-gcp-production-project"`,
+    `}`,
+    ``,
+    `provider "google" {`,
+    `  project = var.project_id`,
+    `  region  = "${defaultRegion}"`,
+    `}`,
+    ``,
+  ];
+
+  const hasCdn = arch.nodes.some((n) => n.serviceId === 'cloud-cdn');
+
+  for (const node of arch.nodes) {
+    const svc = GCP_SERVICE_MAP[node.serviceId];
+    if (!svc || svc.behavior === 'SOURCE_CLEAN' || svc.behavior === 'SOURCE_DDOS') continue;
+    const specs = resolveNodeSkuSpecs(node);
+    const cfg = node.config || {};
+    const tfName = sanitizeTfId(`${node.label}_${node.id}`);
+    const reg = node.region === 'global' || node.region === 'on-prem' ? defaultRegion : node.region;
+
+    if (svc.id === 'cloud-armor') {
+      lines.push(
+        `resource "google_compute_security_policy" "${tfName}" {`,
+        `  name = "${tfName.replace(/_/g, '-')}"`,
+        `  type = "CLOUD_ARMOR"`,
+        `  adaptive_protection_config {`,
+        `    layer_7_ddos_defense_config {`,
+        `      enable          = true`,
+        `      rule_visibility = "${specs.sku?.tfValue === 'MANAGED_PROTECTION_PLUS' ? 'PREMIUM' : 'STANDARD'}"`,
+        `    }`,
+        `  }`,
+        `}`,
+        ``
+      );
+    } else if (svc.id === 'cloud-load-balancing') {
+      lines.push(
+        `resource "google_compute_backend_service" "${tfName}_backend" {`,
+        `  name                  = "${tfName.replace(/_/g, '-')}-backend"`,
+        `  load_balancing_scheme = "EXTERNAL_MANAGED"`,
+        `  protocol              = "${cfg.protocol || 'HTTP2'}"`,
+        `  enable_cdn            = ${hasCdn}`,
+        `  outlier_detection {`,
+        `    consecutive_errors = 4`,
+        `  }`,
+        `}`,
+        ``
+      );
+    } else if (svc.id === 'compute-engine') {
+      const machineType = specs.sku?.tfValue || 'e2-standard-4';
+      const provModel = cfg.provisioning === 'spot' ? 'SPOT' : 'STANDARD';
+      lines.push(
+        `resource "google_compute_instance_template" "${tfName}_tpl" {`,
+        `  name_prefix  = "${tfName.replace(/_/g, '-')}-"`,
+        `  machine_type = "${machineType}"`,
+        `  region       = "${reg}"`,
+        `  scheduling {`,
+        `    provisioning_model = "${provModel}"`,
+        `    automatic_restart  = ${provModel !== 'SPOT'}`,
+        `  }`,
+        `  disk {`,
+        `    source_image = "debian-cloud/debian-12"`,
+        `    disk_type    = "${cfg.diskType === 'hyperdisk' ? 'hyperdisk-balanced' : 'pd-balanced'}"`,
+        `    auto_delete  = true`,
+        `    boot         = true`,
+        `  }`,
+        `}`,
+        ``,
+        `resource "google_compute_region_instance_group_manager" "${tfName}" {`,
+        `  name               = "${tfName.replace(/_/g, '-')}-mig"`,
+        `  base_instance_name = "${tfName.replace(/_/g, '-')}"`,
+        `  region             = "${reg}"`,
+        `  target_size        = ${Math.max(node.minUnits, Math.round(node.currentUnits))}`,
+        `  version {`,
+        `    instance_template = google_compute_instance_template.${tfName}_tpl.self_link`,
+        `  }`,
+        `}`,
+        ``
+      );
+    } else if (svc.id === 'cloud-run' || svc.id === 'cloud-functions') {
+      lines.push(
+        `resource "google_cloud_run_v2_service" "${tfName}" {`,
+        `  name     = "${tfName.replace(/_/g, '-')}"`,
+        `  location = "${reg}"`,
+        `  template {`,
+        `    max_instance_request_concurrency = ${Number(cfg.concurrency || 80)}`,
+        `    scaling {`,
+        `      min_instance_count = ${node.minUnits}`,
+        `      max_instance_count = ${node.maxUnits}`,
+        `    }`,
+        `    containers {`,
+        `      image = "us-docker.pkg.dev/cloudrun/container/hello"`,
+        `      resources {`,
+        `        cpu_idle = ${cfg.cpuAllocation !== 'always-on'}`,
+        `        limits = {`,
+        `          cpu    = "${specs.sku?.tfValue || '1000m'}"`,
+        `          memory = "${specs.sku?.memTf || '2Gi'}"`,
+        `        }`,
+        `      }`,
+        `    }`,
+        `  }`,
+        `}`,
+        ``
+      );
+    } else if (svc.id === 'gke-autopilot') {
+      const isAutopilot = (cfg.clusterMode || 'autopilot') === 'autopilot';
+      lines.push(
+        `resource "google_container_cluster" "${tfName}" {`,
+        `  name             = "${tfName.replace(/_/g, '-')}"`,
+        `  location         = "${reg}"`,
+        `  enable_autopilot = ${isAutopilot}`,
+        `  # Pod / Node Class: ${specs.shortSpec} (HPA ${node.minUnits}..${node.maxUnits} pods)`,
+        `}`,
+        ``
+      );
+    } else if (svc.id === 'memorystore-redis') {
+      lines.push(
+        `resource "google_redis_instance" "${tfName}" {`,
+        `  name           = "${tfName.replace(/_/g, '-')}"`,
+        `  region         = "${reg}"`,
+        `  tier           = "${specs.sku?.tfValue || 'STANDARD_HA'}"`,
+        `  memory_size_gb = ${specs.sku?.memGb || 5}`,
+        `  redis_configs  = { maxmemory-policy = "${cfg.evictionPolicy || 'allkeys-lru'}" }`,
+        `}`,
+        ``
+      );
+    } else if (svc.id === 'pubsub') {
+      lines.push(
+        `resource "google_pubsub_topic" "${tfName}" {`,
+        `  name = "${tfName.replace(/_/g, '-')}"`,
+        `}`,
+        ``
+      );
+    } else if (svc.id === 'cloud-sql') {
+      lines.push(
+        `resource "google_sql_database_instance" "${tfName}" {`,
+        `  name             = "${tfName.replace(/_/g, '-')}"`,
+        `  region           = "${reg}"`,
+        `  database_version = "${cfg.dbEngine || 'POSTGRES_16'}"`,
+        `  settings {`,
+        `    tier              = "${specs.sku?.tfValue || 'db-custom-4-16384'}"`,
+        `    availability_type = "${cfg.haMode || 'ZONAL'}"`,
+        `  }`,
+        `}`,
+        ``
+      );
+    } else if (svc.id === 'cloud-spanner') {
+      const topo = cfg.spannerTopology || 'multi-region';
+      const spConfig = topo === 'regional' ? `regional-${reg}` : topo === 'dual-region' ? 'nam14' : 'nam-eur-asia1';
+      const pu = Number(specs.sku?.tfValue || 1000) * Math.max(1, Math.round(node.currentUnits));
+      lines.push(
+        `resource "google_spanner_instance" "${tfName}" {`,
+        `  name             = "${tfName.replace(/_/g, '-')}"`,
+        `  config           = "${spConfig}"`,
+        `  display_name     = "${node.label}"`,
+        `  processing_units = ${pu}`,
+        `}`,
+        ``
+      );
+    } else {
+      lines.push(
+        `resource "${svc.terraformResource}" "${tfName}" {`,
+        `  # ${svc.name} (${specs.shortSpec}) in ${reg} — Scaling: ${node.minUnits}..${node.maxUnits}`,
+        `  name = "${tfName.replace(/_/g, '-')}"`,
+        `}`,
+        ``
+      );
+    }
+  }
+
+  return lines.join('\n');
+}
+
+function mapDockerServiceToGcpId(name, image = '') {
+  const tok = `${name} ${image}`.toLowerCase();
+  if (/(armor|waf)/.test(tok)) return 'cloud-armor';
+  if (/(cdn)/.test(tok)) return 'cloud-cdn';
+  if (/(apigee)/.test(tok)) return 'apigee-gateway';
+  if (/(envoy|nginx|traefik|kong|haproxy|gateway|ingress|lb)/.test(tok)) return 'cloud-load-balancing';
+  if (/(redis|valkey|memcached|dragonfly|cache)/.test(tok)) return 'memorystore-redis';
+  if (/(kafka|redpanda|rabbitmq|nats|pubsub|queue|events)/.test(tok)) return 'pubsub';
+  if (/(spanner|cockroach|yugabyte)/.test(tok)) return 'cloud-spanner';
+  if (/(alloy)/.test(tok)) return 'alloydb';
+  if (/(bigquery|clickhouse|snowflake)/.test(tok)) return 'bigquery';
+  if (/(postgres|mysql|mariadb|db|sql)/.test(tok)) return 'cloud-sql';
+  if (/(mongo|firestore|dynamo)/.test(tok)) return 'firestore';
+  if (/(vllm|tpu|h100|gpu|triton)/.test(tok)) return 'gke-tpu-vllm';
+  if (/(k8s|gke|worker)/.test(tok)) return 'gke-autopilot';
+  if (/(vertex|gemini|ollama|llm|ai)/.test(tok)) return 'vertex-ai';
+  return 'cloud-run';
+}
+
+/**
+ * Parses a standard docker-compose.yml and auto-generates a live-pumping Google Cloud architecture diagram!
+ */
+export function parseDockerComposeToGcp(yamlText) {
   if (!yamlText || typeof yamlText !== 'string') {
     throw new Error('Empty docker-compose YAML.');
   }
@@ -91,15 +301,14 @@ export function parseDockerComposeYaml(yamlText) {
   let servicesIndent = -1;
   let currentSvc = null;
   let svcIndent = -1;
-  let activeSection = null;
-  let sectionIndent = -1;
+  let activeDepBlock = false;
+  let depIndent = -1;
 
-  for (const rawLine of lines) {
-    const strippedComment = rawLine.replace(/\s+#.*$/, '').replace(/^#.*$/, '');
-    if (!strippedComment.trim()) continue;
-
-    const indent = strippedComment.match(/^(\s*)/)[1].length;
-    const trimmed = strippedComment.trim();
+  for (const raw of lines) {
+    const line = raw.replace(/\s+#.*$/, '').replace(/^#.*$/, '');
+    if (!line.trim()) continue;
+    const indent = line.match(/^(\s*)/)[1].length;
+    const trimmed = line.trim();
 
     if (!inServices) {
       if (/^services\s*:/.test(trimmed)) {
@@ -109,240 +318,196 @@ export function parseDockerComposeYaml(yamlText) {
       continue;
     }
 
-    // Exited services block
     if (indent <= servicesIndent && !/^services\s*:/.test(trimmed)) {
       inServices = false;
       currentSvc = null;
       continue;
     }
 
-    // Service declaration level
     if (svcIndent === -1 && indent > servicesIndent && /^[A-Za-z0-9_.-]+\s*:/.test(trimmed)) {
       svcIndent = indent;
     }
 
     if (indent === svcIndent && /^([A-Za-z0-9_.-]+)\s*:\s*$/.test(trimmed)) {
-      const name = trimmed.replace(/\s*:\s*$/, '');
-      currentSvc = name;
-      services[name] = { name, image: '', replicas: null, deps: new Set() };
-      activeSection = null;
+      currentSvc = trimmed.replace(/\s*:\s*$/, '');
+      services[currentSvc] = { name: currentSvc, image: '', replicas: null, deps: new Set() };
+      activeDepBlock = false;
       continue;
     }
 
     if (!currentSvc || indent <= svcIndent) continue;
-    const svc = services[currentSvc];
+    const s = services[currentSvc];
 
-    const imgMatch = trimmed.match(/^image\s*:\s*['"]?([^\s'"]+)['"]?/);
-    if (imgMatch) {
-      svc.image = imgMatch[1];
+    const imgM = trimmed.match(/^image\s*:\s*['"]?([^\s'"]+)['"]?/);
+    if (imgM) {
+      s.image = imgM[1];
       continue;
     }
-
-    const repMatch = trimmed.match(/^replicas\s*:\s*(\d+)/);
-    if (repMatch) {
-      svc.replicas = Math.max(1, Math.min(32, Number(repMatch[1])));
+    const repM = trimmed.match(/^replicas\s*:\s*(\d+)/);
+    if (repM) {
+      s.replicas = Math.max(1, Math.min(24, Number(repM[1])));
       continue;
     }
-
     if (/^(depends_on|links)\s*:/.test(trimmed)) {
-      activeSection = 'deps';
-      sectionIndent = indent;
-      // Inline array e.g. depends_on: [redis, db]
-      const inlineArr = trimmed.match(/\[([^\]]+)\]/);
-      if (inlineArr) {
-        inlineArr[1]
+      activeDepBlock = true;
+      depIndent = indent;
+      const inline = trimmed.match(/\[([^\]]+)\]/);
+      if (inline) {
+        inline[1]
           .split(',')
-          .map((s) => s.trim().replace(/['"]/g, ''))
+          .map((x) => x.trim().replace(/['"]/g, ''))
           .filter(Boolean)
-          .forEach((d) => svc.deps.add(d.split(':')[0]));
-        activeSection = null;
+          .forEach((d) => s.deps.add(d));
+        activeDepBlock = false;
       }
       continue;
     }
-
-    if (activeSection === 'deps') {
-      if (indent <= sectionIndent) {
-        activeSection = null;
+    if (activeDepBlock) {
+      if (indent <= depIndent) {
+        activeDepBlock = false;
       } else {
-        const listMatch = trimmed.match(/^-\s*['"]?([A-Za-z0-9_.-]+)/);
-        const mapKeyMatch =
-          indent === sectionIndent + 2 ? trimmed.match(/^([A-Za-z0-9_.-]+)\s*:/) : null;
-        const depName = listMatch?.[1] || mapKeyMatch?.[1];
-        if (depName && depName !== 'condition') {
-          svc.deps.add(depName);
-        }
+        const lm = trimmed.match(/^-\s*['"]?([A-Za-z0-9_.-]+)/);
+        const km = indent === depIndent + 2 ? trimmed.match(/^([A-Za-z0-9_.-]+)\s*:/) : null;
+        const dep = lm?.[1] || km?.[1];
+        if (dep && dep !== 'condition') s.deps.add(dep);
       }
     }
   }
 
-  const svcNames = Object.keys(services);
-  if (svcNames.length === 0) {
+  const names = Object.keys(services);
+  if (names.length === 0) {
     throw new Error('No services found under `services:` in docker-compose YAML.');
   }
 
-  // Filter deps to known services & compute topological tiers (0 = ingress, max = leaf DB/GPU)
   const edges = [];
-  const incomingCount = Object.fromEntries(svcNames.map((n) => [n, 0]));
-  for (const s of svcNames) {
-    for (const d of services[s].deps) {
-      if (services[d] && d !== s) {
-        edges.push({ from: s, to: d, weight: 0.9 });
-        incomingCount[d]++;
+  const incoming = Object.fromEntries(names.map((n) => [n, 0]));
+  for (const n of names) {
+    for (const d of services[n].deps) {
+      if (services[d] && d !== n) {
+        edges.push({ from: n, to: d });
+        incoming[d]++;
       }
     }
   }
 
-  // If user pasted services without depends_on, wire smart tier chain Gateway -> Service -> Cache -> DB/GPU
-  const kinds = Object.fromEntries(
-    svcNames.map((n) => [n, classifyServiceKind(n, services[n].image)])
+  const mappedIds = Object.fromEntries(
+    names.map((n) => [n, mapDockerServiceToGcpId(n, services[n].image)])
   );
-  if (edges.length === 0 && svcNames.length > 1) {
-    const rankOrder = ['GATEWAY', 'SERVICE', 'CACHE', 'QUEUE', 'GPU_BATCHER', 'DATABASE', 'WEBHOOK'];
-    const sortedByKind = [...svcNames].sort(
-      (a, b) => rankOrder.indexOf(kinds[a]) - rankOrder.indexOf(kinds[b])
-    );
-    for (let i = 0; i < sortedByKind.length - 1; i++) {
-      edges.push({ from: sortedByKind[i], to: sortedByKind[i + 1], weight: 0.9 });
-      incomingCount[sortedByKind[i + 1]]++;
+
+  if (edges.length === 0 && names.length > 1) {
+    for (let i = 0; i < names.length - 1; i++) {
+      edges.push({ from: names[i], to: names[i + 1] });
+      incoming[names[i + 1]]++;
     }
   }
 
-  // Longest-path DAG tier assignment (cycle-safe)
-  const tierOf = Object.fromEntries(svcNames.map((n) => [n, 0]));
-  for (let pass = 0; pass < svcNames.length; pass++) {
+  const rank = Object.fromEntries(names.map((n) => [n, 1]));
+  for (let pass = 0; pass < names.length; pass++) {
     for (const e of edges) {
-      if (tierOf[e.from] + 1 > tierOf[e.to] && tierOf[e.from] < 6) {
-        tierOf[e.to] = tierOf[e.from] + 1;
+      if (rank[e.from] + 1 > rank[e.to] && rank[e.from] < 8) {
+        rank[e.to] = rank[e.from] + 1;
       }
     }
   }
 
-  // Group by tier to assign balanced symmetric 2.5D lanes
-  const byTier = {};
-  for (const n of svcNames) {
-    const t = tierOf[n];
-    if (!byTier[t]) byTier[t] = [];
-    byTier[t].push(n);
+  // Prepend an End Users live traffic generator wired to all entry services!
+  const entryServices = names.filter((n) => incoming[n] === 0);
+  const byRank = {};
+  for (const n of names) {
+    const r = rank[n];
+    if (!byRank[r]) byRank[r] = [];
+    byRank[r].push(n);
   }
 
-  const nodes = svcNames.map((name) => {
-    const t = tierOf[name];
-    const siblings = byTier[t];
-    const idx = siblings.indexOf(name);
-    const lane = siblings.length === 1 ? 0 : (idx - (siblings.length - 1) / 2) * 1.15;
-    const kind = kinds[name];
-    return {
-      id: name,
-      name,
-      kind,
-      tier: t,
-      lane,
-      replicas: services[name].replicas ?? undefined,
-      critical: kind !== 'WEBHOOK',
-      valves: [],
-    };
-  });
-
-  return {
-    id: 'docker-compose-import',
-    name: 'Imported docker-compose Stack',
-    baseIngressRps: kinds[svcNames[0]] === 'GPU_BATCHER' || svcNames.some((n) => kinds[n] === 'GPU_BATCHER') ? 650 : 2800,
-    initialLoadMultiplier: 1.15,
-    maxClientRetries: 3,
-    clientTimeoutMs: 440,
-    nodes,
-    edges,
-  };
-}
-
-export function generateEnvoyResilienceYaml(sim) {
-  const lines = [
-    `# ============================================================================`,
-    `# Cascade Reactor — Generated Envoy Proxy Circuit-Breaker & Retry-Budget YAML`,
-    `# Topology: ${sim.name} | Goodput: ${sim.telemetry.goodputPct.toFixed(1)}% | P99: ${sim.telemetry.endToEndP99Ms} ms`,
-    `# ============================================================================`,
-    `static_resources:`,
-    `  clusters:`,
+  const nodes = [
+    {
+      id: 'end_users_auto',
+      serviceId: 'end-users-web',
+      label: 'Live Web Users',
+      x: 110,
+      y: 330,
+      pumpRps: 1500,
+    },
   ];
 
-  for (const node of sim.nodes) {
-    const maxReq = Math.round(node.nominalCapacityRps * 0.9);
-    const maxPending = node.valves.has('CODEL_SHED')
-      ? Math.max(32, Math.round(node.maxQueueDepth * 0.28))
-      : node.maxQueueDepth;
-    const retryPct = node.valves.has('JITTER_BUDGET') ? '14.0' : '25.0';
-
-    lines.push(
-      `    - name: ${node.name}_cluster`,
-      `      connect_timeout: 0.25s`,
-      `      lb_policy: LEAST_REQUEST`,
-      `      circuit_breakers:`,
-      `        thresholds:`,
-      `          - priority: DEFAULT`,
-      `            max_connections: ${node.replicas * node.kindMeta.concurrencyPerReplica}`,
-      `            max_requests: ${maxReq}`,
-      `            max_pending_requests: ${maxPending}`,
-      `            retry_budget:`,
-      `              budget_percent:`,
-      `                value: ${retryPct}`,
-      `              min_retry_concurrency: 5`,
-      ...(node.valves.has('CIRCUIT_BREAKER')
-        ? [
-            `      outlier_detection:`,
-            `        consecutive_5xx: 4`,
-            `        interval: 2s`,
-            `        base_ejection_time: 15s`,
-            `        max_ejection_percent: 50`,
-          ]
-        : [])
-    );
+  for (const [rStr, group] of Object.entries(byRank)) {
+    const col = Number(rStr);
+    group.forEach((name, idx) => {
+      const svcId = mappedIds[name];
+      const svcMeta = GCP_SERVICE_MAP[svcId];
+      nodes.push({
+        id: name,
+        serviceId: svcId,
+        label: name,
+        x: 120 + col * 225,
+        y: 330 + (idx - (group.length - 1) * 0.5) * 135,
+        region: svcMeta?.isGlobalService ? 'global' : 'us-central1',
+        units: services[name].replicas ?? svcMeta?.defaultUnits,
+      });
+    });
   }
-  return lines.join('\n');
+
+  for (const entry of entryServices.length ? entryServices : [names[0]]) {
+    edges.unshift({ from: 'end_users_auto', to: entry });
+  }
+
+  const maxX = Math.max(...nodes.map((n) => n.x)) + 130;
+  return createArchitectureFromSpec({
+    id: 'imported-compose-gcp',
+    name: 'Imported GCP Stack (docker-compose)',
+    regions: [
+      {
+        id: 'reg_import',
+        regionCode: 'us-central1',
+        title: 'us-central1 · Imported GCP VPC',
+        x: 260,
+        y: 120,
+        width: Math.max(480, maxX - 240),
+        height: 420,
+      },
+    ],
+    nodes,
+    edges,
+  });
 }
 
-export function generateTypeScriptResilienceCode(sim) {
+export function generateTypeScriptResilienceCode(arch) {
   return `/**
- * Cascade Reactor — Zero-Dependency Production Resilience Primitives
- * Generated for topology: ${sim.name} (Client Timeout: ${sim.clientTimeoutMs}ms)
+ * Cascade Reactor — Production GCP Resilience Middleware (TypeScript)
+ * Generated for: ${arch.name} (Timeout SLA: ${arch.clientTimeoutMs}ms)
  */
 
-/** 1. Singleflight Coalescer — Defeats Redis/DB Cache Stampedes (Water-Hammer Protection) */
+/** 1. Singleflight Coalescer — Prevents Memorystore / Cloud SQL Cache Stampedes */
 export class SingleflightGroup<T> {
   private readonly inflight = new Map<string, Promise<T>>();
-
   async do(key: string, fn: () => Promise<T>): Promise<T> {
-    const existing = this.inflight.get(key);
-    if (existing) return existing;
-    const promise = fn().finally(() => this.inflight.delete(key));
-    this.inflight.set(key, promise);
-    return promise;
+    const hit = this.inflight.get(key);
+    if (hit) return hit;
+    const p = fn().finally(() => this.inflight.delete(key));
+    this.inflight.set(key, p);
+    return p;
   }
 }
 
-/** 2. CoDel + LIFO Load Shedder — Prevents Metastable Queue Saturation */
+/** 2. CoDel + LIFO Admission Valve — Protects Cloud Run / GKE / Cloud SQL Pools */
 export class LifoCoDelShedder {
   private active = 0;
-  private readonly waitQueue: Array<{ resolve: () => void; reject: (e: Error) => void; enqueuedAt: number }> = [];
-
+  private readonly queue: Array<{ resolve: () => void; reject: (e: Error) => void; t0: number }> = [];
   constructor(
-    private readonly maxConcurrency = 128,
-    private readonly maxQueueDepth = 64,
-    private readonly targetSojournMs = ${Math.round(sim.clientTimeoutMs * 0.25)}
+    private readonly maxConcurrency = 120,
+    private readonly maxQueue = 64,
+    private readonly targetDelayMs = ${Math.round(arch.clientTimeoutMs * 0.25)}
   ) {}
 
   async execute<T>(fn: () => Promise<T>): Promise<T> {
     if (this.active >= this.maxConcurrency) {
-      if (this.waitQueue.length >= this.maxQueueDepth) {
-        // Drop oldest stale item so fresh LIFO requests complete inside client timeout!
-        const stale = this.waitQueue.shift();
-        stale?.reject(new Error('HTTP_429_CODEL_SHED_STALE'));
+      if (this.queue.length >= this.maxQueue) {
+        this.queue.shift()?.reject(new Error('HTTP_429_CODEL_SHED'));
       }
-      const admittedAt = performance.now();
-      await new Promise<void>((resolve, reject) => {
-        this.waitQueue.push({ resolve, reject, enqueuedAt: admittedAt });
-      });
-      if (performance.now() - admittedAt > this.targetSojournMs * 2.2) {
-        throw new Error('HTTP_503_SOJOURN_DEADLINE_EXCEEDED');
+      const t0 = performance.now();
+      await new Promise<void>((resolve, reject) => this.queue.push({ resolve, reject, t0 }));
+      if (performance.now() - t0 > this.targetDelayMs * 2.2) {
+        throw new Error('HTTP_503_DEADLINE_EXCEEDED');
       }
     }
     this.active++;
@@ -350,28 +515,28 @@ export class LifoCoDelShedder {
       return await fn();
     } finally {
       this.active--;
-      // LIFO pop keeps tail latency crisp during overload bursts
-      const next = this.waitQueue.pop();
-      next?.resolve();
+      this.queue.pop()?.resolve();
     }
   }
 }
 
-/** 3. AWS Decorrelated Jitter + Token Retry Budget — Breaks Bistable Retry Hysteresis */
+/** 3. Decorrelated Jitter Retry — Breaks Bistable Retry Hysteresis */
 export async function withDecorrelatedJitterRetry<T>(
   fn: () => Promise<T>,
-  opts = { maxAttempts: 3, baseMs: 25, capMs: ${sim.clientTimeoutMs} }
+  maxAttempts = ${Math.max(1, arch.maxClientRetries)},
+  baseMs = 25,
+  capMs = ${arch.clientTimeoutMs}
 ): Promise<T> {
-  let sleepMs = opts.baseMs;
+  let sleep = baseMs;
   let lastErr: unknown;
-  for (let attempt = 1; attempt <= opts.maxAttempts; attempt++) {
+  for (let i = 1; i <= maxAttempts; i++) {
     try {
       return await fn();
     } catch (err) {
       lastErr = err;
-      if (attempt === opts.maxAttempts) break;
-      sleepMs = Math.min(opts.capMs, opts.baseMs + Math.random() * (sleepMs * 3 - opts.baseMs));
-      await new Promise((r) => setTimeout(r, sleepMs));
+      if (i === maxAttempts) break;
+      sleep = Math.min(capMs, baseMs + Math.random() * (sleep * 3 - baseMs));
+      await new Promise((r) => setTimeout(r, sleep));
     }
   }
   throw lastErr;
@@ -379,38 +544,37 @@ export async function withDecorrelatedJitterRetry<T>(
 `;
 }
 
-export function generatePostmortemMarkdown(sim, finops, manifold) {
-  const valveSummary = sim.nodes
+export function generateGcpArchitectureMarkdown(arch, finops, manifold) {
+  const rows = arch.nodes
     .map((n) => {
-      const list = Array.from(n.valves)
-        .map((v) => RESILIENCE_VALVES[v]?.shortLabel || v)
-        .join(', ');
-      return `| \`${n.name}\` | ${n.kind} | ×${n.replicas} | ${n.utilization >= 1 ? '**' + Math.round(n.utilization * 100) + '%**' : Math.round(n.utilization * 100) + '%'} | ${Math.round(n.latencyP99Ms)} ms | ${list || '_None_'} |`;
+      const svc = GCP_SERVICE_MAP[n.serviceId];
+      return `| **${n.label}** | ${svc?.name || n.serviceId} | \`${n.region}\` | ${n.currentUnits.toFixed(1)} (${n.minUnits}..${n.maxUnits}) | ${Math.round(n.cleanInflowRps)} RPS | ${Math.round(n.localLatencyMs)} ms |`;
     })
     .join('\n');
 
-  return `# Cascade Reactor — Hydrodynamic Resilience & FinOps Audit
+  return `# Google Cloud Architecture & Live Traffic Physics Report
 
-- **Architecture:** ${sim.name} (\`${sim.nodes.length}\` vessels, \`${sim.edges.length}\` fluid conduits)
-- **External Demand:** \`${sim.telemetry.externalDemandRps.toLocaleString()} RPS\` (\`${sim.loadMultiplier.toFixed(2)}×\` baseline)
-- **Effective Cluster Goodput:** \`${sim.telemetry.goodputPct.toFixed(1)}%\` (\`${sim.telemetry.goodputRps.toLocaleString()} RPS\`)
-- **End-to-End P99 Latency:** \`${sim.telemetry.endToEndP99Ms} ms\` | **Retry Amplification:** \`${sim.telemetry.retryAmplification}×\`
-- **Bistable Hysteresis Gap:** \`${manifold.maxHysteresisGapPct.toFixed(1)}%\` ${manifold.maxHysteresisGapPct < 10 ? '(Metastable Collapse Eliminated)' : '(Bistable Retry Trap Present)'}
+- **Diagram:** ${arch.name} (\`${arch.nodes.length}\` GCP components, \`${arch.edges.length}\` live wires)
+- **Live Traffic Demand:** \`${arch.telemetry.cleanDemandRps.toLocaleString()} RPS\` (${arch.loadMultiplier.toFixed(2)}×) ${arch.telemetry.ddosDemandRps > 0 ? `+ \`${arch.telemetry.ddosDemandRps.toLocaleString()} RPS\` DDoS (\`${arch.telemetry.blockedDdosRps.toLocaleString()} RPS\` scrubbed)` : ''}
+- **End-to-End Goodput:** \`${arch.telemetry.goodputPct.toFixed(1)}%\` (\`${arch.telemetry.goodputRps.toLocaleString()} RPS\`) | **End-to-End P99:** \`${arch.telemetry.endToEndP99Ms} ms\`
+- **Cross-Region Hops:** \`${arch.telemetry.crossRegionHopCount}\` | **Retry Hysteresis Gap:** \`${manifold.maxHysteresisGapPct.toFixed(1)}%\`
 
-## Business & FinOps Justification
-- **Current Monthly Cloud/GPU Spend:** \`$${finops.monthlyInfraUsd.toLocaleString()}/mo\`
-- **Brute-Force 3.4× Over-Provisioning Cost:** \`$${finops.bruteForce3xMonthlyUsd.toLocaleString()}/mo\`
-- **Live Outage SLA Burn Rate:** \`$${finops.hourlySlaBurnUsd.toLocaleString()}/hr\`
-- **Net Annual Resilience Engineering Value:** **\`${formatMoneyCompact(finops.netAnnualResilienceValueUsd)}/yr\`**
+## Estimated Google Cloud Monthly FinOps Breakdown
+- **Compute & Serverless:** \`$${finops.computeMonthlyUsd.toLocaleString()}/mo\`
+- **Databases, Cache & Messaging:** \`$${finops.databaseMonthlyUsd.toLocaleString()}/mo\`
+- **Networking, LB & Security:** \`$${finops.edgeSecurityMonthlyUsd.toLocaleString()}/mo\`
+- **Vertex AI, TPUs & Analytics:** \`$${finops.aiAnalyticsMonthlyUsd.toLocaleString()}/mo\`
+- **Cross-Region Data Transfer Egress:** \`$${finops.crossRegionEgressUsd.toLocaleString()}/mo\`
+- **Total Monthly GCP Estimate:** **\`$${finops.totalMonthlyGcpUsd.toLocaleString()}/mo\`** (Resilience Value: \`${formatMoneyCompact(finops.netAnnualSavingsUsd)}/yr\`)
 
-## Pressure Vessel Telemetry
-| Service | Archetype | Replicas | Pressure Util | Local P99 | Active Valves |
+## Component Telemetry
+| Label | GCP Product | Region | Units (Min..Max) | Clean Flow | Local P99 |
 | --- | --- | --- | --- | --- | --- |
-${valveSummary}
+${rows}
 `;
 }
 
-function escSvg(s) {
+function escXml(s) {
   return String(s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -418,89 +582,78 @@ function escSvg(s) {
     .replace(/"/g, '&quot;');
 }
 
-export function generateReactorSvgPoster(sim, finops, manifold) {
+export function generateGcpDiagramSvg(arch, finops) {
   const W = 1600;
   const H = 1000;
   const xmlns = 'http' + '://www.w3.org/2000/svg';
+  const nodeMap = Object.fromEntries(arch.nodes.map((n) => [n.id, n]));
+
   const out = [
-    `<svg xmlns="${xmlns}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Cascade Reactor Hydrodynamic Resilience Blueprint">`,
-    `<rect width="${W}" height="${H}" fill="#060911"/>`,
-    `<rect x="18" y="18" width="${W - 36}" height="${H - 36}" rx="14" fill="#0b111e" stroke="#24324a" stroke-width="1.5"/>`,
-    `<text x="44" y="64" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="700">CASCADE REACTOR — HYDRODYNAMIC QUEUING &amp; RETRY HYSTERESIS BLUEPRINT</text>`,
-    `<text x="44" y="92" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="14">${escSvg(sim.name)} · Traffic ${sim.loadMultiplier.toFixed(2)}× (${sim.telemetry.externalDemandRps} RPS) · Goodput ${sim.telemetry.goodputPct.toFixed(1)}% · P99 ${sim.telemetry.endToEndP99Ms} ms · Retry Amp ${sim.telemetry.retryAmplification}×</text>`,
+    `<svg xmlns="${xmlns}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Google Cloud Architecture Diagram - ${escXml(arch.name)}">`,
+    `<rect width="${W}" height="${H}" fill="#f8f9fa"/>`,
+    `<rect x="18" y="18" width="${W - 36}" height="${H - 36}" rx="12" fill="#ffffff" stroke="#dadce0" stroke-width="1.5"/>`,
+    `<circle cx="48" cy="54" r="5" fill="#4285f4"/><circle cx="62" cy="54" r="5" fill="#ea4335"/><circle cx="76" cy="54" r="5" fill="#fbbc04"/><circle cx="90" cy="54" r="5" fill="#34a853"/>`,
+    `<text x="108" y="61" fill="#202124" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">Google Cloud Architecture Diagram — ${escXml(arch.name)}</text>`,
+    `<text x="44" y="90" fill="#5f6368" font-family="system-ui, -apple-system, sans-serif" font-size="14">Live Demand: ${arch.telemetry.cleanDemandRps.toLocaleString()} RPS · Goodput: ${arch.telemetry.goodputPct.toFixed(1)}% · End-to-End P99: ${arch.telemetry.endToEndP99Ms} ms · Est. Monthly Bill: $${finops.totalMonthlyGcpUsd.toLocaleString()}/mo (Cross-Region Egress: $${finops.crossRegionEgressUsd.toLocaleString()}/mo)</text>`,
   ];
 
-  // Reactor Flow Diagram Panel
-  const rx = 44;
-  const ry = 124;
-  const rw = 960;
-  const rh = 550;
-  out.push(`<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="10" fill="#070c17" stroke="#1e293b" stroke-width="1.2"/>`);
+  const offsetX = 110;
+  const offsetY = 120;
 
-  const maxTier = Math.max(1, ...sim.nodes.map((n) => n.tier));
-  const posOf = {};
-  for (const n of sim.nodes) {
-    const x = rx + 130 + (n.tier / maxTier) * (rw - 260);
-    const y = ry + rh * 0.5 + n.lane * 145;
-    posOf[n.id] = [x, y];
-  }
-
-  for (const e of sim.edges) {
-    const p1 = posOf[e.from];
-    const p2 = posOf[e.to];
-    if (!p1 || !p2) continue;
-    const hot = e.retryFlowRps > 80;
+  for (const box of arch.regions) {
+    const reg = GCP_REGIONS[box.regionCode] || GCP_REGIONS['us-central1'];
+    const stroke = box.failed ? '#d93025' : reg.borderColor;
+    const fill = box.failed ? '#fce8e6' : (reg.fillColor || '#eef4ff');
     out.push(
-      `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="${hot ? '#f59e0b' : '#38bdf8'}" stroke-width="4" stroke-opacity="0.72"/>`
+      `<rect x="${box.x + offsetX}" y="${box.y + offsetY}" width="${box.width}" height="${box.height}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-dasharray="6 4"/>`,
+      `<text x="${box.x + offsetX + 16}" y="${box.y + offsetY + 24}" fill="#202124" font-family="system-ui, sans-serif" font-size="13" font-weight="600">${escXml(box.title)} (${escXml(box.regionCode)}) ${box.failed ? '— OUTAGE' : ''}</text>`
     );
   }
 
-  for (const n of sim.nodes) {
-    const [cx, cy] = posOf[n.id];
-    const qRatio = Math.min(1, n.queueDepth / Math.max(1, n.maxQueueDepth));
-    const fillH = Math.round(78 * Math.max(0.12, qRatio));
-    const liqCol = qRatio > 0.72 ? '#f43f5e' : qRatio > 0.42 ? '#f59e0b' : '#10b981';
+  for (const e of arch.edges) {
+    const src = nodeMap[e.from];
+    const dst = nodeMap[e.to];
+    if (!src || !dst) continue;
+    const p1 = getNodePortPosition(src, e.fromPort, dst);
+    const p2 = getNodePortPosition(dst, e.toPort, src);
+    const x1 = p1.x + offsetX;
+    const y1 = p1.y + offsetY;
+    const x2 = p2.x + offsetX;
+    const y2 = p2.y + offsetY;
+    const col = e.ddosFlowRps > 100 ? '#d93025' : e.isCrossRegion ? '#f29900' : '#1a73e8';
     out.push(
-      `<rect x="${(cx - 56).toFixed(1)}" y="${(cy - 44).toFixed(1)}" width="112" height="88" rx="10" fill="#10192b" stroke="${n.kindMeta.vesselColor}" stroke-width="2"/>`,
-      `<rect x="${(cx - 52).toFixed(1)}" y="${(cy + 40 - fillH).toFixed(1)}" width="104" height="${fillH}" rx="6" fill="${liqCol}" fill-opacity="0.38"/>`,
-      `<text x="${cx.toFixed(1)}" y="${(cy - 18).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">${escSvg(n.name)}</text>`,
-      `<text x="${cx.toFixed(1)}" y="${(cy + 2).toFixed(1)}" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">${n.kindMeta.shortLabel} ×${n.replicas}</text>`,
-      `<text x="${cx.toFixed(1)}" y="${(cy + 22).toFixed(1)}" text-anchor="middle" fill="${liqCol}" font-family="ui-monospace, monospace" font-size="11" font-weight="700">${Math.round(n.latencyP99Ms)}ms · ${n.pressureBar.toFixed(1)} bar</text>`
+      `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="2.2"/>`,
+      `<text x="${((x1 + x2) * 0.5).toFixed(1)}" y="${((y1 + y2) * 0.5 - 7).toFixed(1)}" text-anchor="middle" fill="#3c4043" font-family="ui-monospace, monospace" font-size="11">${Math.round(e.flowRps)} RPS${e.isCrossRegion ? ` (+${(e.oneWayMs * 2).toFixed(0)} ms)` : ''}</text>`
     );
   }
 
-  // Right Hysteresis Phase-Space Panel
-  const hx = 1028;
-  const hw = 528;
-  out.push(
-    `<rect x="${hx}" y="${ry}" width="${hw}" height="${rh}" rx="10" fill="#0d1526" stroke="#1e2d47" stroke-width="1.2"/>`,
-    `<text x="${hx + 22}" y="${ry + 34}" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="13" font-weight="700">CUSP-CATASTROPHE HYSTERESIS MANIFOLD</text>`
-  );
+  for (const n of arch.nodes) {
+    const svc = GCP_SERVICE_MAP[n.serviceId];
+    const specs = resolveNodeSkuSpecs(n);
+    const x = n.x - NODE_CARD_W * 0.5 + offsetX;
+    const y = n.y - NODE_CARD_H * 0.5 + offsetY;
+    const col = svc?.color || '#4285f4';
+    out.push(
+      `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${NODE_CARD_W}" height="${NODE_CARD_H}" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1.5"/>`,
+      `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="5" height="${NODE_CARD_H}" rx="2.5" fill="${col}"/>`,
+      `<text x="${(x + 16).toFixed(1)}" y="${(y + 26).toFixed(1)}" fill="#202124" font-family="system-ui, sans-serif" font-size="13" font-weight="700">${escXml(n.label)}</text>`,
+      `<text x="${(x + 16).toFixed(1)}" y="${(y + 45).toFixed(1)}" fill="#1a73e8" font-family="system-ui, sans-serif" font-size="11" font-weight="500">${escXml(specs.shortSpec)} · ${escXml(n.region)}</text>`,
+      `<text x="${(x + 16).toFixed(1)}" y="${(y + 66).toFixed(1)}" fill="#5f6368" font-family="ui-monospace, monospace" font-size="11">${Math.round(n.cleanInflowRps)} RPS · ${Math.round(n.localLatencyMs)} ms${n.monthlyCostUsd ? ` · $${n.monthlyCostUsd}/mo` : ''}</text>`
+    );
+  }
 
-  const px0 = hx + 48;
-  const py0 = ry + 290;
-  const pw = hw - 76;
-  const ph = 215;
-  const mapPt = (pt) => {
-    const x = px0 + ((pt.load - 0.4) / 2.8) * pw;
-    const y = py0 - (pt.goodputPct / 100) * ph;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  };
-
-  out.push(
-    `<rect x="${px0}" y="${py0 - ph}" width="${pw}" height="${ph}" fill="#070c17" stroke="#1e293b"/>`,
-    `<polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${manifold.upCurve.map(mapPt).join(' ')}"/>`,
-    `<polyline fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-dasharray="6 4" points="${manifold.downCurve.map(mapPt).join(' ')}"/>`
-  );
-
-  // FinOps Summary Footer
-  out.push(
-    `<rect x="44" y="698" width="${W - 88}" height="254" rx="10" fill="#070c17" stroke="#1e293b"/>`,
-    `<text x="68" y="742" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="14" font-weight="700">SRE &amp; FINOPS BUSINESS JUSTIFICATION</text>`,
-    `<text x="68" y="784" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="18">Current Infra Spend: $${finops.monthlyInfraUsd.toLocaleString()}/mo   |   Brute-Force 3.4× Equivalent: $${finops.bruteForce3xMonthlyUsd.toLocaleString()}/mo</text>`,
-    `<text x="68" y="824" fill="#10b981" font-family="ui-monospace, monospace" font-size="20" font-weight="700">Net Annual Resilience Engineering Value: ${formatMoneyCompact(finops.netAnnualResilienceValueUsd)}/yr   |   Live SLA Burn: $${finops.hourlySlaBurnUsd.toLocaleString()}/hr</text>`,
-    `<text x="68" y="868" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="14">Active Valves Installed: ${sim.telemetry.activeValvesCount} ($0/mo Singleflight Coalescing, Decorrelated Jitter Retry Budgets, LIFO CoDel Load Shedding &amp; Adaptive Circuit Breakers)</text>`,
-    `</svg>`
-  );
+  out.push(`</svg>`);
   return out.join('\n');
+}
+
+export function exportArchitectureJson(arch) {
+  return JSON.stringify(serializeArchitectureSpec(arch), null, 2);
+}
+
+export function importArchitectureJson(jsonText) {
+  const parsed = JSON.parse(jsonText);
+  if (!parsed || !Array.isArray(parsed.nodes)) {
+    throw new Error('Invalid GCP architecture JSON: missing nodes array.');
+  }
+  return createArchitectureFromSpec(parsed);
 }

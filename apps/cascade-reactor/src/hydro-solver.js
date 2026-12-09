@@ -1,479 +1,619 @@
 /**
- * Cascade Reactor — Nonlinear Queuing Hydrodynamics, Cache-Stampede Water-Hammer
- * & Metastable Cusp-Catastrophe Retry Hysteresis Solver
- *
- * Models each service i as a pressurized fluid reservoir obeying:
- *   - Conservation of request flow: dQ_i/dt = λ_admitted - μ_completed - λ_timeout - λ_shed
- *   - Contention-degraded service rate (lock contention / GPU KV-cache paging):
- *       μ_eff(u, q) = μ_max / (1 + α_contention * max(0, qRatio - 0.55)^γ * faultSlowdown)
- *   - Retry Storm Feedback Loop:
- *       Timed-out & queuing-stalled requests spawn R_eff retries back into the pipeline!
- *       Because μ_eff drops when Q_i is flooded AND retries increase λ_eff when Q_i is high,
- *       unguarded systems exhibit true bistable hysteresis (metastable supercritical collapse):
- *       pushing external load 1.0x -> 2.6x -> 1.0x leaves the cluster TRAPPED in meltdown!
+ * Cascade Reactor (GCP Edition) — Real-Time Google Cloud Traffic Pumping,
+ * Transient Autoscaling (Cloud Run Cold-Starts, GKE HPA Lag, Compute MIG Boot),
+ * Cross-Region Fiber RTT, Cloud Armor DDoS Scrubbing & Retry Hysteresis Solver
  */
 
-import { NODE_KINDS } from './constants.js';
-
-export function createReactorSimulation(topology) {
-  const nodes = topology.nodes.map((n) => {
-    const kind = NODE_KINDS[n.kind] || NODE_KINDS.SERVICE;
-    const replicas = n.replicas ?? kind.defaultReplicas;
-    const baseLatencyMs = n.baseLatencyMs ?? kind.baseLatencyMs;
-    const maxConcurrency = replicas * (n.concurrencyPerReplica ?? kind.concurrencyPerReplica);
-    // Little's Law peak throughput RPS = concurrency / (baseLatencySec)
-    const nominalCapacityRps = (maxConcurrency / Math.max(0.5, baseLatencyMs)) * 1000 * 0.16;
-    const maxQueueDepth = Math.max(120, Math.round(nominalCapacityRps * 1.35));
-
-    return {
-      id: n.id,
-      name: n.name,
-      kind: kind.id,
-      kindMeta: kind,
-      tier: n.tier ?? 0,
-      lane: n.lane ?? 0,
-      replicas,
-      baseReplicas: replicas,
-      baseLatencyMs,
-      nominalCapacityRps,
-      maxQueueDepth,
-      hitRate: n.kind === 'CACHE' ? (n.hitRate ?? kind.defaultHitRate ?? 0.86) : 0,
-      baseHitRate: n.kind === 'CACHE' ? (n.hitRate ?? kind.defaultHitRate ?? 0.86) : 0,
-      critical: n.critical !== false,
-      valves: new Set(n.valves || []),
-      // Live dynamic state variables
-      queueDepth: 0,
-      retryBacklogRps: 0,
-      inflowRps: 0,
-      primaryInflowRps: 0,
-      retryInflowRps: 0,
-      goodputRps: 0,
-      shedRps: 0,
-      timeoutRps: 0,
-      utilization: 0,
-      latencyP99Ms: baseLatencyMs,
-      pressureBar: 0.1,
-      breakerOpenFraction: 0,
-      kvCachePct: n.kind === 'GPU_BATCHER' ? 28 : 0,
-      faultSlowdown: 1.0,
-    };
-  });
-
-  const nodeMap = Object.fromEntries(nodes.map((n) => [n.id, n]));
-  const edges = topology.edges
-    .filter((e) => nodeMap[e.from] && nodeMap[e.to])
-    .map((e) => ({
-      from: e.from,
-      to: e.to,
-      weight: e.weight ?? 1.0,
-      critical: e.critical !== false,
-      flowRps: 0,
-      retryFlowRps: 0,
-    }));
-
-  return {
-    id: topology.id || 'custom',
-    name: topology.name || 'Custom Topology',
-    baseIngressRps: topology.baseIngressRps || 2400,
-    loadMultiplier: topology.initialLoadMultiplier ?? 1.0,
-    maxClientRetries: topology.maxClientRetries ?? 3,
-    clientTimeoutMs: topology.clientTimeoutMs ?? 450,
-    cacheFlushTimerSec: 0,
-    shockwaves: [],
-    nodes,
-    nodeMap,
-    edges,
-    // Global telemetry summary
-    telemetry: {
-      externalDemandRps: 2400,
-      effectiveTotalInflowRps: 2400,
-      goodputRps: 2400,
-      goodputPct: 100,
-      endToEndP99Ms: 42,
-      retryAmplification: 1.0,
-      trappedInMetastable: false,
-      activeValvesCount: 0,
-    },
-  };
-}
-
-export function recalcNodeCapacity(node) {
-  const kind = NODE_KINDS[node.kind] || NODE_KINDS.SERVICE;
-  const maxConcurrency = node.replicas * kind.concurrencyPerReplica;
-  node.nominalCapacityRps = (maxConcurrency / Math.max(0.5, node.baseLatencyMs)) * 1000 * 0.16;
-  node.maxQueueDepth = Math.max(120, Math.round(node.nominalCapacityRps * 1.35));
-}
+import { computeGcpLinkMetrics, TRAFFIC_WAVE_MODES } from './constants.js';
+import { GCP_SERVICE_MAP, resolveNodeSkuSpecs } from './gcp-catalog.js';
+import { createArchitectureFromSpec, serializeArchitectureSpec } from './diagram-state.js';
 
 /**
- * Advances the coupled hydrodynamic ODE system by `dtSec` (sub-stepped for unconditional stability).
+ * Advances live Google Cloud architecture physics by `dtSec`.
  */
-export function stepReactorPhysics(sim, dtSec = 1 / 60) {
-  const substeps = Math.max(1, Math.ceil(dtSec / 0.02));
+export function stepGcpPhysics(arch, dtSec = 1 / 60) {
+  const substeps = Math.max(1, Math.ceil(dtSec / 0.025));
   const h = dtSec / substeps;
 
-  for (let step = 0; step < substeps; step++) {
-    _substep(sim, h);
+  for (let s = 0; s < substeps; s++) {
+    arch.simTimeSec += h;
+    _substepGcp(arch, h);
   }
 
-  // Decay visual shockwaves
-  for (let i = sim.shockwaves.length - 1; i >= 0; i--) {
-    sim.shockwaves[i].age += dtSec;
-    if (sim.shockwaves[i].age > sim.shockwaves[i].maxAge) {
-      sim.shockwaves.splice(i, 1);
+  for (let i = arch.shockwaves.length - 1; i >= 0; i--) {
+    arch.shockwaves[i].age += dtSec;
+    if (arch.shockwaves[i].age > arch.shockwaves[i].maxAge) {
+      arch.shockwaves.splice(i, 1);
     }
   }
 
-  return sim.telemetry;
+  return arch.telemetry;
 }
 
-function _substep(sim, h) {
-  // Handle cache stampede recovery ramp if cache was flushed
-  if (sim.cacheFlushTimerSec > 0) {
-    sim.cacheFlushTimerSec = Math.max(0, sim.cacheFlushTimerSec - h);
+function _computeTopologicalOrder(arch) {
+  const nodeMap = Object.fromEntries(arch.nodes.map((n) => [n.id, n]));
+  const inDegree = Object.fromEntries(arch.nodes.map((n) => [n.id, 0]));
+  for (const e of arch.edges) {
+    if (inDegree[e.to] !== undefined) inDegree[e.to]++;
   }
 
-  const externalRps = sim.baseIngressRps * sim.loadMultiplier;
+  // Sources always go first even if someone drew a feedback wire
+  const queue = arch.nodes
+    .filter((n) => {
+      const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+      return inDegree[n.id] === 0 || b === 'SOURCE_CLEAN' || b === 'SOURCE_DDOS';
+    })
+    .map((n) => n.id);
 
-  // Reset per-substep accumulators
-  const incomingPrimary = Object.fromEntries(sim.nodes.map((n) => [n.id, 0]));
-  const incomingRetry = Object.fromEntries(sim.nodes.map((n) => [n.id, 0]));
+  const visited = new Set(queue);
+  const ordered = [];
 
-  // Seed tier-0 ingress nodes with external demand
-  const tier0 = sim.nodes.filter((n) => n.tier === 0);
-  const ingressNodes = tier0.length > 0 ? tier0 : [sim.nodes[0]];
-  const share = 1 / Math.max(1, ingressNodes.length);
-
-  const globalHasJitter = sim.nodes.some((n) => n.valves.has('JITTER_BUDGET'));
-
-  for (const ing of ingressNodes) {
-    incomingPrimary[ing.id] += externalRps * share;
+  while (queue.length > 0) {
+    const id = queue.shift();
+    ordered.push(nodeMap[id]);
+    for (const e of arch.edges) {
+      if (e.from === id && !visited.has(e.to) && nodeMap[e.to]) {
+        inDegree[e.to]--;
+        if (inDegree[e.to] <= 0) {
+          visited.add(e.to);
+          queue.push(e.to);
+        }
+      }
+    }
   }
 
-  // Topological sort by tier so flow propagates cleanly upstream -> downstream
-  const orderedNodes = [...sim.nodes].sort((a, b) => a.tier - b.tier);
+  // Append any remaining nodes inside cycles deterministically by x coordinate
+  const remaining = arch.nodes
+    .filter((n) => !visited.has(n.id))
+    .sort((a, b) => a.x - b.x);
+  return { ordered: [...ordered, ...remaining], nodeMap };
+}
 
-  for (const edge of sim.edges) {
-    edge.flowRps = 0;
-    edge.retryFlowRps = 0;
+function _substepGcp(arch, h) {
+  if (arch.cacheFlushTimerSec > 0) {
+    arch.cacheFlushTimerSec = Math.max(0, arch.cacheFlushTimerSec - h);
   }
 
-  for (const node of orderedNodes) {
-    recalcNodeCapacity(node);
+  if (arch.nodes.length === 0) {
+    arch.telemetry = {
+      cleanDemandRps: 0,
+      ddosDemandRps: 0,
+      blockedDdosRps: 0,
+      effectiveTotalInflowRps: 0,
+      goodputRps: 0,
+      goodputPct: 100,
+      endToEndP99Ms: 0,
+      crossRegionHopCount: 0,
+      retryAmplification: 1.0,
+      trappedInMetastable: false,
+      coldStartNodesCount: 0,
+      activePoliciesCount: 0,
+    };
+    return;
+  }
 
-    // Cache hit-rate physics (drops to 4% during cold cache stampede!)
-    if (node.kind === 'CACHE') {
-      if (sim.cacheFlushTimerSec > 0) {
-        const singleflightShield = node.valves.has('SINGLEFLIGHT') ? 0.78 : 0.05;
-        const warmProgress = 1 - Math.min(1, sim.cacheFlushTimerSec / 4.5);
-        node.hitRate = singleflightShield + (node.baseHitRate - singleflightShield) * warmProgress;
+  const wave = TRAFFIC_WAVE_MODES[arch.waveMode] || TRAFFIC_WAVE_MODES.STEADY;
+  const waveFactor = wave.evalFactor(arch.simTimeSec);
+
+  const { ordered, nodeMap } = _computeTopologicalOrder(arch);
+  const inClean = Object.fromEntries(arch.nodes.map((n) => [n.id, 0]));
+  const inDdos = Object.fromEntries(arch.nodes.map((n) => [n.id, 0]));
+  const inRetry = Object.fromEntries(arch.nodes.map((n) => [n.id, 0]));
+  const upstreamPathLatencyMs = Object.fromEntries(arch.nodes.map((n) => [n.id, 0]));
+
+  for (const e of arch.edges) {
+    e.flowRps = 0;
+    e.ddosFlowRps = 0;
+    e.retryFlowRps = 0;
+    const src = nodeMap[e.from];
+    const dst = nodeMap[e.to];
+    if (src && dst) {
+      const link = computeGcpLinkMetrics(src.region, dst.region);
+      e.oneWayMs = link.oneWayMs;
+      e.isCrossRegion = link.isCrossRegion;
+      e._egressRate = link.egressPerGbUsd;
+    }
+  }
+
+  const globalHasJitter = arch.nodes.some((n) => n.policies.has('JITTER_BUDGET'));
+
+  let totalCleanDemand = 0;
+  let totalDdosDemand = 0;
+  let totalBlockedDdos = 0;
+  let maxSourcePayloadKb = 0;
+
+  const specsByNode = {};
+  for (const n of arch.nodes) {
+    specsByNode[n.id] = resolveNodeSkuSpecs(n);
+  }
+
+  for (const node of ordered) {
+    const svc = GCP_SERVICE_MAP[node.serviceId] || GCP_SERVICE_MAP['cloud-run'];
+    const specs = specsByNode[node.id];
+    const outEdges = arch.edges.filter((e) => e.from === node.id && nodeMap[e.to]);
+
+    // 1. Traffic Generator Source Nodes pump live traffic!
+    if (svc.behavior === 'SOURCE_CLEAN' || svc.behavior === 'SOURCE_DDOS') {
+      const pumped = Math.max(0, node.pumpRps * arch.loadMultiplier * waveFactor);
+      const isAttack = svc.behavior === 'SOURCE_DDOS';
+      if (isAttack) totalDdosDemand += pumped;
+      else {
+        totalCleanDemand += pumped;
+        if (pumped > 0) maxSourcePayloadKb = Math.max(maxSourcePayloadKb, specs.payloadKb);
+      }
+
+      node.cleanInflowRps = isAttack ? 0 : pumped;
+      node.ddosInflowRps = isAttack ? pumped : 0;
+      node.goodputRps = isAttack ? 0 : pumped;
+      node.localLatencyMs = 0;
+      node.utilization = outEdges.length > 0 ? Math.min(1, pumped / 5000) : 0;
+
+      _distributeFlowToEdges(node, outEdges, nodeMap, specsByNode, isAttack ? 0 : pumped, isAttack ? pumped : 0, 0, 0, inClean, inDdos, inRetry, upstreamPathLatencyMs);
+      continue;
+    }
+
+    // 2. If node is inside a Failed GCP Region Outage box, its regional capacity drops to 0!
+    if (node.regionFailed && !specs.isGlobalEffective) {
+      node.cleanInflowRps = inClean[node.id];
+      node.ddosInflowRps = inDdos[node.id];
+      node.retryInflowRps = inRetry[node.id];
+      node.goodputRps = 0;
+      node.timeoutRps = node.cleanInflowRps;
+      node.utilization = 0;
+      node.localLatencyMs = arch.clientTimeoutMs;
+      node.breakerOpenFraction = 1.0;
+      continue;
+    }
+
+    // 3. Cloud Armor / WAF Shield scrubs volumetric DDoS before hitting downstream compute/DB!
+    let cleanArriving = inClean[node.id];
+    let ddosArriving = inDdos[node.id];
+    node.blockedRps = 0;
+
+    if (svc.behavior === 'WAF_SHIELD') {
+      const scrubbed = ddosArriving * specs.ddosScrubRate;
+      node.blockedRps = scrubbed;
+      totalBlockedDdos += scrubbed;
+      ddosArriving -= scrubbed;
+    }
+
+    // 4. Cache Hit-Rate Dynamics (Cloud CDN & Memorystore Redis)
+    if (svc.behavior === 'EDGE_CACHE' || svc.behavior === 'MEM_CACHE') {
+      if (arch.cacheFlushTimerSec > 0 && svc.behavior === 'MEM_CACHE') {
+        const sfFloor = node.policies.has('SINGLEFLIGHT') ? 0.80 : 0.04;
+        const warmFrac = 1 - Math.min(1, arch.cacheFlushTimerSec / 4.5);
+        node.hitRate = sfFloor + (node.baseHitRate - sfFloor) * warmFrac;
       } else {
         node.hitRate = node.baseHitRate;
       }
     }
 
-    // Add internal retry storm recirculation loop into this node!
-    const hasLocalJitter = node.valves.has('JITTER_BUDGET') || globalHasJitter;
-    const retryCapRps = hasLocalJitter
-      ? Math.max(25, incomingPrimary[node.id] * 0.14) // Strict 14% retry budget!
-      : node.nominalCapacityRps * 3.8; // Unguarded exponential retry storm!
+    // 5. Internal Retry Storm Backlog + Singleflight Coalescing
+    const hasJitter = node.policies.has('JITTER_BUDGET') || globalHasJitter;
+    const baseCapNow = Math.max(20, node.currentUnits * specs.capacityPerUnitRps);
+    const retryCap = hasJitter ? Math.max(20, cleanArriving * 0.15) : baseCapNow * 3.6;
+    const localRetries = Math.min(retryCap, node.retryBacklogRps);
+    let retryArriving = inRetry[node.id] + localRetries;
 
-    const activeRetryRps = Math.min(retryCapRps, node.retryBacklogRps);
-    const rawPrimary = incomingPrimary[node.id];
-    const rawRetry = incomingRetry[node.id] + activeRetryRps;
-
-    // Singleflight coalescing compresses duplicate burst spikes!
-    let coalescedPrimary = rawPrimary;
-    let coalescedRetry = rawRetry;
-    if (node.valves.has('SINGLEFLIGHT')) {
-      const burstExcess = Math.max(0, rawPrimary - node.nominalCapacityRps * 0.75);
-      coalescedPrimary = rawPrimary - burstExcess * 0.72;
-      coalescedRetry = rawRetry * 0.18;
+    if (node.policies.has('SINGLEFLIGHT')) {
+      const excessBurst = Math.max(0, cleanArriving - baseCapNow * 0.78);
+      cleanArriving -= excessBurst * 0.72;
+      retryArriving *= 0.16;
     }
 
-    const totalAttempted = coalescedPrimary + coalescedRetry;
-    const qRatio = Math.min(1.5, node.queueDepth / Math.max(1, node.maxQueueDepth));
+    const totalAttemptedRps = cleanArriving + ddosArriving + retryArriving;
 
-    // Contention-degraded throughput (Database lock thrashing / GPU KV-cache VRAM paging!)
-    // When reservoir fills past 52%, worker efficiency collapses nonlinearly unless load-shed!
-    const overloadDepth = Math.max(0, qRatio - 0.48);
+    // 6. Transient GCP Autoscaling Spin-Up & Cloud Run Cold-Start Physics!
+    const targetUtil = 0.70;
+    const rawDesired =
+      totalAttemptedRps <= 1
+        ? node.minUnits
+        : Math.ceil(totalAttemptedRps / Math.max(10, specs.capacityPerUnitRps * targetUtil));
+    node.desiredUnits = Math.max(node.minUnits, Math.min(node.maxUnits, rawDesired));
+
+    const spinTau =
+      node.desiredUnits > node.currentUnits
+        ? Math.max(0.4, svc.autoscaleSpinupSec)
+        : Math.max(4.0, svc.autoscaleSpinupSec * 1.6);
+    node.currentUnits += ((node.desiredUnits - node.currentUnits) / spinTau) * h * 2.4;
+    node.currentUnits = Math.max(node.minUnits, Math.min(node.maxUnits, node.currentUnits));
+
+    // Serverless Cold-Start spike when scaling up from minUnits === 0!
+    if (specs.coldStartPenaltyMs > 0 && node.minUnits === 0 && node.desiredUnits > node.currentUnits + 0.35) {
+      const deficitFrac = Math.min(1, (node.desiredUnits - node.currentUnits) / Math.max(1, node.desiredUnits));
+      const targetColdMs = specs.coldStartPenaltyMs * deficitFrac;
+      node.coldStartActiveMs += (targetColdMs - node.coldStartActiveMs) * Math.min(1, h * 6);
+    } else {
+      node.coldStartActiveMs *= Math.max(0, 1 - h * 3.5);
+      if (node.coldStartActiveMs < 1) node.coldStartActiveMs = 0;
+    }
+
+    const activeUnitsForCap = Math.max(0.35, node.currentUnits);
+    const nominalCapRps = activeUnitsForCap * specs.capacityPerUnitRps;
+    const maxQueueDepth =
+      svc.behavior === 'ASYNC_QUEUE'
+        ? Math.max(25000, nominalCapRps * 12)
+        : Math.max(100, nominalCapRps * 1.35);
+
+    const qRatio = Math.min(1.5, node.queueDepth / Math.max(1, maxQueueDepth));
+
+    // 7. Cloud SQL Max-Connections Wall & Lock Contention vs Cloud Spanner Linear Scale
+    let connectionWallPenalty = 1.0;
+    const estConnections = totalAttemptedRps * ((specs.baseLatencyMs * node.faultSlowdown) / 1000) * 14;
+    node.activeConnections = Math.round(estConnections);
+    if (specs.maxConnectionsPerUnit > 0) {
+      const maxConn = activeUnitsForCap * specs.maxConnectionsPerUnit;
+      if (estConnections > maxConn * 0.85) {
+        const connOver = (estConnections - maxConn * 0.85) / Math.max(10, maxConn);
+        connectionWallPenalty = 1 + 4.5 * Math.pow(connOver, 1.8);
+      }
+    }
+
+    const overloadDepth = Math.max(0, qRatio - 0.46);
     const contentionPenalty =
-      1 + 4.8 * Math.pow(overloadDepth, node.kindMeta.contentionExponent * 0.65);
-    const effectiveCapacityRps =
-      node.nominalCapacityRps / (contentionPenalty * Math.max(1, node.faultSlowdown));
+      (1 + 4.4 * Math.pow(overloadDepth, svc.contentionExponent * 0.65)) * connectionWallPenalty;
+    const effectiveCapRps =
+      nominalCapRps / (contentionPenalty * Math.max(1, node.faultSlowdown));
 
-    // CoDel + LIFO Load Shedding valve vents excess traffic cleanly BEFORE queue collapse!
+    // 8. CoDel + LIFO Load Shedding Policy
     let shedRps = 0;
-    let admittedRps = totalAttempted;
-    if (node.valves.has('CODEL_SHED')) {
-      const safeCeiling = effectiveCapacityRps * (qRatio > 0.16 ? 0.93 : 0.98);
-      if (admittedRps > safeCeiling) {
-        shedRps = admittedRps - safeCeiling;
-        admittedRps = safeCeiling;
+    let admittedRps = totalAttemptedRps;
+    if (node.policies.has('CODEL_SHED')) {
+      const ceiling = effectiveCapRps * (qRatio > 0.16 ? 0.93 : 0.98);
+      if (admittedRps > ceiling) {
+        shedRps = admittedRps - ceiling;
+        admittedRps = ceiling;
       }
-      // Actively drain standing bloated queue via CoDel early drop
       if (qRatio > 0.18) {
-        const drainBoost = node.queueDepth * 4.2;
-        node.queueDepth = Math.max(0, node.queueDepth - drainBoost * h);
+        node.queueDepth = Math.max(0, node.queueDepth - node.queueDepth * 4.2 * h);
       }
     }
 
-    // Async Event Queue (Kafka) acts as an elastic shock absorber with high reservoir ceiling
-    const serviceDrainRps = Math.min(
-      effectiveCapacityRps,
-      admittedRps + node.queueDepth / Math.max(h, 0.02)
-    );
-
-    // Timeout flow when queue waiting time exceeds client timeout
+    const drainRps = Math.min(effectiveCapRps, admittedRps + node.queueDepth / Math.max(h, 0.02));
     const queueWaitMs =
-      (node.queueDepth / Math.max(20, effectiveCapacityRps)) * 1000 +
-      node.baseLatencyMs * node.faultSlowdown * (1 + overloadDepth * 3.5);
+      svc.behavior === 'ASYNC_QUEUE'
+        ? specs.baseLatencyMs
+        : (node.queueDepth / Math.max(15, effectiveCapRps)) * 1000 +
+          specs.baseLatencyMs * node.faultSlowdown * (1 + overloadDepth * 3.0) +
+          node.coldStartActiveMs;
 
-    let timeoutFraction = 0;
-    if (queueWaitMs > sim.clientTimeoutMs * 0.65) {
-      timeoutFraction = Math.min(
-        0.92,
-        ((queueWaitMs - sim.clientTimeoutMs * 0.65) / Math.max(80, sim.clientTimeoutMs)) * 0.95
+    let timeoutFrac = 0;
+    if (svc.behavior !== 'ASYNC_QUEUE' && queueWaitMs > arch.clientTimeoutMs * 0.65) {
+      timeoutFrac = Math.min(
+        0.93,
+        ((queueWaitMs - arch.clientTimeoutMs * 0.65) / Math.max(80, arch.clientTimeoutMs)) * 0.95
       );
     }
-    if (qRatio >= 0.98 && !node.valves.has('CODEL_SHED')) {
-      timeoutFraction = Math.max(timeoutFraction, 0.78);
+    if (svc.behavior !== 'ASYNC_QUEUE' && qRatio >= 0.98 && !node.policies.has('CODEL_SHED')) {
+      timeoutFrac = Math.max(timeoutFrac, 0.78);
     }
 
     const timeoutRps =
-      (node.kind === 'QUEUE' ? 0.05 : 1.0) *
-      timeoutFraction *
-      (admittedRps * 0.65 + (node.queueDepth / Math.max(0.25, sim.clientTimeoutMs / 1000)) * 0.35);
+      svc.behavior === 'ASYNC_QUEUE'
+        ? 0
+        : timeoutFrac *
+          (admittedRps * 0.65 + (node.queueDepth / Math.max(0.25, arch.clientTimeoutMs / 1000)) * 0.35);
 
-    // Integrate queue reservoir depth dQ/dt
-    const dQ = admittedRps - serviceDrainRps - timeoutRps * 0.55;
-    node.queueDepth = Math.max(0, Math.min(node.maxQueueDepth * 1.25, node.queueDepth + dQ * h));
+    const dQ = admittedRps - drainRps - timeoutRps * 0.55;
+    node.queueDepth = Math.max(0, Math.min(maxQueueDepth * 1.25, node.queueDepth + dQ * h));
 
-    // Goodput = completed work that didn't already expire client timeout!
-    const timelyCompletionRatio = Math.max(0.04, 1 - timeoutFraction * 0.92);
-    const goodputRps = serviceDrainRps * timelyCompletionRatio;
+    const cleanShare = totalAttemptedRps > 0 ? cleanArriving / totalAttemptedRps : 1;
+    const timelyFrac = Math.max(0.04, 1 - timeoutFrac * 0.92);
+    const nodeCleanGoodput = drainRps * cleanShare * timelyFrac;
 
-    // Update Metastable Retry Storm Backlog!
-    // Each timed-out request triggers client retries unless damped by Circuit Breaker or Jitter Budget!
-    const breakerDamping = node.valves.has('CIRCUIT_BREAKER') ? 0.08 : 1.0;
-    const jitterDecay = hasLocalJitter ? 5.2 : 1.35;
-    const retrySpawn =
-      timeoutRps * Math.max(0, sim.maxClientRetries) * 0.85 * breakerDamping;
-    const dRetry = retrySpawn - node.retryBacklogRps * jitterDecay;
+    // 9. Metastable Retry Storm Feedback Integration
+    const breakerDamp = node.policies.has('CIRCUIT_BREAKER') ? 0.08 : 1.0;
+    const jitterDecay = hasJitter ? 5.2 : 1.32;
+    const retrySpawn = timeoutRps * cleanShare * Math.max(0, arch.maxClientRetries) * 0.86 * breakerDamp;
     node.retryBacklogRps = Math.max(
       0,
-      Math.min(node.nominalCapacityRps * 4.5, node.retryBacklogRps + dRetry * h)
+      Math.min(
+        specs.capacityPerUnitRps * node.maxUnits * 4.2,
+        node.retryBacklogRps + (retrySpawn - node.retryBacklogRps * jitterDecay) * h
+      )
     );
 
-    if (node.valves.has('CIRCUIT_BREAKER')) {
-      const targetOpen = timeoutFraction > 0.22 || node.faultSlowdown > 2.2 ? 0.85 : 0;
-      node.breakerOpenFraction += (targetOpen - node.breakerOpenFraction) * Math.min(1, h * 5);
+    if (node.policies.has('CIRCUIT_BREAKER')) {
+      const tripTarget = timeoutFrac > 0.22 || node.faultSlowdown > 2.2 ? 0.88 : 0;
+      node.breakerOpenFraction += (tripTarget - node.breakerOpenFraction) * Math.min(1, h * 5);
     } else {
       node.breakerOpenFraction = 0;
     }
 
-    node.inflowRps = totalAttempted;
-    node.primaryInflowRps = coalescedPrimary;
-    node.retryInflowRps = coalescedRetry;
-    node.goodputRps = goodputRps;
+    node.cleanInflowRps = cleanArriving;
+    node.ddosInflowRps = ddosArriving;
+    node.retryInflowRps = retryArriving;
+    node.goodputRps = nodeCleanGoodput;
     node.shedRps = shedRps;
     node.timeoutRps = timeoutRps;
-    node.utilization = Math.min(1.4, totalAttempted / Math.max(1, effectiveCapacityRps));
-    node.latencyP99Ms = Math.min(9999, queueWaitMs * (1 + 0.35 * node.utilization));
-    node.pressureBar = Math.min(
-      10.0,
-      0.4 + (node.queueDepth / Math.max(1, node.maxQueueDepth)) * 6.5 + node.utilization * 1.8
-    );
+    node.utilization = Math.min(1.5, totalAttemptedRps / Math.max(1, effectiveCapRps));
+    node.localLatencyMs = Math.min(9999, queueWaitMs * (1 + 0.28 * Math.min(1.3, node.utilization)));
 
-    if (node.kind === 'GPU_BATCHER') {
+    if (svc.behavior === 'AI_ACCELERATOR') {
+      const ctxBoost = node.config?.contextWindow === '128k' ? 28 : node.config?.contextWindow === '32k' ? 14 : 0;
       node.kvCachePct = Math.min(
         100,
-        Math.round(18 + (node.queueDepth / Math.max(1, node.maxQueueDepth)) * 72 + node.utilization * 18)
+        Math.round(16 + ctxBoost + qRatio * 55 + Math.min(1.2, node.utilization) * 20)
       );
     }
 
-    // Propagate flow downstream along outgoing edges
-    const outEdges = sim.edges.filter((e) => e.from === node.id);
+    // 10. Forward remaining (cache-miss / post-queue) traffic along outgoing wires!
     if (outEdges.length > 0) {
-      // Cache absorbs hitRate fraction; only cache misses (1 - hitRate) slam downstream DB!
-      const passThroughRatio = node.kind === 'CACHE' ? Math.max(0.02, 1 - node.hitRate) : 1.0;
-      const forwardedPrimary =
-        (node.kind === 'QUEUE' ? serviceDrainRps : Math.min(admittedRps, effectiveCapacityRps * 1.45)) *
-        passThroughRatio;
-      const forwardedRetry =
-        (node.kind === 'QUEUE' ? 0 : coalescedRetry * 0.72) * passThroughRatio;
+      const passThrough =
+        svc.behavior === 'EDGE_CACHE' || svc.behavior === 'MEM_CACHE'
+          ? Math.max(0.02, 1 - node.hitRate)
+          : 1.0;
+      const fwdClean =
+        (svc.behavior === 'ASYNC_QUEUE'
+          ? drainRps * cleanShare
+          : Math.min(cleanArriving, effectiveCapRps * 1.45)) * passThrough;
+      const fwdDdos =
+        (svc.behavior === 'ASYNC_QUEUE' ? 0 : Math.min(ddosArriving, effectiveCapRps)) * passThrough;
+      const fwdRetry =
+        (svc.behavior === 'ASYNC_QUEUE' ? 0 : retryArriving * 0.72) * passThrough;
 
-      for (const edge of outEdges) {
-        const dst = sim.nodeMap[edge.to];
-        const dstBreakerBlock =
-          dst && dst.valves.has('CIRCUIT_BREAKER') ? 1 - dst.breakerOpenFraction * 0.88 : 1.0;
-        const pFlow = forwardedPrimary * edge.weight * dstBreakerBlock;
-        const rFlow = forwardedRetry * edge.weight * dstBreakerBlock;
-        edge.flowRps = pFlow + rFlow;
-        edge.retryFlowRps = rFlow;
-        incomingPrimary[edge.to] += pFlow;
-        incomingRetry[edge.to] += rFlow;
+      const cumulativeLat = upstreamPathLatencyMs[node.id] + node.localLatencyMs * passThrough;
+      _distributeFlowToEdges(
+        node,
+        outEdges,
+        nodeMap,
+        specsByNode,
+        fwdClean,
+        fwdDdos,
+        fwdRetry,
+        cumulativeLat,
+        inClean,
+        inDdos,
+        inRetry,
+        upstreamPathLatencyMs
+      );
+    }
+  }
+
+  // Global End-to-End Architecture Rollup & Plain-English Bottleneck Diagnosis
+  let bottleneckSurvival = 1.0;
+  let maxLeafLatencyMs = 0;
+  let totalInflowAll = 0;
+  let totalRetryAll = 0;
+  let coldStartNodes = 0;
+  let policiesCount = 0;
+  let worstNode = null;
+  let worstUtil = 0;
+
+  const hasConnectedBackend = arch.edges.length > 0;
+
+  for (const n of arch.nodes) {
+    const svc = GCP_SERVICE_MAP[n.serviceId];
+    policiesCount += n.policies.size;
+    if (n.coldStartActiveMs > 25) coldStartNodes++;
+    if (svc?.behavior === 'SOURCE_CLEAN' || svc?.behavior === 'SOURCE_DDOS') continue;
+
+    const nodeTotalIn = n.cleanInflowRps + n.ddosInflowRps + n.retryInflowRps;
+    totalInflowAll += nodeTotalIn;
+    totalRetryAll += n.retryInflowRps;
+
+    if (n.utilization > worstUtil && nodeTotalIn > 4) {
+      worstUtil = n.utilization;
+      worstNode = n;
+    }
+
+    if (n.cleanInflowRps > 4) {
+      if (n.critical) {
+        const survival = Math.min(1, n.goodputRps / Math.max(1, n.cleanInflowRps));
+        bottleneckSurvival = Math.min(bottleneckSurvival, survival);
+        const totalPathP99 = upstreamPathLatencyMs[n.id] + n.localLatencyMs;
+        if (totalPathP99 > maxLeafLatencyMs) maxLeafLatencyMs = totalPathP99;
+      } else if (!n.policies.has('CIRCUIT_BREAKER') && n.timeoutRps > 25) {
+        const drag = Math.max(0.22, 1 - (n.timeoutRps / Math.max(50, nodeTotalIn)) * 0.85);
+        bottleneckSurvival = Math.min(bottleneckSurvival, drag);
+        maxLeafLatencyMs = Math.max(maxLeafLatencyMs, upstreamPathLatencyMs[n.id] + n.localLatencyMs);
       }
     }
   }
 
-  // Compute End-to-End Cluster Goodput, P99 Latency, Retry Amplification & Metastable Trap Status
-  const criticalNodes = sim.nodes.filter((n) => n.critical);
-  let bottleneckSurvival = 1.0;
-  let criticalP99Sum = 0;
-  let totalInflowAll = 0;
-  let totalRetryAll = 0;
-  let valvesTotal = 0;
+  const activeBackendReceivers = arch.nodes.filter((n) => {
+    const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+    return b !== 'SOURCE_CLEAN' && b !== 'SOURCE_DDOS' && n.goodputRps > 1;
+  });
+  if (totalCleanDemand > 10 && hasConnectedBackend && activeBackendReceivers.length === 0) {
+    bottleneckSurvival = 0;
+    maxLeafLatencyMs = arch.clientTimeoutMs * 2;
+  }
 
-  for (const n of sim.nodes) {
-    totalInflowAll += n.inflowRps;
-    totalRetryAll += n.retryInflowRps;
-    valvesTotal += n.valves.size;
+  const effectivePayloadKb = maxSourcePayloadKb > 0 ? maxSourcePayloadKb : 18;
+  let crossRegionHops = 0;
+  for (const e of arch.edges) {
+    if (e.isCrossRegion && e.flowRps > 5) crossRegionHops++;
+    const srcSpecs = specsByNode[e.from];
+    const avgKb = srcSpecs?.payloadKb && srcSpecs.payloadKb !== 18 ? srcSpecs.payloadKb : effectivePayloadKb;
+    const gbPerMonth = (e.flowRps * avgKb * 2_592_000 * 0.30) / (1024 * 1024);
+    e.egressUsdPerMonth = e.isCrossRegion ? gbPerMonth * (e._egressRate || 0.02) : 0;
+  }
 
-    if (n.critical && n.inflowRps > 5) {
-      const nodeSuccess = Math.min(1, n.goodputRps / Math.max(1, n.primaryInflowRps));
-      bottleneckSurvival = Math.min(bottleneckSurvival, nodeSuccess);
-      // Cache reduces downstream probability weight
-      const pathWeight = n.tier >= 2 && sim.nodes.some((c) => c.kind === 'CACHE') ? 0.35 : 0.85;
-      criticalP99Sum += n.latencyP99Ms * pathWeight;
-    } else if (!n.critical && !n.valves.has('CIRCUIT_BREAKER') && n.timeoutRps > 40) {
-      // Unisolated non-critical fan-out dependency drags parent thread pool!
-      const drag = Math.max(0.25, 1 - (n.timeoutRps / Math.max(100, n.inflowRps)) * 0.85);
-      bottleneckSurvival = Math.min(bottleneckSurvival, drag);
-      criticalP99Sum += n.latencyP99Ms * 0.75;
+  const goodputPct =
+    totalCleanDemand <= 0 || !hasConnectedBackend
+      ? 100
+      : Math.max(0, Math.min(100, bottleneckSurvival * 100));
+  const goodputRps = (totalCleanDemand * goodputPct) / 100;
+  const retryAmp =
+    totalInflowAll > 10
+      ? 1 + totalRetryAll / Math.max(50, totalInflowAll - totalRetryAll)
+      : 1.0;
+
+  const trapped =
+    arch.loadMultiplier <= 1.28 &&
+    totalCleanDemand > 50 &&
+    goodputPct < 68 &&
+    totalRetryAll > totalCleanDemand * 0.22;
+
+  let bottleneckSummary = 'Drop End Users and connect GCP services to simulate live traffic.';
+  let bottleneckSeverity = 'info';
+  if (arch.nodes.length > 0 && totalCleanDemand > 0) {
+    if (totalDdosDemand > 500 && totalBlockedDdos < totalDdosDemand * 0.8) {
+      bottleneckSeverity = 'critical';
+      bottleneckSummary = `Unshielded DDoS (${Math.round(totalDdosDemand).toLocaleString()} RPS) — Drag Cloud Armor onto the ingress wire.`;
+    } else if (trapped && worstNode) {
+      bottleneckSeverity = 'critical';
+      bottleneckSummary = `Retry-Storm Lockup on ${worstNode.label} — Select it to upgrade instance tier or click Auto-Fix.`;
+    } else if (worstNode && worstUtil > 0.96) {
+      bottleneckSeverity = 'warning';
+      const wSpec = specsByNode[worstNode.id];
+      bottleneckSummary = `Bottleneck: ${worstNode.label} (${wSpec.shortSpec}) at ${Math.round(worstUtil * 100)}% load — Upgrade SKU or scale max units.`;
+    } else if (coldStartNodes > 0) {
+      bottleneckSeverity = 'warning';
+      bottleneckSummary = `Serverless cold-start spike detected — Select Cloud Run/Functions and set Min Instances ≥ 2.`;
+    } else {
+      bottleneckSeverity = 'healthy';
+      bottleneckSummary = `Architecture healthy · ${Math.round(goodputRps).toLocaleString()} RPS served at ${Math.min(9999, Math.round(maxLeafLatencyMs))} ms P99.`;
     }
   }
 
-  const goodputPct = Math.max(0, Math.min(100, bottleneckSurvival * 100));
-  const goodputRps = (externalRps * goodputPct) / 100;
-  const retryAmp =
-    externalRps > 1 ? 1 + totalRetryAll / Math.max(100, totalInflowAll - totalRetryAll) : 1.0;
-
-  // Metastable trap detection: external load <= 1.25x nominal capacity, yet retry backlog keeps goodput < 68%!
-  const trapped = sim.loadMultiplier <= 1.28 && goodputPct < 68 && totalRetryAll > externalRps * 0.25;
-
-  sim.telemetry = {
-    externalDemandRps: Math.round(externalRps),
+  arch.telemetry = {
+    cleanDemandRps: Math.round(totalCleanDemand),
+    ddosDemandRps: Math.round(totalDdosDemand),
+    blockedDdosRps: Math.round(totalBlockedDdos),
     effectiveTotalInflowRps: Math.round(totalInflowAll),
     goodputRps: Math.round(goodputRps),
     goodputPct,
-    endToEndP99Ms: Math.min(9999, Math.round(criticalP99Sum)),
+    endToEndP99Ms: Math.min(9999, Math.round(maxLeafLatencyMs)),
+    crossRegionHopCount: crossRegionHops,
     retryAmplification: Number(retryAmp.toFixed(2)),
     trappedInMetastable: trapped,
-    activeValvesCount: valvesTotal,
+    coldStartNodesCount: coldStartNodes,
+    activePoliciesCount: policiesCount,
+    bottleneckNodeId: worstNode && worstUtil > 0.85 ? worstNode.id : null,
+    bottleneckSeverity,
+    bottleneckSummary,
   };
 }
 
-/**
- * Triggers a live Cache Stampede (Water-Hammer shockwave across the reactor!).
- */
-export function triggerCacheStampede(sim) {
-  sim.cacheFlushTimerSec = 4.5;
-  for (const n of sim.nodes) {
-    if (n.kind === 'CACHE') {
+function _distributeFlowToEdges(
+  srcNode,
+  outEdges,
+  nodeMap,
+  specsByNode,
+  cleanRps,
+  ddosRps,
+  retryRps,
+  basePathLatMs,
+  inClean,
+  inDdos,
+  inRetry,
+  upstreamPathLatencyMs
+) {
+  if (outEdges.length === 0) return;
+  const srcSvc = GCP_SERVICE_MAP[srcNode.serviceId];
+  const isLoadBalancer =
+    srcSvc?.behavior === 'EDGE_LB' ||
+    srcSvc?.behavior === 'SOURCE_CLEAN' ||
+    srcSvc?.behavior === 'SOURCE_DDOS' ||
+    srcSvc?.behavior === 'EDGE_CACHE' ||
+    srcSvc?.behavior === 'WAF_SHIELD';
+
+  const byCategory = {};
+  for (const e of outEdges) {
+    const dst = nodeMap[e.to];
+    const cat = GCP_SERVICE_MAP[dst.serviceId]?.category || 'compute';
+    if (!byCategory[cat]) byCategory[cat] = [];
+    byCategory[cat].push(e);
+  }
+
+  for (const groupEdges of Object.values(byCategory)) {
+    const healthyEdges = groupEdges.filter((e) => {
+      const dst = nodeMap[e.to];
+      const dstGlobal = specsByNode[dst.id]?.isGlobalEffective;
+      if (dst.regionFailed && !dstGlobal) return false;
+      return true;
+    });
+
+    const activeGroup = isLoadBalancer && healthyEdges.length > 0 ? healthyEdges : groupEdges;
+    const weightSum =
+      groupEdges.length > 1
+        ? activeGroup.reduce((s, e) => s + Math.max(0.05, e.weight), 0)
+        : 1;
+
+    for (const e of activeGroup) {
+      const dst = nodeMap[e.to];
+      const breakerPass = dst.policies.has('CIRCUIT_BREAKER')
+        ? 1 - dst.breakerOpenFraction * 0.88
+        : 1.0;
+      const share =
+        groupEdges.length > 1 ? Math.max(0.05, e.weight) / Math.max(0.05, weightSum) : e.weight;
+
+      const cFlow = cleanRps * share * breakerPass;
+      const dFlow = ddosRps * share * breakerPass;
+      const rFlow = retryRps * share * breakerPass;
+
+      e.flowRps = cFlow + dFlow + rFlow;
+      e.ddosFlowRps = dFlow;
+      e.retryFlowRps = rFlow;
+
+      inClean[dst.id] += cFlow;
+      inDdos[dst.id] += dFlow;
+      inRetry[dst.id] += rFlow;
+
+      // Add round-trip wire latency contribution (2 × oneWayMs for sync request/response)
+      const hopRtt = GCP_SERVICE_MAP[dst.serviceId]?.behavior === 'ASYNC_QUEUE' ? e.oneWayMs : e.oneWayMs * 2;
+      upstreamPathLatencyMs[dst.id] = Math.max(
+        upstreamPathLatencyMs[dst.id],
+        basePathLatMs + hopRtt
+      );
+    }
+  }
+}
+
+export function triggerGcpCacheStampede(arch) {
+  arch.cacheFlushTimerSec = 4.5;
+  for (const n of arch.nodes) {
+    const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+    if (b === 'MEM_CACHE' || b === 'EDGE_CACHE') {
       n.hitRate = 0.04;
-      sim.shockwaves.push({ nodeId: n.id, age: 0, maxAge: 1.8, color: '#f59e0b' });
+      arch.shockwaves.push({ x: n.x, y: n.y, age: 0, maxAge: 1.6, color: '#f59e0b' });
     }
   }
 }
 
 /**
- * Injects or clears a downstream latency/lock fault (e.g., 6× DB lock or slow 3rd-party webhook).
+ * Computes the Cusp-Catastrophe Bifurcation & Retry Hysteresis Manifold
+ * across traffic multiplier 0.4x -> 3.0x -> 0.4x on an isolated clone of the current GCP diagram!
  */
-export function toggleDownstreamFault(sim, targetNodeId = null) {
-  const target =
-    (targetNodeId && sim.nodeMap[targetNodeId]) ||
-    sim.nodes.find((n) => !n.critical) ||
-    sim.nodes.find((n) => n.kind === 'DATABASE' || n.kind === 'GPU_BATCHER') ||
-    sim.nodes[sim.nodes.length - 1];
-  if (!target) return null;
-
-  target.faultSlowdown = target.faultSlowdown > 1.5 ? 1.0 : 5.5;
-  sim.shockwaves.push({
-    nodeId: target.id,
-    age: 0,
-    maxAge: 1.9,
-    color: target.faultSlowdown > 1.5 ? '#f43f5e' : '#10b981',
-  });
-  return target;
-}
-
-/**
- * Computes the Upward Sweep vs Downward Sweep Bifurcation Hysteresis Manifold
- * (loadMultiplier 0.4x -> 3.2x -> 0.4x) on a cloned sandbox copy of the topology
- * so the Phase-Space Scope displays the exact Cusp-Catastrophe Hysteresis Loop!
- */
-export function computeHysteresisManifold(simSnapshotConfig) {
-  const cloneSim = createReactorSimulation(simSnapshotConfig);
-  for (const srcNode of simSnapshotConfig.nodes) {
-    const dst = cloneSim.nodeMap[srcNode.id];
-    if (dst) {
-      dst.replicas = srcNode.replicas;
-      dst.valves = new Set(srcNode.valves || []);
-      dst.faultSlowdown = srcNode.faultSlowdown || 1.0;
-    }
+export function computeGcpHysteresisManifold(arch) {
+  if (arch.nodes.length === 0 || arch.edges.length === 0) {
+    const flat = [0.4, 1.0, 1.6, 2.2, 3.0].map((load) => ({ load, goodputPct: 100 }));
+    return { upCurve: flat, downCurve: flat, maxHysteresisGapPct: 0 };
   }
+
+  const spec = serializeArchitectureSpec(arch);
+  spec.waveMode = 'STEADY';
+  const sandbox = createArchitectureFromSpec(spec);
 
   const loads = [];
-  for (let m = 0.4; m <= 3.201; m += 0.2) loads.push(Number(m.toFixed(2)));
+  for (let m = 0.4; m <= 3.01; m += 0.2) loads.push(Number(m.toFixed(2)));
 
   const upCurve = [];
   for (const m of loads) {
-    cloneSim.loadMultiplier = m;
-    for (let k = 0; k < 42; k++) _substep(cloneSim, 0.05);
-    upCurve.push({ load: m, goodputPct: cloneSim.telemetry.goodputPct });
+    sandbox.loadMultiplier = m;
+    for (let k = 0; k < 36; k++) _substepGcp(sandbox, 0.06);
+    upCurve.push({ load: m, goodputPct: sandbox.telemetry.goodputPct });
   }
 
   const downCurve = [];
   for (let i = loads.length - 1; i >= 0; i--) {
     const m = loads[i];
-    cloneSim.loadMultiplier = m;
-    for (let k = 0; k < 42; k++) _substep(cloneSim, 0.05);
-    downCurve.push({ load: m, goodputPct: cloneSim.telemetry.goodputPct });
+    sandbox.loadMultiplier = m;
+    for (let k = 0; k < 36; k++) _substepGcp(sandbox, 0.06);
+    downCurve.push({ load: m, goodputPct: sandbox.telemetry.goodputPct });
   }
   downCurve.reverse();
 
-  // Compute maximum hysteresis gap (difference between upward healthy branch & downward trapped branch)
-  let maxHysteresisGapPct = 0;
+  let maxGap = 0;
   for (let i = 0; i < loads.length; i++) {
-    maxHysteresisGapPct = Math.max(
-      maxHysteresisGapPct,
-      upCurve[i].goodputPct - downCurve[i].goodputPct
-    );
+    maxGap = Math.max(maxGap, upCurve[i].goodputPct - downCurve[i].goodputPct);
   }
 
   return {
     upCurve,
     downCurve,
-    maxHysteresisGapPct,
-  };
-}
-
-export function serializeSimConfig(sim) {
-  return {
-    id: sim.id,
-    name: sim.name,
-    baseIngressRps: sim.baseIngressRps,
-    initialLoadMultiplier: sim.loadMultiplier,
-    maxClientRetries: sim.maxClientRetries,
-    clientTimeoutMs: sim.clientTimeoutMs,
-    nodes: sim.nodes.map((n) => ({
-      id: n.id,
-      name: n.name,
-      kind: n.kind,
-      tier: n.tier,
-      lane: n.lane,
-      replicas: n.replicas,
-      baseLatencyMs: n.baseLatencyMs,
-      hitRate: n.baseHitRate,
-      critical: n.critical,
-      faultSlowdown: n.faultSlowdown,
-      valves: Array.from(n.valves),
-    })),
-    edges: sim.edges.map((e) => ({
-      from: e.from,
-      to: e.to,
-      weight: e.weight,
-      critical: e.critical,
-    })),
+    maxHysteresisGapPct: maxGap,
   };
 }

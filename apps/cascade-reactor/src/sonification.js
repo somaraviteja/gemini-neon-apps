@@ -1,12 +1,8 @@
 /**
- * Cascade Reactor — Web Audio Hydrodynamic Turbine, Cavitation & Relief-Valve Synth
- * Audibly sonifies production cluster health:
- *   - Smooth 110 Hz harmonic turbine drone when flow is laminar
- *   - Rising pitch & dissonant cavitation crackle during retry storms / queue saturation
- *   - Crisp pneumatic valve click on resilience valve toggle or cache stampede water-hammer
+ * Cascade Reactor (GCP Edition) — Web Audio Live Traffic Flow, Wire Snap & Shield Sonification
  */
 
-export class ReactorAudioSynth {
+export class GcpAudioTelemetry {
   constructor() {
     this.ctx = null;
     this.droneOsc = null;
@@ -18,15 +14,12 @@ export class ReactorAudioSynth {
 
   toggle() {
     this.enabled = !this.enabled;
-    if (this.enabled) {
-      this._startEngine();
-    } else {
-      this._stopEngine();
-    }
+    if (this.enabled) this._start();
+    else this._stop();
     return this.enabled;
   }
 
-  _startEngine() {
+  _start() {
     if (typeof window === 'undefined') return;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -38,7 +31,7 @@ export class ReactorAudioSynth {
       this.droneGain = this.ctx.createGain();
       this.droneOsc.type = 'triangle';
       this.droneOsc.frequency.value = 110;
-      this.droneGain.gain.value = 0.022;
+      this.droneGain.gain.value = 0.018;
       this.droneOsc.connect(this.droneGain);
       this.droneGain.connect(this.ctx.destination);
       this.droneOsc.start();
@@ -54,60 +47,65 @@ export class ReactorAudioSynth {
     }
   }
 
-  _stopEngine() {
-    if (this.droneGain && this.ctx) {
-      this.droneGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05);
-    }
-    if (this.stressGain && this.ctx) {
-      this.stressGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05);
-    }
+  _stop() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (this.droneGain) this.droneGain.gain.setTargetAtTime(0.0001, now, 0.05);
+    if (this.stressGain) this.stressGain.gain.setTargetAtTime(0.0001, now, 0.05);
   }
 
-  updateTelemetry(telemetry) {
+  update(telemetry) {
     if (!this.enabled || !this.ctx || !this.droneOsc) return;
     const now = this.ctx.currentTime;
-    const loadPitch = 98 + Math.min(180, (telemetry.effectiveTotalInflowRps / 3000) * 65);
-    this.droneOsc.frequency.setTargetAtTime(loadPitch, now, 0.08);
-    this.droneGain.gain.setTargetAtTime(0.024, now, 0.08);
-
-    // Dissonant tritone cavitation harmonic when retry amplification > 1.25x or goodput < 85%
-    const stressLevel = Math.max(
-      0,
-      Math.min(1, (100 - telemetry.goodputPct) / 70 + (telemetry.retryAmplification - 1.15) * 0.5)
+    const pitch = 96 + Math.min(170, (telemetry.effectiveTotalInflowRps / 4500) * 62);
+    this.droneOsc.frequency.setTargetAtTime(pitch, now, 0.08);
+    this.droneGain.gain.setTargetAtTime(
+      telemetry.cleanDemandRps > 0 ? 0.02 : 0.003,
+      now,
+      0.08
     );
-    this.stressOsc.frequency.setTargetAtTime(loadPitch * 1.414, now, 0.08);
-    this.stressGain.gain.setTargetAtTime(0.0001 + stressLevel * 0.026, now, 0.08);
+
+    const stress = Math.max(
+      0,
+      Math.min(1, (100 - telemetry.goodputPct) / 70 + (telemetry.retryAmplification - 1.15) * 0.45)
+    );
+    this.stressOsc.frequency.setTargetAtTime(pitch * 1.414, now, 0.08);
+    this.stressGain.gain.setTargetAtTime(0.0001 + stress * 0.024, now, 0.08);
   }
 
-  playWaterHammer() {
+  playSnap(freqA = 660, freqB = 880) {
     if (!this.enabled || !this.ctx) return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(195, now);
-    osc.frequency.exponentialRampToValueAtTime(48, now + 0.34);
-    g.gain.setValueAtTime(0.11, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+    osc.frequency.setValueAtTime(freqA, now);
+    osc.frequency.exponentialRampToValueAtTime(freqB, now + 0.065);
+    g.gain.setValueAtTime(0.045, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
     osc.connect(g);
     g.connect(this.ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.38);
+    osc.stop(now + 0.09);
   }
 
-  playValveClick() {
+  playShock() {
     if (!this.enabled || !this.ctx) return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(740, now);
-    osc.frequency.exponentialRampToValueAtTime(990, now + 0.06);
-    g.gain.setValueAtTime(0.045, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+    osc.frequency.setValueAtTime(210, now);
+    osc.frequency.exponentialRampToValueAtTime(52, now + 0.3);
+    g.gain.setValueAtTime(0.09, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
     osc.connect(g);
     g.connect(this.ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.09);
+    osc.stop(now + 0.34);
+  }
+
+  playSuccess() {
+    this.playSnap(523.25, 1046.5);
   }
 }
