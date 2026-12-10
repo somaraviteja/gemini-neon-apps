@@ -55,6 +55,9 @@
     </div>
 
     <div class="top-actions">
+      <button id="btn-guide-tour" class="g-btn" type="button" title="Open 10-Step Interactive How-To Guide with Pointers">
+        ? Guide
+      </button>
       <button id="btn-import-vision" class="g-btn g-btn--tonal-blue" type="button" title="Upload or Paste a Lucidchart PDF, PNG, JPEG, or SVG Diagram">
         📷 Import
       </button>
@@ -157,7 +160,7 @@
         <div id="active-chaos-list" class="active-chaos-list"></div>
       </div>
 
-      <div class="inspector-card">
+      <div id="live-traffic-card" class="inspector-card">
         <div class="section-eyebrow">Live Traffic Simulation</div>
 
         <div class="field-group">
@@ -324,7 +327,7 @@
       </div>
 
       <!-- SERVICE-SPECIFIC INSTANCE TYPE, TIER & CONSOLE OPTIONS (DYNAMICALLY REBUILT PER SERVICE!) -->
-      <div class="inspector-card">
+      <div id="insp-sku-card" class="inspector-card">
         <div id="insp-specific-title" class="section-eyebrow">Instance &amp; SKU Configuration</div>
 
         <div class="field-group">
@@ -627,6 +630,32 @@
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-top:4px; border-top:1px solid var(--border);">
           <span style="font-size:11.5px; color:var(--text-muted);">Undo history is preserved · <strong>+ Blank</strong> and left GCP palette remain ready for manual edits anytime.</span>
           <button id="btn-apply-vision" class="g-btn g-btn--primary" type="button" disabled>Launch Live Architecture on Canvas →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE 10-STEP HOW-TO GUIDE WITH SPOTLIGHT & DIRECTIONAL POINTERS -->
+  <div id="guide-tour-layer" class="guide-tour-layer" aria-hidden="true" style="display:none;">
+    <div id="guide-spotlight" class="guide-spotlight"></div>
+    <div id="guide-beacon" class="guide-beacon"></div>
+    <div id="guide-popover" class="guide-popover" role="dialog" aria-modal="false" aria-labelledby="guide-step-title">
+      <div id="guide-arrow" class="guide-arrow" data-arrow-side="top"></div>
+      <div class="guide-pop-head">
+        <div class="guide-step-meta">
+          <span id="guide-step-badge" class="guide-step-pill">Step 1 of 10</span>
+          <span id="guide-step-cat" class="guide-cat-lbl">Quick Start</span>
+        </div>
+        <button id="btn-guide-close" class="guide-close-btn" type="button" aria-label="Close How-To Guide" title="Close Guide (Esc)">✕</button>
+      </div>
+      <h3 id="guide-step-title" class="guide-pop-title"></h3>
+      <p id="guide-step-body" class="guide-pop-body"></p>
+      <div id="guide-step-tip" class="guide-pop-tip"></div>
+      <div class="guide-pop-foot">
+        <div id="guide-dots" class="guide-dots" role="tablist" aria-label="Guide Steps"></div>
+        <div class="guide-nav-btns">
+          <button id="btn-guide-prev" class="g-btn g-btn--sm" type="button">← Previous</button>
+          <button id="btn-guide-next" class="g-btn g-btn--sm g-btn--primary" type="button">Next →</button>
         </div>
       </div>
     </div>

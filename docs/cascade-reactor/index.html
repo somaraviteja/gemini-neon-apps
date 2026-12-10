@@ -182,7 +182,7 @@ body {
   font-weight: 600;
   cursor: pointer;
   outline: none;
-  max-width: 132px;
+  max-width: 114px;
 }
 
 .template-select:hover,
@@ -241,14 +241,14 @@ body {
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
 .top-actions .g-btn {
   height: 29px;
-  padding: 0 8px;
-  font-size: 11.5px;
+  padding: 0 7px;
+  font-size: 11px;
 }
 
 .g-btn {
@@ -1537,6 +1537,236 @@ input[type="range"] {
   line-height: 1.32;
 }
 
+/* ============================================================================
+   10-STEP INTERACTIVE HOW-TO GUIDE (SPOTLIGHT CUTOUT & DIRECTIONAL POINTERS)
+   ============================================================================ */
+.guide-tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+}
+
+.guide-spotlight {
+  position: fixed;
+  left: 20px;
+  top: 20px;
+  width: 120px;
+  height: 44px;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 9999px rgba(32, 33, 36, 0.42),
+    0 0 0 2.5px var(--g-blue),
+    0 0 0 6px rgba(26, 115, 232, 0.18);
+  pointer-events: none;
+  transition:
+    left 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.guide-beacon {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--g-blue);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.28);
+  pointer-events: none;
+  animation: guideBeaconPulse 1.6s ease-out infinite;
+  transition:
+    left 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes guideBeaconPulse {
+  0% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.48); }
+  70% { box-shadow: 0 0 0 10px rgba(26, 115, 232, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0); }
+}
+
+.guide-popover {
+  position: fixed;
+  width: 344px;
+  max-width: calc(100vw - 24px);
+  background: #ffffff;
+  border: 1.5px solid #1a73e8;
+  border-radius: 12px;
+  padding: 14px 15px 13px;
+  box-shadow:
+    0 12px 32px rgba(32, 33, 36, 0.22),
+    0 2px 8px rgba(26, 115, 232, 0.14);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition:
+    left 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.guide-arrow {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  background: #ffffff;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.guide-arrow[data-arrow-side="top"] {
+  top: -7.5px;
+  margin-left: -6.5px;
+  border-top: 1.5px solid #1a73e8;
+  border-left: 1.5px solid #1a73e8;
+}
+
+.guide-arrow[data-arrow-side="bottom"] {
+  bottom: -7.5px;
+  margin-left: -6.5px;
+  border-bottom: 1.5px solid #1a73e8;
+  border-right: 1.5px solid #1a73e8;
+}
+
+.guide-arrow[data-arrow-side="left"] {
+  left: -7.5px;
+  margin-top: -6.5px;
+  border-bottom: 1.5px solid #1a73e8;
+  border-left: 1.5px solid #1a73e8;
+}
+
+.guide-arrow[data-arrow-side="right"] {
+  right: -7.5px;
+  margin-top: -6.5px;
+  border-top: 1.5px solid #1a73e8;
+  border-right: 1.5px solid #1a73e8;
+}
+
+.guide-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guide-step-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.guide-step-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--g-blue);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.guide-cat-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.guide-close-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.guide-close-btn:hover {
+  background: var(--g-red-tint);
+  border-color: var(--g-red);
+  color: var(--g-red);
+}
+
+.guide-pop-title {
+  font-size: 13.8px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+
+.guide-pop-body {
+  font-size: 12px;
+  color: var(--text-sub);
+  line-height: 1.46;
+}
+
+.guide-pop-tip {
+  font-size: 11px;
+  color: #174ea6;
+  background: var(--g-blue-tint);
+  border: 1px solid #d2e3fc;
+  border-radius: 6px;
+  padding: 5px 8px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.guide-pop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.guide-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.guide-dot {
+  appearance: none;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: #dadce0;
+  cursor: pointer;
+  transition: width 150ms ease, background 150ms ease;
+}
+
+.guide-dot:hover {
+  background: #8ab4f8;
+}
+
+.guide-dot.active {
+  width: 16px;
+  border-radius: 4px;
+  background: var(--g-blue);
+}
+
+.guide-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 @media (max-width: 1220px) {
   .brand-sub { display: none; }
   .template-select { max-width: 138px; }
@@ -1597,6 +1827,9 @@ input[type="range"] {
     </div>
 
     <div class="top-actions">
+      <button id="btn-guide-tour" class="g-btn" type="button" title="Open 10-Step Interactive How-To Guide with Pointers">
+        ? Guide
+      </button>
       <button id="btn-import-vision" class="g-btn g-btn--tonal-blue" type="button" title="Upload or Paste a Lucidchart PDF, PNG, JPEG, or SVG Diagram">
         📷 Import
       </button>
@@ -1699,7 +1932,7 @@ input[type="range"] {
         <div id="active-chaos-list" class="active-chaos-list"></div>
       </div>
 
-      <div class="inspector-card">
+      <div id="live-traffic-card" class="inspector-card">
         <div class="section-eyebrow">Live Traffic Simulation</div>
 
         <div class="field-group">
@@ -1866,7 +2099,7 @@ input[type="range"] {
       </div>
 
       <!-- SERVICE-SPECIFIC INSTANCE TYPE, TIER & CONSOLE OPTIONS (DYNAMICALLY REBUILT PER SERVICE!) -->
-      <div class="inspector-card">
+      <div id="insp-sku-card" class="inspector-card">
         <div id="insp-specific-title" class="section-eyebrow">Instance &amp; SKU Configuration</div>
 
         <div class="field-group">
@@ -2169,6 +2402,32 @@ input[type="range"] {
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-top:4px; border-top:1px solid var(--border);">
           <span style="font-size:11.5px; color:var(--text-muted);">Undo history is preserved · <strong>+ Blank</strong> and left GCP palette remain ready for manual edits anytime.</span>
           <button id="btn-apply-vision" class="g-btn g-btn--primary" type="button" disabled>Launch Live Architecture on Canvas →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE 10-STEP HOW-TO GUIDE WITH SPOTLIGHT & DIRECTIONAL POINTERS -->
+  <div id="guide-tour-layer" class="guide-tour-layer" aria-hidden="true" style="display:none;">
+    <div id="guide-spotlight" class="guide-spotlight"></div>
+    <div id="guide-beacon" class="guide-beacon"></div>
+    <div id="guide-popover" class="guide-popover" role="dialog" aria-modal="false" aria-labelledby="guide-step-title">
+      <div id="guide-arrow" class="guide-arrow" data-arrow-side="top"></div>
+      <div class="guide-pop-head">
+        <div class="guide-step-meta">
+          <span id="guide-step-badge" class="guide-step-pill">Step 1 of 10</span>
+          <span id="guide-step-cat" class="guide-cat-lbl">Quick Start</span>
+        </div>
+        <button id="btn-guide-close" class="guide-close-btn" type="button" aria-label="Close How-To Guide" title="Close Guide (Esc)">✕</button>
+      </div>
+      <h3 id="guide-step-title" class="guide-pop-title"></h3>
+      <p id="guide-step-body" class="guide-pop-body"></p>
+      <div id="guide-step-tip" class="guide-pop-tip"></div>
+      <div class="guide-pop-foot">
+        <div id="guide-dots" class="guide-dots" role="tablist" aria-label="Guide Steps"></div>
+        <div class="guide-nav-btns">
+          <button id="btn-guide-prev" class="g-btn g-btn--sm" type="button">← Previous</button>
+          <button id="btn-guide-next" class="g-btn g-btn--sm g-btn--primary" type="button">Next →</button>
         </div>
       </div>
     </div>
@@ -14828,6 +15087,269 @@ function importArchitectureJson(jsonText) {
   return createArchitectureFromSpec(parsed);
 }
 
+// ===== guide-tour.js =====
+/**
+ * Cascade Reactor (GCP Edition) — Interactive 10-Step "How to Use" Spotlight & Pointer Tour
+ *
+ * Highlights real UI controls, buttons, sidebars, and configuration cards one by one
+ * (Step 1 of 10 .. Step 10 of 10) with a spotlight cutout, directional pointer arrow,
+ * clickable progress dots, and Previous / Next / Finish controls.
+ */
+
+const GUIDE_TOUR_STEPS = [
+  {
+    step: 1,
+    id: 'templates-blank',
+    categoryTag: 'Quick Start',
+    title: 'Pick from 10 GCP Architectures — or Build From Scratch',
+    body: 'Use the template dropdown or click "⊞ All 10" to launch production Google Cloud blueprints (Cloud Run + SQL, Multi-Region Spanner, Vertex AI RAG, IoT Lakehouse, Zero-Trust IAP), or click "+ Blank" to start on a clean empty canvas.',
+    tip: 'Every template starts pumping live user traffic the instant it loads.',
+    targetSelector: '.template-picker-wrap',
+    preferredSide: 'bottom',
+    uiMode: { paletteMode: 'shapes', selectSampleNode: false },
+  },
+  {
+    step: 2,
+    id: 'lucid-vision-import',
+    categoryTag: 'Diagram Vision I/O',
+    title: 'Upload or Paste a Lucidchart Screenshot, PDF, or SVG',
+    body: 'Click "📷 Import" (or press Ctrl/Cmd+V anywhere) to drop in an existing Lucidchart PNG, JPEG, WebP, Vector PDF, or SVG diagram. It detects GCP regions, service cards, and wires locally in your browser.',
+    tip: 'Inside the modal you can also test 1-click sample PNG & Vector PDF diagrams.',
+    targetSelector: '#btn-import-vision',
+    preferredSide: 'bottom',
+    uiMode: { paletteMode: 'shapes', selectSampleNode: false },
+  },
+  {
+    step: 3,
+    id: 'gcp-shapes-palette',
+    categoryTag: '38 GCP Shapes',
+    title: 'Drag, Hot-Swap & Wire Google Cloud Services',
+    body: 'Drag any of the 38 official Google Cloud icons onto the canvas, or add resizable "+ Region" VPC containers (us-central1, europe-west1). Drop an icon onto an existing node to replace it in place, or drop onto a wire to splice it inline.',
+    tip: 'Drag any side port ● (or Shift+Drag a card) to connect two services with a live wire.',
+    targetSelector: '#shapes-controls',
+    groupSelector: '#left-palette',
+    preferredSide: 'right',
+    uiMode: { paletteMode: 'shapes', selectSampleNode: false },
+  },
+  {
+    step: 4,
+    id: 'live-canvas-failover',
+    categoryTag: 'Live Digital Twin',
+    title: 'Real-Time Traffic Flow & Regional Outage Failover',
+    body: 'Animated packets stream from End Users through Load Balancers, Compute, Cache, and Databases at 60 FPS. Click "⚡ Outage" on any GCP Region VPC box header to simulate a regional blackout and verify live failover.',
+    tip: 'Scroll to zoom, drag empty space to pan, or press Delete to remove any selected node or wire.',
+    targetSelector: '@canvas-center',
+    preferredSide: 'bottom',
+    uiMode: { paletteMode: 'shapes', selectSampleNode: false },
+  },
+  {
+    step: 5,
+    id: 'per-service-sku-inspector',
+    categoryTag: 'Per-Icon SKUs',
+    title: 'Configure Real Machine Types, DB Tiers & HA Modes',
+    body: 'Clicking any icon on the canvas opens its dedicated GCP SKU Inspector here — change Compute Engine machine types (e2-micro → c3-standard-44), switch Cloud SQL from Zonal to Regional HA, add Read Replicas, or toggle PgBouncer & CMEK.',
+    tip: 'Every SKU or instance slider change updates throughput, P99 latency, and $/mo cost immediately.',
+    targetSelector: '#insp-sku-card',
+    preferredSide: 'left',
+    uiMode: { paletteMode: 'shapes', selectSampleNode: true },
+  },
+  {
+    step: 6,
+    id: 'traffic-load-simulation',
+    categoryTag: 'Load & Retries',
+    title: 'Pump Traffic Spikes, Flush Caches & Test Retry Storms',
+    body: 'Deselecting nodes brings back Global Traffic Controls. Drag the Load Multiplier up to 3.4×, trigger a "2.6× Spike", "Flush Cache" to test cold database stampedes, or tune Client Timeout and Retries.',
+    tip: 'Switch Traffic Pattern to Diurnal Sine Wave or Periodic Flash-Sale Bursts for dynamic load.',
+    targetSelector: '#live-traffic-card',
+    preferredSide: 'left',
+    uiMode: { paletteMode: 'shapes', selectSampleNode: false },
+  },
+  {
+    step: 7,
+    id: 'chaos-fault-injection',
+    categoryTag: '24 Chaos Faults',
+    title: 'Inject or Drag GCP-Aware Chaos Faults ("⚡ Chaos")',
+    body: 'Switch the left sidebar to "⚡ Chaos" to access 24 fault-injection scenarios across Network, Compute, Traffic, Data, App, and AI — including DB Crash, Connection Pool Exhaustion, Network Partition, Spot Preemption, and Vertex AI 429.',
+    tip: 'Click "Inject" or drag a chaos card directly onto a specific node or connector wire.',
+    targetSelector: '#chaos-controls',
+    groupSelector: '#left-palette',
+    preferredSide: 'right',
+    uiMode: { paletteMode: 'chaos', selectSampleNode: false },
+  },
+  {
+    step: 8,
+    id: 'six-diagnostic-lenses',
+    categoryTag: '6 Telemetry Lenses',
+    title: 'Switch Canvas Lenses: RPS · Latency · Data · Security · AI · $/mo',
+    body: 'Use the floating bottom toolbar to inspect your architecture through 6 lenses: live RPS, hop Latency, Data bandwidth (MB/s & 30d TB/mo storage), Zero-Trust Security & IAM blast radius, GenAI tok/s & GSU/TPU break-even, or $/mo cost.',
+    tip: 'You can also auto-align the diagram ("Layout") or switch Orthogonal vs. Curved wires.',
+    targetSelector: '#canvas-toolbar',
+    preferredSide: 'top',
+    uiMode: { paletteMode: 'shapes', selectSampleNode: false },
+  },
+  {
+    step: 9,
+    id: 'kpis-bill-security',
+    categoryTag: 'FinOps & Compliance',
+    title: 'Monitor Live SLOs, Itemized GCP Bill & Zero-Trust Compliance',
+    body: 'Watch end-to-end Traffic, SLO Goodput %, P99 Latency, and Monthly Cost react in real time. Click "Cost $/mo ▾" to open the line-by-line SKU bill, or use "🛡 Harden Security" in the right panel for GDPR, PCI-DSS & HIPAA checks.',
+    tip: 'Green SLO (>= 96%) and P99 (< 130 ms) indicate a healthy production architecture.',
+    targetSelector: '.kpi-strip',
+    preferredSide: 'bottom',
+    uiMode: { paletteMode: 'shapes', selectSampleNode: false },
+  },
+  {
+    step: 10,
+    id: 'optimize-labs-terraform',
+    categoryTag: 'Optimize & Ship',
+    title: '1-Click Optimize, 2.5D Isometric View, Labs & Terraform Export',
+    body: 'Click "✦ Optimize" to auto-remediate bottlenecks and active chaos faults, toggle "2.5D" isometric perspective, test yourself in 5 scored "Labs", or click "Terraform" to export production hashicorp/google main.tf, SVG diagrams, and share links.',
+    tip: 'Click "? Guide" in the top bar anytime you want to replay this walkthrough.',
+    targetSelector: '#btn-export',
+    groupSelector: '.top-actions',
+    preferredSide: 'bottom',
+    uiMode: { paletteMode: 'shapes', selectSampleNode: false },
+  },
+];
+
+const GT_PAD = 6;
+const GT_GAP = 14;
+const GT_EDGE_MARGIN = 12;
+
+function _gtClamp(val, min, max) {
+  return Math.max(min, Math.min(max, val));
+}
+
+/**
+ * Pure deterministic layout solver computing spotlight box, popover card coordinates,
+ * and exact directional pointer arrow position so the coachmark never overflows the viewport.
+ */
+function computeGuidePopoverPlacement(
+  targetRect,
+  cardSize = { width: 344, height: 228 },
+  viewport = { width: 1280, height: 800 },
+  preferredSide = 'bottom'
+) {
+  const vw = Math.max(320, Number(viewport.width || 1280));
+  const vh = Math.max(240, Number(viewport.height || 800));
+  const cw = Math.min(vw - GT_EDGE_MARGIN * 2, Math.max(240, Number(cardSize.width || 344)));
+  const ch = Math.max(150, Number(cardSize.height || 228));
+
+  const spotLeft = _gtClamp(Number(targetRect.left || 0) - GT_PAD, 4, vw - 24);
+  const spotTop = _gtClamp(Number(targetRect.top || 0) - GT_PAD, 4, vh - 24);
+  const spotRight = _gtClamp(
+    Number(targetRect.left || 0) + Number(targetRect.width || 80) + GT_PAD,
+    spotLeft + 20,
+    vw - 4
+  );
+  const spotBottom = _gtClamp(
+    Number(targetRect.top || 0) + Number(targetRect.height || 36) + GT_PAD,
+    spotTop + 20,
+    vh - 4
+  );
+
+  const spotlight = {
+    left: Math.round(spotLeft),
+    top: Math.round(spotTop),
+    width: Math.round(spotRight - spotLeft),
+    height: Math.round(spotBottom - spotTop),
+  };
+
+  const cx = spotlight.left + spotlight.width * 0.5;
+  const cy = spotlight.top + spotlight.height * 0.5;
+
+  const room = {
+    bottom: vh - (spotlight.top + spotlight.height) - GT_GAP - GT_EDGE_MARGIN,
+    top: spotlight.top - GT_GAP - GT_EDGE_MARGIN,
+    right: vw - (spotlight.left + spotlight.width) - GT_GAP - GT_EDGE_MARGIN,
+    left: spotlight.left - GT_GAP - GT_EDGE_MARGIN,
+  };
+
+  let side = preferredSide || 'bottom';
+  const fits = (s) => {
+    if (s === 'bottom' || s === 'top') return room[s] >= ch;
+    return room[s] >= cw;
+  };
+
+  if (!fits(side)) {
+    const opposite = { bottom: 'top', top: 'bottom', left: 'right', right: 'left' }[side] || 'bottom';
+    if (fits(opposite)) {
+      side = opposite;
+    } else {
+      const candidates = ['bottom', 'right', 'left', 'top'];
+      candidates.sort((a, b) => {
+        const deficitA = (a === 'bottom' || a === 'top' ? ch : cw) - room[a];
+        const deficitB = (b === 'bottom' || b === 'top' ? ch : cw) - room[b];
+        return deficitA - deficitB;
+      });
+      side = candidates[0];
+    }
+  }
+
+  let cardLeft = 0;
+  let cardTop = 0;
+
+  if (side === 'bottom') {
+    cardLeft = _gtClamp(cx - cw * 0.5, GT_EDGE_MARGIN, vw - cw - GT_EDGE_MARGIN);
+    cardTop = _gtClamp(
+      spotlight.top + spotlight.height + GT_GAP,
+      GT_EDGE_MARGIN,
+      vh - ch - GT_EDGE_MARGIN
+    );
+  } else if (side === 'top') {
+    cardLeft = _gtClamp(cx - cw * 0.5, GT_EDGE_MARGIN, vw - cw - GT_EDGE_MARGIN);
+    cardTop = _gtClamp(spotlight.top - GT_GAP - ch, GT_EDGE_MARGIN, vh - ch - GT_EDGE_MARGIN);
+  } else if (side === 'right') {
+    cardLeft = _gtClamp(
+      spotlight.left + spotlight.width + GT_GAP,
+      GT_EDGE_MARGIN,
+      vw - cw - GT_EDGE_MARGIN
+    );
+    cardTop = _gtClamp(cy - ch * 0.35, GT_EDGE_MARGIN, vh - ch - GT_EDGE_MARGIN);
+  } else {
+    // 'left'
+    cardLeft = _gtClamp(spotlight.left - GT_GAP - cw, GT_EDGE_MARGIN, vw - cw - GT_EDGE_MARGIN);
+    cardTop = _gtClamp(cy - ch * 0.35, GT_EDGE_MARGIN, vh - ch - GT_EDGE_MARGIN);
+  }
+
+  cardLeft = Math.round(cardLeft);
+  cardTop = Math.round(cardTop);
+
+  // Arrow sits on the edge of the popover facing the spotlight target
+  const arrowSide =
+    side === 'bottom' ? 'top' : side === 'top' ? 'bottom' : side === 'right' ? 'left' : 'right';
+  const arrowOffsetPx =
+    arrowSide === 'top' || arrowSide === 'bottom'
+      ? Math.round(_gtClamp(cx - cardLeft, 22, cw - 22))
+      : Math.round(_gtClamp(cy - cardTop, 22, ch - 22));
+
+  // Pulsing pointer beacon anchored on the spotlight border closest to the popover
+  const beaconX =
+    side === 'right'
+      ? spotlight.left + spotlight.width
+      : side === 'left'
+        ? spotlight.left
+        : Math.round(cx);
+  const beaconY =
+    side === 'bottom'
+      ? spotlight.top + spotlight.height
+      : side === 'top'
+        ? spotlight.top
+        : Math.round(cy);
+
+  return {
+    spotlight,
+    side,
+    cardLeft,
+    cardTop,
+    cardWidth: cw,
+    arrowSide,
+    arrowOffsetPx,
+    beaconX,
+    beaconY,
+  };
+}
+
 // ===== renderer.js =====
 /**
  * Cascade Reactor (GCP & Lucidchart Edition) — Clean Google Cloud Marketing & Lucidchart Canvas
@@ -16240,6 +16762,7 @@ function _fmtRpsShort(rps) {
  *  - Live 60-FPS traffic simulation, RPS / Latency / Cost canvas overlays, itemized GCP Bill modal,
  *    SKU-accurate hashicorp/google Terraform generator, and 5 interactive GCP Labs
  */
+
 
 
 
@@ -18326,6 +18849,233 @@ function bootGcpArchitectApp() {
     backdrop.addEventListener('click', (ev) => {
       if (ev.target === backdrop) backdrop.classList.remove('open');
     });
+  });
+
+  // ============================================================================
+  // 7C. 10-STEP INTERACTIVE HOW-TO GUIDE WITH SPOTLIGHT & DIRECTIONAL POINTERS
+  // ============================================================================
+  const guideLayerEl = document.getElementById('guide-tour-layer');
+  const guideSpotlightEl = document.getElementById('guide-spotlight');
+  const guideBeaconEl = document.getElementById('guide-beacon');
+  const guidePopoverEl = document.getElementById('guide-popover');
+  const guideArrowEl = document.getElementById('guide-arrow');
+  const guideDotsEl = document.getElementById('guide-dots');
+  const guidePrevBtn = document.getElementById('btn-guide-prev');
+  const guideNextBtn = document.getElementById('btn-guide-next');
+  const guideTriggerBtn = document.getElementById('btn-guide-tour');
+
+  let guideOpen = false;
+  let guideStepIdx = 0;
+
+  function resolveGuideTargetRect(step) {
+    if (step.targetSelector === '@canvas-center') {
+      const leftPad = 282;
+      const rightPad = 358;
+      const w = Math.max(240, window.innerWidth - leftPad - rightPad);
+      const h = Math.max(180, Math.min(310, window.innerHeight - 455));
+      return { left: leftPad, top: 138, width: w, height: h };
+    }
+
+    const isVisibleEl = (node) =>
+      Boolean(
+        node &&
+          node.getClientRects().length > 0 &&
+          window.getComputedStyle(node).visibility !== 'hidden'
+      );
+
+    const primarySel = step.groupSelector || step.targetSelector;
+    let el = document.querySelector(primarySel);
+    if (!isVisibleEl(el)) {
+      el = document.querySelector(step.targetSelector);
+    }
+    if (!isVisibleEl(el)) {
+      el = document.getElementById('right-inspector') || document.getElementById('topbar');
+    }
+    const r = el.getBoundingClientRect();
+    return {
+      left: r.left,
+      top: r.top,
+      width: Math.max(28, r.width),
+      height: Math.max(24, r.height),
+    };
+  }
+
+  function positionGuideTourElements() {
+    if (!guideOpen) return;
+    const step = GUIDE_TOUR_STEPS[guideStepIdx] || GUIDE_TOUR_STEPS[0];
+    const targetRect = resolveGuideTargetRect(step);
+    const popRect = guidePopoverEl.getBoundingClientRect();
+
+    const layout = computeGuidePopoverPlacement(
+      targetRect,
+      {
+        width: popRect.width || 344,
+        height: popRect.height || 232,
+      },
+      {
+        width: window.innerWidth,
+        height: window.innerHeight,
+      },
+      step.preferredSide
+    );
+
+    guideSpotlightEl.style.left = `${layout.spotlight.left}px`;
+    guideSpotlightEl.style.top = `${layout.spotlight.top}px`;
+    guideSpotlightEl.style.width = `${layout.spotlight.width}px`;
+    guideSpotlightEl.style.height = `${layout.spotlight.height}px`;
+
+    guideBeaconEl.style.left = `${layout.beaconX}px`;
+    guideBeaconEl.style.top = `${layout.beaconY}px`;
+
+    guidePopoverEl.style.left = `${layout.cardLeft}px`;
+    guidePopoverEl.style.top = `${layout.cardTop}px`;
+
+    guideArrowEl.dataset.arrowSide = layout.arrowSide;
+    if (layout.arrowSide === 'top' || layout.arrowSide === 'bottom') {
+      guideArrowEl.style.left = `${layout.arrowOffsetPx}px`;
+      guideArrowEl.style.top = '';
+    } else {
+      guideArrowEl.style.top = `${layout.arrowOffsetPx}px`;
+      guideArrowEl.style.left = '';
+    }
+  }
+
+  function applyGuideStepUiContext(step) {
+    const mode = step.uiMode || {};
+    if (mode.paletteMode) {
+      setPaletteMode(mode.paletteMode);
+    }
+
+    const rightInspEl = document.getElementById('right-inspector');
+    if (mode.selectSampleNode) {
+      const preferredOrder = [
+        'cloud-sql',
+        'compute-engine',
+        'cloud-run',
+        'gke',
+        'cloud-spanner',
+        'alloydb',
+        'vertex-ai',
+      ];
+      let sampleNode = null;
+      for (const sid of preferredOrder) {
+        sampleNode = arch.nodes.find((n) => n.serviceId === sid);
+        if (sampleNode) break;
+      }
+      if (!sampleNode) {
+        sampleNode = arch.nodes.find((n) => {
+          const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+          return b !== 'SOURCE_CLEAN' && b !== 'SOURCE_DDOS';
+        });
+      }
+      if (sampleNode) {
+        selectNode(sampleNode.id);
+      }
+      if (rightInspEl) rightInspEl.scrollTop = 0;
+    } else {
+      if (uiState.selectedNodeId) {
+        selectNode(null);
+      }
+      if (rightInspEl) rightInspEl.scrollTop = 0;
+    }
+  }
+
+  function goToGuideStep(nextIdx) {
+    guideStepIdx = Math.max(0, Math.min(GUIDE_TOUR_STEPS.length - 1, nextIdx));
+    const step = GUIDE_TOUR_STEPS[guideStepIdx];
+
+    applyGuideStepUiContext(step);
+
+    document.getElementById('guide-step-badge').textContent =
+      `Step ${step.step} of ${GUIDE_TOUR_STEPS.length}`;
+    document.getElementById('guide-step-cat').textContent = step.categoryTag;
+    document.getElementById('guide-step-title').textContent = step.title;
+    document.getElementById('guide-step-body').textContent = step.body;
+    document.getElementById('guide-step-tip').textContent = `Tip: ${step.tip}`;
+
+    guidePrevBtn.disabled = guideStepIdx === 0;
+    guidePrevBtn.style.opacity = guideStepIdx === 0 ? '0.45' : '1';
+    guideNextBtn.textContent =
+      guideStepIdx === GUIDE_TOUR_STEPS.length - 1 ? 'Finish ✓' : 'Next →';
+
+    guideDotsEl.innerHTML = '';
+    GUIDE_TOUR_STEPS.forEach((s, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = `guide-dot ${i === guideStepIdx ? 'active' : ''}`;
+      dot.title = `Step ${s.step}: ${s.title}`;
+      dot.setAttribute('aria-label', `Jump to Step ${s.step}`);
+      dot.addEventListener('click', () => {
+        audio.playSnap();
+        goToGuideStep(i);
+      });
+      guideDotsEl.appendChild(dot);
+    });
+
+    positionGuideTourElements();
+  }
+
+  function openGuideTour(startIdx = 0) {
+    document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+    guideOpen = true;
+    guideLayerEl.style.display = 'block';
+    guideLayerEl.setAttribute('aria-hidden', 'false');
+    guideTriggerBtn.classList.add('active');
+    goToGuideStep(startIdx);
+    audio.playSnap();
+  }
+
+  function closeGuideTour() {
+    if (!guideOpen) return;
+    guideOpen = false;
+    guideLayerEl.style.display = 'none';
+    guideLayerEl.setAttribute('aria-hidden', 'true');
+    guideTriggerBtn.classList.remove('active');
+    setPaletteMode('shapes');
+    if (uiState.selectedNodeId) selectNode(null);
+  }
+
+  guideTriggerBtn.addEventListener('click', () => {
+    if (guideOpen) closeGuideTour();
+    else openGuideTour(0);
+  });
+
+  document.getElementById('btn-guide-close').addEventListener('click', closeGuideTour);
+
+  guidePrevBtn.addEventListener('click', () => {
+    if (guideStepIdx > 0) {
+      audio.playSnap();
+      goToGuideStep(guideStepIdx - 1);
+    }
+  });
+
+  guideNextBtn.addEventListener('click', () => {
+    if (guideStepIdx < GUIDE_TOUR_STEPS.length - 1) {
+      audio.playSnap();
+      goToGuideStep(guideStepIdx + 1);
+    } else {
+      audio.playSuccess();
+      closeGuideTour();
+      showToast('Completed 10-Step GCP Live Architect Guide!');
+    }
+  });
+
+  window.addEventListener('keydown', (ev) => {
+    if (!guideOpen) return;
+    if (ev.key === 'Escape') {
+      ev.stopPropagation();
+      closeGuideTour();
+    } else if (ev.key === 'ArrowRight') {
+      ev.preventDefault();
+      guideNextBtn.click();
+    } else if (ev.key === 'ArrowLeft') {
+      ev.preventDefault();
+      guidePrevBtn.click();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (guideOpen) positionGuideTourElements();
   });
 
   // ============================================================================

@@ -1,6 +1,6 @@
 # Gemini Neon Apps — Interactive 3D Physics, Science & Distributed Systems Studios
 
-Six browser-native 3D physics, science, and software infrastructure studios combining **8 simulation engines** with zero installs, zero sign-ins, and zero external runtime dependencies (**440/440 automated physics & systems tests passing**). Everything runs locally in your browser at interactive frame rates using WebGL/WebGL2, Canvas2D, and Web Audio.
+Six browser-native 3D physics, science, and software infrastructure studios combining **8 simulation engines** with zero installs, zero sign-ins, and zero external runtime dependencies (**443/443 automated physics & systems tests passing**). Everything runs locally in your browser at interactive frame rates using WebGL/WebGL2, Canvas2D, and Web Audio.
 
 > **Try It Live Now**
 > - **Main Home Page & Guides:** https://somaraviteja.github.io/gemini-neon-apps/
@@ -87,7 +87,7 @@ Every studio opens directly as a full-screen web app and includes a native **Hom
 - **Open:** https://somaraviteja.github.io/gemini-neon-apps/cascade-reactor/
 - **When to use it:** Design, import, stress-test, audit, and price **Google Cloud (GCP)** architectures live in real time — watch End Users pump animated HTTP/gRPC traffic across Global External LB, Cloud Armor, Cloud CDN, Cloud Run, GKE, Compute Engine, Memorystore, Pub/Sub, Dataflow, BigQuery, Vertex AI / Cloud TPU, and Cloud SQL / AlloyDB / Cloud Spanner across 6 live diagnostic lenses (`RPS`, `Latency`, `Data`, `Security`, `AI`, `$/mo`).
 - **Quickstart:**
-  1. Start from any of 10 GCP reference blueprints, click **+ Blank** to build from scratch, click **📷 Import** (or press `Ctrl/Cmd+V`) to upload/paste a Lucidchart PNG/JPEG/WebP screenshot, Vector PDF, or SVG diagram, or import `docker-compose.yml` in **Terraform**.
+  1. Click **? Guide** in the top bar anytime for an interactive **10-step guided walkthrough with directional pointers** (`← Previous` / `Next →`), or start directly from any of 10 GCP reference blueprints, click **+ Blank** to build from scratch, or click **📷 Import** (`Ctrl/Cmd+V`) to upload/paste a Lucidchart PNG/JPEG/WebP screenshot, Vector PDF, or SVG diagram.
   2. Drag any of the **38 Google Cloud icons** across 8 categories onto the 2D Lucidchart canvas (or toggle **2.5D** for Cloudcraft isometric depth), or switch the left sidebar to **⚡ Chaos (24)** to inject or drag GCP-SKU-aware faults (*Database Crash*, *Connection Pool Exhaustion*, *Network Partition*, *Cache Stampede*, *Payload Bloat*, *Spot VM Preemption*, *Vertex AI `429` & Token Bomb*, *Cloud KMS Key Revoked*) onto specific nodes and wires!
   3. Switch bottom canvas lenses across **`RPS` | `Latency` | `Data` | `Security` | `AI` | `$/mo`** to inspect wire `MB/s`, 30-day storage `TB/mo`, BigQuery slots & Dataflow consumer lag RPO; audit *General / GDPR_EU / PCI_DSS / HIPAA* compliance, IAM lateral blast radius & click **🛡 Harden Security**; or compare Vertex AI *Pay-Per-Token* vs *Provisioned GSU* vs *Self-Hosted TPU/GPU* break-even TCO.
   4. Spike **Traffic Load Multiplier** up to `3.4×`, click **✦ Optimize** to apply real GCP mitigations under active chaos, complete 5 scored **Labs**, and export `hashicorp/google` Terraform HCL.
@@ -135,7 +135,7 @@ gemini-neon-apps/
 │   ├── strata-4d/               # Deep-time geology — TypeScript + Three.js + Vite (40/40 Vitest tests)
 │   ├── aerothermal-twin/        # Urban microclimate — ES Modules + WebGL2 (49/49 Node tests)
 │   ├── lightcone-cloud/         # Relativistic subsea fiber & consensus spacetime (20/20 Node tests)
-│   └── cascade-reactor/         # Lucidchart GCP live architecture, Chaos, Vision I/O & Multi-Lens physics (77/77 Node tests)
+│   └── cascade-reactor/         # Lucidchart GCP live architecture, Chaos, Vision I/O & Multi-Lens physics (80/80 Node tests)
 ├── docs/                        # Published GitHub Pages website (branch: main, path: /docs)
 │   ├── index.html               # Main landing page with previews & guides
 │   ├── assets/                  # Landing page CSS, JS & WebP previews

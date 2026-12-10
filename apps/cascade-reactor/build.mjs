@@ -31,6 +31,7 @@ const MODULE_ORDER = [
   'challenges.js',
   'sonification.js',
   'compose-io.js',
+  'guide-tour.js',
   'renderer.js',
   'app.js',
 ];

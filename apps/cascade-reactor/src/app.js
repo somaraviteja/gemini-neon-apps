@@ -91,6 +91,10 @@ import {
   toggleChaosFault,
 } from './chaos-engine.js';
 import {
+  GUIDE_TOUR_STEPS,
+  computeGuidePopoverPlacement,
+} from './guide-tour.js';
+import {
   GcpCanvasRenderer,
   renderChaosItemSvgIcon,
   renderGcpPaletteSvgIcon,
@@ -2168,6 +2172,233 @@ function bootGcpArchitectApp() {
     backdrop.addEventListener('click', (ev) => {
       if (ev.target === backdrop) backdrop.classList.remove('open');
     });
+  });
+
+  // ============================================================================
+  // 7C. 10-STEP INTERACTIVE HOW-TO GUIDE WITH SPOTLIGHT & DIRECTIONAL POINTERS
+  // ============================================================================
+  const guideLayerEl = document.getElementById('guide-tour-layer');
+  const guideSpotlightEl = document.getElementById('guide-spotlight');
+  const guideBeaconEl = document.getElementById('guide-beacon');
+  const guidePopoverEl = document.getElementById('guide-popover');
+  const guideArrowEl = document.getElementById('guide-arrow');
+  const guideDotsEl = document.getElementById('guide-dots');
+  const guidePrevBtn = document.getElementById('btn-guide-prev');
+  const guideNextBtn = document.getElementById('btn-guide-next');
+  const guideTriggerBtn = document.getElementById('btn-guide-tour');
+
+  let guideOpen = false;
+  let guideStepIdx = 0;
+
+  function resolveGuideTargetRect(step) {
+    if (step.targetSelector === '@canvas-center') {
+      const leftPad = 282;
+      const rightPad = 358;
+      const w = Math.max(240, window.innerWidth - leftPad - rightPad);
+      const h = Math.max(180, Math.min(310, window.innerHeight - 455));
+      return { left: leftPad, top: 138, width: w, height: h };
+    }
+
+    const isVisibleEl = (node) =>
+      Boolean(
+        node &&
+          node.getClientRects().length > 0 &&
+          window.getComputedStyle(node).visibility !== 'hidden'
+      );
+
+    const primarySel = step.groupSelector || step.targetSelector;
+    let el = document.querySelector(primarySel);
+    if (!isVisibleEl(el)) {
+      el = document.querySelector(step.targetSelector);
+    }
+    if (!isVisibleEl(el)) {
+      el = document.getElementById('right-inspector') || document.getElementById('topbar');
+    }
+    const r = el.getBoundingClientRect();
+    return {
+      left: r.left,
+      top: r.top,
+      width: Math.max(28, r.width),
+      height: Math.max(24, r.height),
+    };
+  }
+
+  function positionGuideTourElements() {
+    if (!guideOpen) return;
+    const step = GUIDE_TOUR_STEPS[guideStepIdx] || GUIDE_TOUR_STEPS[0];
+    const targetRect = resolveGuideTargetRect(step);
+    const popRect = guidePopoverEl.getBoundingClientRect();
+
+    const layout = computeGuidePopoverPlacement(
+      targetRect,
+      {
+        width: popRect.width || 344,
+        height: popRect.height || 232,
+      },
+      {
+        width: window.innerWidth,
+        height: window.innerHeight,
+      },
+      step.preferredSide
+    );
+
+    guideSpotlightEl.style.left = `${layout.spotlight.left}px`;
+    guideSpotlightEl.style.top = `${layout.spotlight.top}px`;
+    guideSpotlightEl.style.width = `${layout.spotlight.width}px`;
+    guideSpotlightEl.style.height = `${layout.spotlight.height}px`;
+
+    guideBeaconEl.style.left = `${layout.beaconX}px`;
+    guideBeaconEl.style.top = `${layout.beaconY}px`;
+
+    guidePopoverEl.style.left = `${layout.cardLeft}px`;
+    guidePopoverEl.style.top = `${layout.cardTop}px`;
+
+    guideArrowEl.dataset.arrowSide = layout.arrowSide;
+    if (layout.arrowSide === 'top' || layout.arrowSide === 'bottom') {
+      guideArrowEl.style.left = `${layout.arrowOffsetPx}px`;
+      guideArrowEl.style.top = '';
+    } else {
+      guideArrowEl.style.top = `${layout.arrowOffsetPx}px`;
+      guideArrowEl.style.left = '';
+    }
+  }
+
+  function applyGuideStepUiContext(step) {
+    const mode = step.uiMode || {};
+    if (mode.paletteMode) {
+      setPaletteMode(mode.paletteMode);
+    }
+
+    const rightInspEl = document.getElementById('right-inspector');
+    if (mode.selectSampleNode) {
+      const preferredOrder = [
+        'cloud-sql',
+        'compute-engine',
+        'cloud-run',
+        'gke',
+        'cloud-spanner',
+        'alloydb',
+        'vertex-ai',
+      ];
+      let sampleNode = null;
+      for (const sid of preferredOrder) {
+        sampleNode = arch.nodes.find((n) => n.serviceId === sid);
+        if (sampleNode) break;
+      }
+      if (!sampleNode) {
+        sampleNode = arch.nodes.find((n) => {
+          const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+          return b !== 'SOURCE_CLEAN' && b !== 'SOURCE_DDOS';
+        });
+      }
+      if (sampleNode) {
+        selectNode(sampleNode.id);
+      }
+      if (rightInspEl) rightInspEl.scrollTop = 0;
+    } else {
+      if (uiState.selectedNodeId) {
+        selectNode(null);
+      }
+      if (rightInspEl) rightInspEl.scrollTop = 0;
+    }
+  }
+
+  function goToGuideStep(nextIdx) {
+    guideStepIdx = Math.max(0, Math.min(GUIDE_TOUR_STEPS.length - 1, nextIdx));
+    const step = GUIDE_TOUR_STEPS[guideStepIdx];
+
+    applyGuideStepUiContext(step);
+
+    document.getElementById('guide-step-badge').textContent =
+      `Step ${step.step} of ${GUIDE_TOUR_STEPS.length}`;
+    document.getElementById('guide-step-cat').textContent = step.categoryTag;
+    document.getElementById('guide-step-title').textContent = step.title;
+    document.getElementById('guide-step-body').textContent = step.body;
+    document.getElementById('guide-step-tip').textContent = `Tip: ${step.tip}`;
+
+    guidePrevBtn.disabled = guideStepIdx === 0;
+    guidePrevBtn.style.opacity = guideStepIdx === 0 ? '0.45' : '1';
+    guideNextBtn.textContent =
+      guideStepIdx === GUIDE_TOUR_STEPS.length - 1 ? 'Finish ✓' : 'Next →';
+
+    guideDotsEl.innerHTML = '';
+    GUIDE_TOUR_STEPS.forEach((s, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = `guide-dot ${i === guideStepIdx ? 'active' : ''}`;
+      dot.title = `Step ${s.step}: ${s.title}`;
+      dot.setAttribute('aria-label', `Jump to Step ${s.step}`);
+      dot.addEventListener('click', () => {
+        audio.playSnap();
+        goToGuideStep(i);
+      });
+      guideDotsEl.appendChild(dot);
+    });
+
+    positionGuideTourElements();
+  }
+
+  function openGuideTour(startIdx = 0) {
+    document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+    guideOpen = true;
+    guideLayerEl.style.display = 'block';
+    guideLayerEl.setAttribute('aria-hidden', 'false');
+    guideTriggerBtn.classList.add('active');
+    goToGuideStep(startIdx);
+    audio.playSnap();
+  }
+
+  function closeGuideTour() {
+    if (!guideOpen) return;
+    guideOpen = false;
+    guideLayerEl.style.display = 'none';
+    guideLayerEl.setAttribute('aria-hidden', 'true');
+    guideTriggerBtn.classList.remove('active');
+    setPaletteMode('shapes');
+    if (uiState.selectedNodeId) selectNode(null);
+  }
+
+  guideTriggerBtn.addEventListener('click', () => {
+    if (guideOpen) closeGuideTour();
+    else openGuideTour(0);
+  });
+
+  document.getElementById('btn-guide-close').addEventListener('click', closeGuideTour);
+
+  guidePrevBtn.addEventListener('click', () => {
+    if (guideStepIdx > 0) {
+      audio.playSnap();
+      goToGuideStep(guideStepIdx - 1);
+    }
+  });
+
+  guideNextBtn.addEventListener('click', () => {
+    if (guideStepIdx < GUIDE_TOUR_STEPS.length - 1) {
+      audio.playSnap();
+      goToGuideStep(guideStepIdx + 1);
+    } else {
+      audio.playSuccess();
+      closeGuideTour();
+      showToast('Completed 10-Step GCP Live Architect Guide!');
+    }
+  });
+
+  window.addEventListener('keydown', (ev) => {
+    if (!guideOpen) return;
+    if (ev.key === 'Escape') {
+      ev.stopPropagation();
+      closeGuideTour();
+    } else if (ev.key === 'ArrowRight') {
+      ev.preventDefault();
+      guideNextBtn.click();
+    } else if (ev.key === 'ArrowLeft') {
+      ev.preventDefault();
+      guidePrevBtn.click();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (guideOpen) positionGuideTourElements();
   });
 
   // ============================================================================

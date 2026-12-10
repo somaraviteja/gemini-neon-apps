@@ -7,7 +7,7 @@
     "serve": "python3 -m http.server 8080 --directory docs",
     "sync": "./scripts/sync-pages.sh",
     "verify": "./scripts/verify-all.sh",
-    "test:node": "node --test apps/sonic-glass/tests/acoustics.test.mjs apps/lumen-forge/tests/optics.test.mjs apps/aerothermal-twin/tests/microclimate.test.mjs apps/lightcone-cloud/tests/lightcone.test.mjs apps/cascade-reactor/tests/cascade.test.mjs apps/cascade-reactor/tests/data-volume.test.mjs apps/cascade-reactor/tests/security-posture.test.mjs apps/cascade-reactor/tests/genai-tokens.test.mjs apps/cascade-reactor/tests/lucid-vision.test.mjs apps/cascade-reactor/tests/chaos-engine.test.mjs",
+    "test:node": "node --test apps/sonic-glass/tests/acoustics.test.mjs apps/lumen-forge/tests/optics.test.mjs apps/aerothermal-twin/tests/microclimate.test.mjs apps/lightcone-cloud/tests/lightcone.test.mjs apps/cascade-reactor/tests/cascade.test.mjs apps/cascade-reactor/tests/data-volume.test.mjs apps/cascade-reactor/tests/security-posture.test.mjs apps/cascade-reactor/tests/genai-tokens.test.mjs apps/cascade-reactor/tests/lucid-vision.test.mjs apps/cascade-reactor/tests/chaos-engine.test.mjs apps/cascade-reactor/tests/guide-tour.test.mjs",
     "build:node": "node apps/sonic-glass/build.mjs && node apps/lumen-forge/build.mjs && node apps/aerothermal-twin/build.mjs && node apps/lightcone-cloud/build.mjs && node apps/cascade-reactor/build.mjs"
   }
 }
