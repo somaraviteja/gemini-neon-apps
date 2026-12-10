@@ -4,6 +4,7 @@
  */
 
 import { GCP_SERVICE_MAP, resolveNodeSkuSpecs } from './gcp-catalog.js';
+import { evaluateActiveChaosEffects } from './chaos-engine.js';
 
 export const STORAGE_LIFECYCLE_POLICIES = {
   'hot-standard': {
@@ -451,12 +452,16 @@ export function evaluateDataVolumeAndLag(arch) {
 
   _dvEnsureEdgeFlowsPopulated(arch, ordered, nodeMap, specsByNode);
 
+  const chaosData = evaluateActiveChaosEffects(arch);
+  const payloadChaosMult = chaosData.payloadKbMult || 1.0;
+  const drainChaosMult = chaosData.replicationDrainMult || 1.0;
+
   // Determine default graph source payloadKb in case an isolated subgraph has no explicit source
-  let defaultGraphPayloadKb = 18;
+  let defaultGraphPayloadKb = 18 * payloadChaosMult;
   for (const n of ordered) {
     const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
     if (b === 'SOURCE_CLEAN' || b === 'SOURCE_DDOS') {
-      defaultGraphPayloadKb = _dvResolveSourcePayloadKb(n, specsByNode[n.id]);
+      defaultGraphPayloadKb = _dvResolveSourcePayloadKb(n, specsByNode[n.id]) * payloadChaosMult;
       break;
     }
   }
@@ -478,7 +483,7 @@ export function evaluateDataVolumeAndLag(arch) {
 
     let inPayloadKb = defaultGraphPayloadKb;
     if (svc.behavior === 'SOURCE_CLEAN' || svc.behavior === 'SOURCE_DDOS') {
-      inPayloadKb = _dvResolveSourcePayloadKb(node, specs);
+      inPayloadKb = _dvResolveSourcePayloadKb(node, specs) * payloadChaosMult;
     } else if (inEdges.length > 0) {
       let weightedKbSum = 0;
       let flowSum = 0;
@@ -500,12 +505,12 @@ export function evaluateDataVolumeAndLag(arch) {
         inPayloadKb = simpleKbSum / resolvedEdgeCount;
       }
     } else if (Number(node.config?.payloadKb) > 0) {
-      inPayloadKb = Number(node.config.payloadKb);
+      inPayloadKb = Number(node.config.payloadKb) * payloadChaosMult;
     }
 
     let outPayloadKb = inPayloadKb;
     if (Number(node.config?.outputPayloadKb) > 0) {
-      outPayloadKb = Number(node.config.outputPayloadKb);
+      outPayloadKb = Number(node.config.outputPayloadKb) * payloadChaosMult;
     } else if (Number(node.config?.payloadTransformRatio) > 0) {
       outPayloadKb = inPayloadKb * Number(node.config.payloadTransformRatio);
     }
@@ -580,7 +585,10 @@ export function evaluateDataVolumeAndLag(arch) {
     const specs = specsByNode[node.id];
     const payloadKb = resolvedPayloadByNode[node.id] ?? defaultGraphPayloadKb;
     const bqCap = bqMetricsByNode[node.id]?.slotCapMbPerSec ?? null;
-    const ownCapMb = _dvComputeOwnNodeCapMbPerSec(node, specs, payloadKb, bqCap);
+    const rawOwnCapMb = _dvComputeOwnNodeCapMbPerSec(node, specs, payloadKb, bqCap);
+    const ownCapMb = DV_STREAMING_SERVICES.has(node.serviceId)
+      ? rawOwnCapMb * drainChaosMult
+      : rawOwnCapMb;
 
     const outEdges = outgoingEdgesByNode[node.id] || [];
     if (outEdges.length === 0 || svc.behavior === 'SOURCE_CLEAN' || svc.behavior === 'SOURCE_DDOS') {

@@ -7,6 +7,7 @@
 import { computeGcpLinkMetrics, TRAFFIC_WAVE_MODES } from './constants.js';
 import { GCP_SERVICE_MAP, resolveNodeSkuSpecs } from './gcp-catalog.js';
 import { createArchitectureFromSpec, serializeArchitectureSpec } from './diagram-state.js';
+import { evaluateActiveChaosEffects } from './chaos-engine.js';
 
 /**
  * Advances live Google Cloud architecture physics by `dtSec`.
@@ -92,6 +93,9 @@ function _substepGcp(arch, h) {
     return;
   }
 
+  const chaos = evaluateActiveChaosEffects(arch);
+  arch._chaosEffects = chaos;
+
   const wave = TRAFFIC_WAVE_MODES[arch.waveMode] || TRAFFIC_WAVE_MODES.STEADY;
   const waveFactor = wave.evalFactor(arch.simTimeSec);
 
@@ -105,11 +109,14 @@ function _substepGcp(arch, h) {
     e.flowRps = 0;
     e.ddosFlowRps = 0;
     e.retryFlowRps = 0;
+    const em = chaos.byEdgeId[e.id];
+    e.chaosSevered = Boolean(em?.severed);
+    e.chaosBadges = em?.badges || [];
     const src = nodeMap[e.from];
     const dst = nodeMap[e.to];
     if (src && dst) {
       const link = computeGcpLinkMetrics(src.region, dst.region);
-      e.oneWayMs = link.oneWayMs;
+      e.oneWayMs = link.oneWayMs + (em ? em.addedOneWayMs : 0);
       e.isCrossRegion = link.isCrossRegion;
       e._egressRate = link.egressPerGbUsd;
     }
@@ -130,16 +137,20 @@ function _substepGcp(arch, h) {
   for (const node of ordered) {
     const svc = GCP_SERVICE_MAP[node.serviceId] || GCP_SERVICE_MAP['cloud-run'];
     const specs = specsByNode[node.id];
+    const nm = chaos.byNodeId[node.id];
+    node.chaosBadges = nm?.badges || [];
     const outEdges = arch.edges.filter((e) => e.from === node.id && nodeMap[e.to]);
 
     // 1. Traffic Generator Source Nodes pump live traffic!
     if (svc.behavior === 'SOURCE_CLEAN' || svc.behavior === 'SOURCE_DDOS') {
-      const pumped = Math.max(0, node.pumpRps * arch.loadMultiplier * waveFactor);
       const isAttack = svc.behavior === 'SOURCE_DDOS';
+      const srcChaosMult = isAttack ? 1.0 : chaos.sourceRpsMult;
+      const pumped = Math.max(0, node.pumpRps * arch.loadMultiplier * waveFactor * srcChaosMult);
+      const effPayloadKb = specs.payloadKb * chaos.payloadKbMult;
       if (isAttack) totalDdosDemand += pumped;
       else {
         totalCleanDemand += pumped;
-        if (pumped > 0) maxSourcePayloadKb = Math.max(maxSourcePayloadKb, specs.payloadKb);
+        if (pumped > 0) maxSourcePayloadKb = Math.max(maxSourcePayloadKb, effPayloadKb);
       }
 
       node.cleanInflowRps = isAttack ? 0 : pumped;
@@ -148,18 +159,33 @@ function _substepGcp(arch, h) {
       node.localLatencyMs = 0;
       node.utilization = outEdges.length > 0 ? Math.min(1, pumped / 5000) : 0;
 
-      _distributeFlowToEdges(node, outEdges, nodeMap, specsByNode, isAttack ? 0 : pumped, isAttack ? pumped : 0, 0, 0, inClean, inDdos, inRetry, upstreamPathLatencyMs);
+      _distributeFlowToEdges(
+        node,
+        outEdges,
+        nodeMap,
+        specsByNode,
+        isAttack ? 0 : pumped,
+        isAttack ? pumped : 0,
+        0,
+        0,
+        inClean,
+        inDdos,
+        inRetry,
+        upstreamPathLatencyMs,
+        chaos,
+        effPayloadKb
+      );
       continue;
     }
 
-    // 2. If node is inside a Failed GCP Region Outage box, its regional capacity drops to 0!
-    if (node.regionFailed && !specs.isGlobalEffective) {
+    // 2. If node is inside a Failed GCP Region Outage box OR hit by a fatal Zonal/DB Chaos crash, its capacity drops to 0!
+    if ((node.regionFailed && !specs.isGlobalEffective) || nm?.forceOffline) {
       node.cleanInflowRps = inClean[node.id];
       node.ddosInflowRps = inDdos[node.id];
       node.retryInflowRps = inRetry[node.id];
       node.goodputRps = 0;
       node.timeoutRps = node.cleanInflowRps;
-      node.utilization = 0;
+      node.utilization = nm?.forceOffline ? 1.0 : 0;
       node.localLatencyMs = arch.clientTimeoutMs;
       node.breakerOpenFraction = 1.0;
       continue;
@@ -177,9 +203,11 @@ function _substepGcp(arch, h) {
       ddosArriving -= scrubbed;
     }
 
-    // 4. Cache Hit-Rate Dynamics (Cloud CDN & Memorystore Redis)
+    // 4. Cache Hit-Rate Dynamics (Cloud CDN & Memorystore Redis + Active Cache Stampede Chaos)
     if (svc.behavior === 'EDGE_CACHE' || svc.behavior === 'MEM_CACHE') {
-      if (arch.cacheFlushTimerSec > 0 && svc.behavior === 'MEM_CACHE') {
+      if (nm && nm.forceCacheHitRate !== null) {
+        node.hitRate = nm.forceCacheHitRate;
+      } else if (arch.cacheFlushTimerSec > 0 && svc.behavior === 'MEM_CACHE') {
         const sfFloor = node.policies.has('SINGLEFLIGHT') ? 0.80 : 0.04;
         const warmFrac = 1 - Math.min(1, arch.cacheFlushTimerSec / 4.5);
         node.hitRate = sfFloor + (node.baseHitRate - sfFloor) * warmFrac;
@@ -188,9 +216,16 @@ function _substepGcp(arch, h) {
       }
     }
 
+    const capMult = nm ? nm.capacityMult : 1.0;
+    const slowMult = nm ? nm.slowdownMult : 1.0;
+    const addedLatMs = nm ? nm.addedLatencyMs : 0;
+    const connHoldMult = nm ? nm.connectionHoldMult : 1.0;
+    const maxConnMult = nm ? nm.maxConnMult : 1.0;
+    const survivalCap = nm ? nm.goodputSurvivalCap : 1.0;
+
     // 5. Internal Retry Storm Backlog + Singleflight Coalescing
     const hasJitter = node.policies.has('JITTER_BUDGET') || globalHasJitter;
-    const baseCapNow = Math.max(20, node.currentUnits * specs.capacityPerUnitRps);
+    const baseCapNow = Math.max(20, node.currentUnits * specs.capacityPerUnitRps * capMult);
     const retryCap = hasJitter ? Math.max(20, cleanArriving * 0.15) : baseCapNow * 3.6;
     const localRetries = Math.min(retryCap, node.retryBacklogRps);
     let retryArriving = inRetry[node.id] + localRetries;
@@ -229,7 +264,7 @@ function _substepGcp(arch, h) {
     }
 
     const activeUnitsForCap = Math.max(0.35, node.currentUnits);
-    const nominalCapRps = activeUnitsForCap * specs.capacityPerUnitRps;
+    const nominalCapRps = activeUnitsForCap * specs.capacityPerUnitRps * capMult;
     const maxQueueDepth =
       svc.behavior === 'ASYNC_QUEUE'
         ? Math.max(25000, nominalCapRps * 12)
@@ -239,10 +274,14 @@ function _substepGcp(arch, h) {
 
     // 7. Cloud SQL Max-Connections Wall & Lock Contention vs Cloud Spanner Linear Scale
     let connectionWallPenalty = 1.0;
-    const estConnections = totalAttemptedRps * ((specs.baseLatencyMs * node.faultSlowdown) / 1000) * 14;
+    const estConnections =
+      totalAttemptedRps *
+      (((specs.baseLatencyMs * node.faultSlowdown * slowMult) + addedLatMs) / 1000) *
+      14 *
+      connHoldMult;
     node.activeConnections = Math.round(estConnections);
     if (specs.maxConnectionsPerUnit > 0) {
-      const maxConn = activeUnitsForCap * specs.maxConnectionsPerUnit;
+      const maxConn = Math.max(8, activeUnitsForCap * specs.maxConnectionsPerUnit * maxConnMult);
       if (estConnections > maxConn * 0.85) {
         const connOver = (estConnections - maxConn * 0.85) / Math.max(10, maxConn);
         connectionWallPenalty = 1 + 4.5 * Math.pow(connOver, 1.8);
@@ -252,8 +291,10 @@ function _substepGcp(arch, h) {
     const overloadDepth = Math.max(0, qRatio - 0.46);
     const contentionPenalty =
       (1 + 4.4 * Math.pow(overloadDepth, svc.contentionExponent * 0.65)) * connectionWallPenalty;
-    const effectiveCapRps =
-      nominalCapRps / (contentionPenalty * Math.max(1, node.faultSlowdown));
+    const effectiveCapRps = Math.max(
+      4,
+      nominalCapRps / (contentionPenalty * Math.max(1, node.faultSlowdown * slowMult))
+    );
 
     // 8. CoDel + LIFO Load Shedding Policy
     let shedRps = 0;
@@ -272,9 +313,10 @@ function _substepGcp(arch, h) {
     const drainRps = Math.min(effectiveCapRps, admittedRps + node.queueDepth / Math.max(h, 0.02));
     const queueWaitMs =
       svc.behavior === 'ASYNC_QUEUE'
-        ? specs.baseLatencyMs
+        ? specs.baseLatencyMs + addedLatMs
         : (node.queueDepth / Math.max(15, effectiveCapRps)) * 1000 +
-          specs.baseLatencyMs * node.faultSlowdown * (1 + overloadDepth * 3.0) +
+          specs.baseLatencyMs * node.faultSlowdown * slowMult * (1 + overloadDepth * 3.0) +
+          addedLatMs +
           node.coldStartActiveMs;
 
     let timeoutFrac = 0;
@@ -299,12 +341,18 @@ function _substepGcp(arch, h) {
 
     const cleanShare = totalAttemptedRps > 0 ? cleanArriving / totalAttemptedRps : 1;
     const timelyFrac = Math.max(0.04, 1 - timeoutFrac * 0.92);
-    const nodeCleanGoodput = drainRps * cleanShare * timelyFrac;
+    const nodeCleanGoodput = drainRps * cleanShare * timelyFrac * survivalCap;
 
     // 9. Metastable Retry Storm Feedback Integration
     const breakerDamp = node.policies.has('CIRCUIT_BREAKER') ? 0.08 : 1.0;
-    const jitterDecay = hasJitter ? 5.2 : 1.32;
-    const retrySpawn = timeoutRps * cleanShare * Math.max(0, arch.maxClientRetries) * 0.86 * breakerDamp;
+    const jitterDecay = hasJitter ? 5.2 : chaos.disableJitterDecay ? 0.55 : 1.32;
+    const retrySpawn =
+      timeoutRps *
+      cleanShare *
+      Math.max(0, arch.maxClientRetries) *
+      0.86 *
+      breakerDamp *
+      chaos.retrySpawnMult;
     node.retryBacklogRps = Math.max(
       0,
       Math.min(
@@ -314,7 +362,8 @@ function _substepGcp(arch, h) {
     );
 
     if (node.policies.has('CIRCUIT_BREAKER')) {
-      const tripTarget = timeoutFrac > 0.22 || node.faultSlowdown > 2.2 ? 0.88 : 0;
+      const tripTarget =
+        timeoutFrac > 0.22 || node.faultSlowdown * slowMult > 2.2 || addedLatMs > 500 ? 0.88 : 0;
       node.breakerOpenFraction += (tripTarget - node.breakerOpenFraction) * Math.min(1, h * 5);
     } else {
       node.breakerOpenFraction = 0;
@@ -325,15 +374,16 @@ function _substepGcp(arch, h) {
     node.retryInflowRps = retryArriving;
     node.goodputRps = nodeCleanGoodput;
     node.shedRps = shedRps;
-    node.timeoutRps = timeoutRps;
+    node.timeoutRps = timeoutRps + drainRps * cleanShare * timelyFrac * (1 - survivalCap);
     node.utilization = Math.min(1.5, totalAttemptedRps / Math.max(1, effectiveCapRps));
     node.localLatencyMs = Math.min(9999, queueWaitMs * (1 + 0.28 * Math.min(1.3, node.utilization)));
 
     if (svc.behavior === 'AI_ACCELERATOR') {
       const ctxBoost = node.config?.contextWindow === '128k' ? 28 : node.config?.contextWindow === '32k' ? 14 : 0;
+      const chaosKvBoost = chaos.aiTokenBloatMult > 1 ? 26 : 0;
       node.kvCachePct = Math.min(
         100,
-        Math.round(16 + ctxBoost + qRatio * 55 + Math.min(1.2, node.utilization) * 20)
+        Math.round(16 + ctxBoost + chaosKvBoost + qRatio * 55 + Math.min(1.2, node.utilization) * 20)
       );
     }
 
@@ -365,7 +415,9 @@ function _substepGcp(arch, h) {
         inClean,
         inDdos,
         inRetry,
-        upstreamPathLatencyMs
+        upstreamPathLatencyMs,
+        chaos,
+        maxSourcePayloadKb > 0 ? maxSourcePayloadKb : 18 * chaos.payloadKbMult
       );
     }
   }
@@ -408,6 +460,26 @@ function _substepGcp(arch, h) {
         bottleneckSurvival = Math.min(bottleneckSurvival, drag);
         maxLeafLatencyMs = Math.max(maxLeafLatencyMs, upstreamPathLatencyMs[n.id] + n.localLatencyMs);
       }
+    } else if (n.critical) {
+      // Check if this critical tier was completely partitioned off from an active upstream caller with no healthy failover sibling
+      const severedFromActiveCaller = arch.edges.some((e) => {
+        if (e.to !== n.id || !e.chaosSevered) return false;
+        const caller = nodeMap[e.from];
+        return caller && (caller.cleanInflowRps > 4 || caller.goodputRps > 4);
+      });
+      if (severedFromActiveCaller) {
+        const cat = svc?.category || 'compute';
+        const hasHealthySibling = arch.nodes.some(
+          (sib) =>
+            sib.id !== n.id &&
+            (GCP_SERVICE_MAP[sib.serviceId]?.category || 'compute') === cat &&
+            sib.goodputRps > 4
+        );
+        if (!hasHealthySibling) {
+          bottleneckSurvival = 0;
+          maxLeafLatencyMs = Math.max(maxLeafLatencyMs, arch.clientTimeoutMs);
+        }
+      }
     }
   }
 
@@ -420,12 +492,15 @@ function _substepGcp(arch, h) {
     maxLeafLatencyMs = arch.clientTimeoutMs * 2;
   }
 
-  const effectivePayloadKb = maxSourcePayloadKb > 0 ? maxSourcePayloadKb : 18;
+  const effectivePayloadKb = maxSourcePayloadKb > 0 ? maxSourcePayloadKb : 18 * chaos.payloadKbMult;
   let crossRegionHops = 0;
   for (const e of arch.edges) {
     if (e.isCrossRegion && e.flowRps > 5) crossRegionHops++;
     const srcSpecs = specsByNode[e.from];
-    const avgKb = srcSpecs?.payloadKb && srcSpecs.payloadKb !== 18 ? srcSpecs.payloadKb : effectivePayloadKb;
+    const avgKb =
+      srcSpecs?.payloadKb && srcSpecs.payloadKb !== 18
+        ? srcSpecs.payloadKb * chaos.payloadKbMult
+        : effectivePayloadKb;
     const gbPerMonth = (e.flowRps * avgKb * 2_592_000 * 0.30) / (1024 * 1024);
     e.egressUsdPerMonth = e.isCrossRegion ? gbPerMonth * (e._egressRate || 0.02) : 0;
   }
@@ -449,7 +524,11 @@ function _substepGcp(arch, h) {
   let bottleneckSummary = 'Drop End Users and connect GCP services to simulate live traffic.';
   let bottleneckSeverity = 'info';
   if (arch.nodes.length > 0 && totalCleanDemand > 0) {
-    if (totalDdosDemand > 500 && totalBlockedDdos < totalDdosDemand * 0.8) {
+    const leadChaos = chaos.activeSummaries[0];
+    if (leadChaos && (goodputPct < 92 || maxLeafLatencyMs > 260)) {
+      bottleneckSeverity = goodputPct < 70 ? 'critical' : 'warning';
+      bottleneckSummary = `⚡ Chaos (${leadChaos.name} on ${leadChaos.targetLabel}): ${leadChaos.statusNote} — Click ✦ Optimize to mitigate.`;
+    } else if (totalDdosDemand > 500 && totalBlockedDdos < totalDdosDemand * 0.8) {
       bottleneckSeverity = 'critical';
       bottleneckSummary = `Unshielded DDoS (${Math.round(totalDdosDemand).toLocaleString()} RPS) — Drag Cloud Armor onto the ingress wire.`;
     } else if (trapped && worstNode) {
@@ -462,6 +541,9 @@ function _substepGcp(arch, h) {
     } else if (coldStartNodes > 0) {
       bottleneckSeverity = 'warning';
       bottleneckSummary = `Serverless cold-start spike detected — Select Cloud Run/Functions and set Min Instances ≥ 2.`;
+    } else if (leadChaos) {
+      bottleneckSeverity = 'healthy';
+      bottleneckSummary = `Resilient under Chaos (${chaos.activeCount} active) · ${Math.round(goodputRps).toLocaleString()} RPS served at ${Math.min(9999, Math.round(maxLeafLatencyMs))} ms P99.`;
     } else {
       bottleneckSeverity = 'healthy';
       bottleneckSummary = `Architecture healthy · ${Math.round(goodputRps).toLocaleString()} RPS served at ${Math.min(9999, Math.round(maxLeafLatencyMs))} ms P99.`;
@@ -481,6 +563,7 @@ function _substepGcp(arch, h) {
     trappedInMetastable: trapped,
     coldStartNodesCount: coldStartNodes,
     activePoliciesCount: policiesCount,
+    activeChaosCount: chaos.activeCount,
     bottleneckNodeId: worstNode && worstUtil > 0.85 ? worstNode.id : null,
     bottleneckSeverity,
     bottleneckSummary,
@@ -499,7 +582,9 @@ function _distributeFlowToEdges(
   inClean,
   inDdos,
   inRetry,
-  upstreamPathLatencyMs
+  upstreamPathLatencyMs,
+  chaos = null,
+  payloadKb = 18
 ) {
   if (outEdges.length === 0) return;
   const srcSvc = GCP_SERVICE_MAP[srcNode.serviceId];
@@ -520,9 +605,11 @@ function _distributeFlowToEdges(
 
   for (const groupEdges of Object.values(byCategory)) {
     const healthyEdges = groupEdges.filter((e) => {
+      if (chaos?.byEdgeId?.[e.id]?.severed) return false;
       const dst = nodeMap[e.to];
       const dstGlobal = specsByNode[dst.id]?.isGlobalEffective;
       if (dst.regionFailed && !dstGlobal) return false;
+      if (chaos?.byNodeId?.[dst.id]?.forceOffline) return false;
       return true;
     });
 
@@ -533,6 +620,14 @@ function _distributeFlowToEdges(
         : 1;
 
     for (const e of activeGroup) {
+      const em = chaos?.byEdgeId?.[e.id];
+      if (em?.severed) {
+        e.flowRps = 0;
+        e.ddosFlowRps = 0;
+        e.retryFlowRps = 0;
+        continue;
+      }
+
       const dst = nodeMap[e.to];
       const breakerPass = dst.policies.has('CIRCUIT_BREAKER')
         ? 1 - dst.breakerOpenFraction * 0.88
@@ -540,9 +635,28 @@ function _distributeFlowToEdges(
       const share =
         groupEdges.length > 1 ? Math.max(0.05, e.weight) / Math.max(0.05, weightSum) : e.weight;
 
-      const cFlow = cleanRps * share * breakerPass;
-      const dFlow = ddosRps * share * breakerPass;
-      const rFlow = retryRps * share * breakerPass;
+      let cFlow = cleanRps * share * breakerPass;
+      let dFlow = ddosRps * share * breakerPass;
+      let rFlow = retryRps * share * breakerPass;
+
+      // Bandwidth Throttle Chaos (caps wire MB/s)
+      if (em && em.bandwidthCapMbPerSec !== null && payloadKb > 0) {
+        const totalWireRps = cFlow + dFlow + rFlow;
+        const wireMbPerSec = (totalWireRps * payloadKb) / 1024;
+        if (wireMbPerSec > em.bandwidthCapMbPerSec) {
+          const throttleRatio = em.bandwidthCapMbPerSec / wireMbPerSec;
+          cFlow *= throttleRatio;
+          dFlow *= throttleRatio;
+          rFlow *= throttleRatio;
+        }
+      }
+
+      // Packet Loss Chaos (drops clean packets & spawns TCP/client retry traffic)
+      if (em && em.packetLossFrac > 0) {
+        const lostClean = cFlow * em.packetLossFrac;
+        cFlow -= lostClean;
+        rFlow += lostClean * 0.85;
+      }
 
       e.flowRps = cFlow + dFlow + rFlow;
       e.ddosFlowRps = dFlow;

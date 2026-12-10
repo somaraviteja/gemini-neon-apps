@@ -6,6 +6,7 @@
 
 import { GCP_REGIONS } from './constants.js';
 import { GCP_SERVICE_MAP } from './gcp-catalog.js';
+import { evaluateActiveChaosEffects } from './chaos-engine.js';
 
 const AI_SECONDS_PER_MONTH = 2_592_000;
 const AI_DIURNAL_DUTY_FACTOR = 0.28;
@@ -446,13 +447,15 @@ function _aiEvaluateSingleNode(arch, node) {
   const stepsPerPrompt = profile.stepsPerPrompt;
   const agentCallsPerSec = Number((cleanInflowRps * stepsPerPrompt).toFixed(2));
 
-  // Prompt tokens per step grow in multi-turn tool/research loops + retrieved vector chunks
+  // Prompt tokens per step grow in multi-turn tool/research loops + retrieved vector chunks (+ active AI chaos bloat)
+  const chaosEffects = evaluateActiveChaosEffects(arch);
+  const tokenChaosMult = chaosEffects.aiTokenBloatMult || 1.0;
   const vectorContextBoost =
     upstream.hasVectorStore && profile.usesVectorRetrieval ? 1.12 : 1.0;
   const promptTokensPerCall = Math.min(
-    contextSpec.maxTokens,
+    Math.round(contextSpec.maxTokens * Math.max(1, tokenChaosMult)),
     Math.round(
-      contextSpec.basePromptTokens * profile.contextGrowthFactor * vectorContextBoost
+      contextSpec.basePromptTokens * profile.contextGrowthFactor * vectorContextBoost * tokenChaosMult
     )
   );
 
@@ -463,10 +466,11 @@ function _aiEvaluateSingleNode(arch, node) {
   const inputTokensPerReq = llmInputTokensPerReq + embeddingTokensPerReq;
 
   const customOut = Number(cfg.outputTokens);
-  const outputTokensPerReq =
-    Number.isFinite(customOut) && customOut > 0
-      ? Math.round(customOut)
-      : profile.defaultOutputTokens;
+  const outputChaosMult = tokenChaosMult > 1 ? 2.2 : 1.0;
+  const outputTokensPerReq = Math.round(
+    (Number.isFinite(customOut) && customOut > 0 ? customOut : profile.defaultOutputTokens) *
+      outputChaosMult
+  );
   const outputTokensPerStep = outputTokensPerReq / Math.max(1, stepsPerPrompt);
 
   const inputTokensPerSec = Number((cleanInflowRps * inputTokensPerReq).toFixed(2));

@@ -6,6 +6,7 @@
 import { GCP_REGIONS } from './constants.js';
 import { GCP_SERVICE_MAP, resolveNodeSkuSpecs } from './gcp-catalog.js';
 import { spliceServiceOntoEdge } from './diagram-state.js';
+import { autoMitigateActiveChaosInGcp } from './chaos-engine.js';
 
 export function evaluateGcpFinOps(arch, fullOutageSlaPerHourUsd = 60_000) {
   let computeMonthlyUsd = 0;
@@ -121,7 +122,7 @@ export function evaluateGcpFinOps(arch, fullOutageSlaPerHourUsd = 60_000) {
  *   4. Installs Singleflight, Retry Budget + Jitter, CoDel Load Shedding & Circuit Breakers.
  */
 export function autoFixGcpBottlenecks(arch) {
-  const actions = [];
+  const actions = [...autoMitigateActiveChaosInGcp(arch)];
 
   const hasArmor = arch.nodes.some((n) => GCP_SERVICE_MAP[n.serviceId]?.behavior === 'WAF_SHIELD');
   const ddosSources = arch.nodes.filter(

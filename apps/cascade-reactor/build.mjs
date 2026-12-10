@@ -20,6 +20,7 @@ const MODULE_ORDER = [
   'constants.js',
   'gcp-catalog.js',
   'diagram-state.js',
+  'chaos-engine.js',
   'hydro-solver.js',
   'finops-roi.js',
   'data-volume-engine.js',

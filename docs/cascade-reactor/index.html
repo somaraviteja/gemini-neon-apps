@@ -1279,6 +1279,264 @@ input[type="range"] {
   flex: 1;
 }
 
+/* ============================================================================
+   LEFT SIDEBAR MODE TABS (GCP SHAPES | CHAOS ITEMS) & GCP MITIGATION PLAYBOOK
+   ============================================================================ */
+.palette-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.palette-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.palette-tab:hover {
+  color: var(--text-main);
+}
+
+.palette-tab.active {
+  background: var(--surface);
+  color: var(--g-blue);
+  border-color: var(--border);
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.08);
+}
+
+#tab-mode-chaos.active {
+  color: #c5221f;
+}
+
+.tab-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 9px;
+  background: rgba(60, 64, 67, 0.08);
+  color: inherit;
+}
+
+.tab-pill.live-chaos {
+  background: var(--g-red);
+  color: #ffffff;
+}
+
+.palette-controls-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.chaos-active-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--g-red-tint);
+  border: 1px solid #fad2cf;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #c5221f;
+}
+
+.chaos-drag-hint {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.chaos-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chaos-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: grab;
+  user-select: none;
+  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+
+.chaos-card:hover {
+  border-color: #bdc1c6;
+  background: #fafbfc;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.08);
+}
+
+.chaos-card.active {
+  background: #fef7f6;
+  border-color: #f28b82;
+}
+
+.chaos-card-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.chaos-icon-wrap {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.chaos-card-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.chaos-card-title {
+  font-size: 11.8px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.chaos-card-sub {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  line-height: 1.32;
+  margin-top: 2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.chaos-inject-btn {
+  appearance: none;
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid #d2e3fc;
+  background: var(--g-blue-tint);
+  color: var(--g-blue);
+  font-family: var(--font-sans);
+  font-size: 10.8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.chaos-inject-btn:hover {
+  background: #d2e3fc;
+  border-color: var(--g-blue);
+}
+
+.chaos-card.active .chaos-inject-btn {
+  background: var(--g-red);
+  border-color: var(--g-red);
+  color: #ffffff;
+}
+
+.chaos-card.active .chaos-inject-btn:hover {
+  background: #b3261e;
+}
+
+.chaos-playbook-card {
+  border-color: #f6aea9;
+  background: #fffafa;
+}
+
+.active-chaos-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.active-chaos-item {
+  padding: 7px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.active-chaos-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.active-chaos-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #c5221f;
+}
+
+.active-chaos-stop {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  border-radius: 4px;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.active-chaos-stop:hover {
+  border-color: var(--g-red);
+  color: var(--g-red);
+  background: var(--g-red-tint);
+}
+
+.active-chaos-status {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.active-chaos-mitigation {
+  font-size: 10.8px;
+  color: #137333;
+  background: var(--g-green-tint);
+  border: 1px solid #ceead6;
+  border-radius: 5px;
+  padding: 4px 6px;
+  line-height: 1.32;
+}
+
 @media (max-width: 1220px) {
   .brand-sub { display: none; }
   .template-select { max-width: 138px; }
@@ -1357,33 +1615,64 @@ input[type="range"] {
     </div>
   </header>
 
-  <!-- LEFT DOCKED GOOGLE CLOUD SHAPE LIBRARY -->
-  <aside id="left-palette" aria-label="Google Cloud Services Shape Library">
+  <!-- LEFT DOCKED GOOGLE CLOUD SHAPE LIBRARY & CHAOS ITEMS CATALOG -->
+  <aside id="left-palette" aria-label="Google Cloud Services and Chaos Items Library">
     <div class="palette-top">
-      <div class="section-heading-row">
-        <span class="section-eyebrow">GCP Shapes</span>
-        <span id="catalog-count-label" class="badge-count">38 Services</span>
+      <div class="palette-mode-tabs" role="tablist" aria-label="Sidebar Catalog Mode">
+        <button id="tab-mode-shapes" class="palette-tab active" type="button" role="tab" aria-selected="true">
+          <span>Shapes</span>
+          <span id="catalog-count-label" class="tab-pill">38</span>
+        </button>
+        <button id="tab-mode-chaos" class="palette-tab" type="button" role="tab" aria-selected="false">
+          <span>⚡ Chaos</span>
+          <span id="chaos-count-label" class="tab-pill">24</span>
+        </button>
       </div>
 
-      <input
-        id="palette-search"
-        class="g-input"
-        type="search"
-        placeholder="Search Compute, SQL, Spanner, AI..."
-        aria-label="Search Google Cloud Services"
-      />
+      <!-- TAB 1 CONTROLS: GCP SHAPES -->
+      <div id="shapes-controls" class="palette-controls-stack">
+        <input
+          id="palette-search"
+          class="g-input"
+          type="search"
+          placeholder="Search Compute, SQL, Spanner, AI..."
+          aria-label="Search Google Cloud Services"
+        />
 
-      <select id="category-select" class="g-select" aria-label="Filter by Google Cloud Category">
-        <option value="all">All Categories (38)</option>
-      </select>
+        <select id="category-select" class="g-select" aria-label="Filter by Google Cloud Category">
+          <option value="all">All Categories (38)</option>
+        </select>
 
-      <div class="region-adder-row">
-        <select id="add-region-select" class="g-select" aria-label="Select GCP Region Box"></select>
-        <button id="btn-add-region" class="g-btn g-btn--sm" type="button" title="Add resizable GCP Region / VPC container box">+ Region</button>
+        <div class="region-adder-row">
+          <select id="add-region-select" class="g-select" aria-label="Select GCP Region Box"></select>
+          <button id="btn-add-region" class="g-btn g-btn--sm" type="button" title="Add resizable GCP Region / VPC container box">+ Region</button>
+        </div>
+      </div>
+
+      <!-- TAB 2 CONTROLS: CHAOS ENGINEERING & FAULT INJECTION -->
+      <div id="chaos-controls" class="palette-controls-stack" style="display:none;">
+        <input
+          id="chaos-search"
+          class="g-input"
+          type="search"
+          placeholder="Search chaos (SQL, Stampede, 429...)"
+          aria-label="Search Chaos Items"
+        />
+
+        <select id="chaos-category-select" class="g-select" aria-label="Filter by Chaos Category">
+          <option value="all">All Chaos Domains (24)</option>
+        </select>
+
+        <div id="chaos-active-strip" class="chaos-active-strip" style="display:none;">
+          <span id="chaos-active-summary">⚡ 0 Active</span>
+          <button id="btn-stop-all-chaos" class="g-btn g-btn--sm g-btn--danger" type="button">Stop All</button>
+        </div>
+        <div class="chaos-drag-hint">Click <strong>Inject</strong> or drag onto a node / wire</div>
       </div>
     </div>
 
     <div id="palette-scroll" class="palette-scroll"></div>
+    <div id="chaos-scroll" class="palette-scroll" style="display:none;"></div>
   </aside>
 
   <!-- RIGHT CONTEXT-SENSITIVE INSPECTOR (SWITCHES BETWEEN OVERVIEW & PER-ICON CONFIG) -->
@@ -1400,6 +1689,14 @@ input[type="range"] {
         <div>
           <button id="btn-banner-fix" class="g-btn g-btn--sm g-btn--tonal-green" type="button" style="display:none;">Apply Recommended Fix</button>
         </div>
+      </div>
+
+      <div id="active-chaos-card" class="inspector-card chaos-playbook-card" style="display:none;">
+        <div class="section-heading-row">
+          <span class="section-eyebrow" style="color:var(--g-red);">⚡ Active Chaos &amp; GCP Mitigation</span>
+          <button id="btn-inspector-stop-chaos" class="g-btn g-btn--sm g-btn--danger" type="button">Stop All</button>
+        </div>
+        <div id="active-chaos-list" class="active-chaos-list"></div>
       </div>
 
       <div class="inspector-card">
@@ -3912,6 +4209,9 @@ function createArchitectureFromSpec(spec = {}) {
     regions,
     nodes,
     edges,
+    activeChaos: Array.isArray(spec.activeChaos)
+      ? spec.activeChaos.map((c) => ({ ...c }))
+      : [],
     shockwaves: [],
     telemetry: {
       cleanDemandRps: 0,
@@ -4305,6 +4605,9 @@ function serializeArchitectureSpec(arch) {
       toPort: e.toPort,
       weight: Number(e.weight.toFixed(2)),
     })),
+    activeChaos: Array.isArray(arch.activeChaos)
+      ? arch.activeChaos.map((c) => ({ ...c }))
+      : [],
   };
 }
 
@@ -4363,12 +4666,1328 @@ class UndoHistoryManager {
   }
 }
 
+// ===== chaos-engine.js =====
+/**
+ * Cascade Reactor (GCP Edition) — Interactive Chaos Engineering & Fault Injection Engine
+ *
+ * Inspired by visual chaos simulators and Google Cloud Fault Injection Testing (FIT),
+ * with deep GCP SKU physics awareness:
+ *  - Cloud SQL Zonal crash vs. Regional HA standby promotion vs. Multi-Region Spanner Paxos quorum
+ *  - Connection Pool Exhaustion vs. Managed PgBouncer / Cloud SQL Auth Proxy multiplexing
+ *  - Spot VM Preemption Wave vs. On-Demand / Committed Use Discount (CUD) immunity
+ *  - Payload Bloat cascading into wire MB/s, GCS/BigQuery TB/mo growth, and Dataflow consumer lag
+ *  - Vertex AI PayGo 429 & Token Context Bomb vs. Provisioned Throughput (GSUs) & Semantic Cache
+ */
+
+const CHAOS_CATEGORIES = [
+  { id: 'network', label: 'Network & Links', color: '#1a73e8' },
+  { id: 'infra', label: 'Infrastructure & Compute', color: '#e37400' },
+  { id: 'traffic', label: 'Traffic & Ingress', color: '#f29900' },
+  { id: 'data', label: 'Data Layer & Cache', color: '#1e8e3e' },
+  { id: 'app', label: 'Application Runtime', color: '#1967d2' },
+  { id: 'dependency', label: 'GCP, AI & Dependencies', color: '#d93025' },
+];
+
+const CHAOS_ITEMS = [
+  // 1. NETWORK (4)
+  {
+    id: 'latency-injection',
+    name: 'Latency Injection',
+    shortTag: '+380ms FIT Delay',
+    category: 'network',
+    targetKind: 'edge',
+    glyph: 'clock',
+    summary: 'Injects +380 ms L7/wire RTT delay (GCP Fault Injection Testing HTTP delay).',
+    gcpMitigation: 'Increase client timeout budget or enable Circuit Breaker + multi-region Global XLB.',
+  },
+  {
+    id: 'network-partition',
+    name: 'Network Partition',
+    shortTag: 'Link Severed',
+    category: 'network',
+    targetKind: 'edge',
+    glyph: 'cut',
+    summary: 'Completely severs target VPC connector wire or Interconnect path (0 RPS across link).',
+    gcpMitigation: 'Add a secondary GCP region backend behind Global Anycast XLB for instant rerouting.',
+  },
+  {
+    id: 'packet-loss',
+    name: 'Packet Loss (18%)',
+    shortTag: '18% Pkt Loss',
+    category: 'network',
+    targetKind: 'edge',
+    glyph: 'drop',
+    summary: 'Randomly drops 18% of packets on wire, triggering TCP retransmits and retry storms.',
+    gcpMitigation: 'Enable Decorrelated Jitter Retry Budget and route over Google Cloud Premium Tier.',
+  },
+  {
+    id: 'bandwidth-throttle',
+    name: 'Bandwidth Throttle',
+    shortTag: '5 MB/s Cap',
+    category: 'network',
+    targetKind: 'edge',
+    glyph: 'gauge',
+    summary: 'Caps wire throughput to 5 MB/s, choking large responses and saturating egress.',
+    gcpMitigation: 'Offload static payloads to Cloud CDN or scale Cloud Interconnect / Cloud NAT.',
+  },
+
+  // 2. INFRASTRUCTURE (4)
+  {
+    id: 'node-failure',
+    name: 'Node / Zone Failure',
+    shortTag: 'Zone Crash',
+    category: 'infra',
+    targetKind: 'node',
+    glyph: 'flame',
+    summary: 'Crashes a single zone/instance — takes down single-VM services, degrades multi-zone MIGs.',
+    gcpMitigation: 'Deploy across multiple zones with Regional MIG / Regional GKE and min_instances >= 2.',
+  },
+  {
+    id: 'disk-full',
+    name: 'Disk Full (ENOSPC)',
+    shortTag: 'Disk 100% Full',
+    category: 'infra',
+    targetKind: 'node',
+    glyph: 'disk',
+    summary: 'Persistent Disk / Hyperdisk hits 100% capacity; WAL flushes and local writes fail.',
+    gcpMitigation: 'Enable Cloud SQL Automatic Storage Increase and stream object writes to Cloud Storage.',
+  },
+  {
+    id: 'cpu-spike',
+    name: 'CPU Spike',
+    shortTag: 'CPU 100% Throttle',
+    category: 'infra',
+    targetKind: 'node',
+    glyph: 'cpu',
+    summary: 'Pins vCPUs at 100%; shared-core e2 VMs throttle severely under noisy-neighbor contention.',
+    gcpMitigation: 'Upgrade shared-core e2 instances to dedicated c3-standard / n2-standard VMs.',
+  },
+  {
+    id: 'memory-pressure',
+    name: 'Memory Pressure',
+    shortTag: 'OOM Thrash',
+    category: 'infra',
+    targetKind: 'node',
+    glyph: 'mem',
+    summary: 'High container RSS triggers Linux OOMKills, GC pauses, and cold-restart thrashing.',
+    gcpMitigation: 'Select a higher-memory SKU (4 GiB+ Cloud Run / n2-standard-8) and enable CoDel Shedding.',
+  },
+
+  // 3. TRAFFIC (4)
+  {
+    id: 'request-spike',
+    name: 'Request Spike (2.8×)',
+    shortTag: '2.8× Surge',
+    category: 'traffic',
+    targetKind: 'source',
+    glyph: 'spike',
+    summary: 'Sudden 2.8× viral traffic surge slamming cold serverless containers and DB pools.',
+    gcpMitigation: 'Pre-warm Cloud Run (min_instances >= 2), add Cloud CDN, and enable CoDel Load Shedding.',
+  },
+  {
+    id: 'payload-bloat',
+    name: 'Payload Bloat (10×)',
+    shortTag: '10× Payload',
+    category: 'traffic',
+    targetKind: 'source',
+    glyph: 'bloat',
+    summary: 'Request/response bodies swell 10×, spiking wire MB/s, egress cost, and TB/mo storage.',
+    gcpMitigation: 'Enable Cloud CDN compression, upload direct to GCS signed URLs, and use GCS Autoclass.',
+  },
+  {
+    id: 'slow-clients',
+    name: 'Slow Clients',
+    shortTag: 'Slowloris Hold',
+    category: 'traffic',
+    targetKind: 'node',
+    glyph: 'hourglass',
+    summary: 'Clients hold sockets open 6× longer, exhausting concurrency slots on unbuffered backends.',
+    gcpMitigation: 'Terminate traffic at Global External Application LB (GFE proxy buffers slow clients).',
+  },
+  {
+    id: 'thundering-herd',
+    name: 'Thundering Herd',
+    shortTag: 'Sync Retries',
+    category: 'traffic',
+    targetKind: 'global',
+    glyph: 'herd',
+    summary: 'All clients retry failed requests simultaneously without jitter, locking up recovery.',
+    gcpMitigation: 'Enable Decorrelated Jitter Retry Budget and Singleflight Request Coalescing.',
+  },
+
+  // 4. DATA LAYER (4)
+  {
+    id: 'database-crash',
+    name: 'Database Crash',
+    shortTag: 'DB Primary Down',
+    category: 'data',
+    targetKind: 'db',
+    glyph: 'dbcrash',
+    summary: 'Primary DB crashes — total outage on Zonal SQL, automatic standby failover on Regional HA.',
+    gcpMitigation: 'Configure Cloud SQL / AlloyDB as Regional HA (Multi-Zone) or use Multi-Region Spanner.',
+  },
+  {
+    id: 'replication-lag',
+    name: 'Replication Lag',
+    shortTag: 'Replica Lagging',
+    category: 'data',
+    targetKind: 'data',
+    glyph: 'lag',
+    summary: 'Read replicas and Pub/Sub → Dataflow streaming consumers fall behind write WAL.',
+    gcpMitigation: 'Scale Dataflow workers / c3-standard SKU and provision dedicated Cloud SQL Read Replicas.',
+  },
+  {
+    id: 'cache-stampede',
+    name: 'Cache Stampede',
+    shortTag: 'Cache Cold 3%',
+    category: 'data',
+    targetKind: 'cache',
+    glyph: 'stampede',
+    summary: 'Memorystore / Cloud CDN keys expire together; 97% of traffic slams downstream databases.',
+    gcpMitigation: 'Enable Singleflight Request Coalescing on Memorystore Redis and Cloud CDN.',
+  },
+  {
+    id: 'connection-pool-exhaustion',
+    name: 'Connection Pool Exhaustion',
+    shortTag: 'Max Conns Locked',
+    category: 'data',
+    targetKind: 'db',
+    glyph: 'pool',
+    summary: 'Serverless burst saturates PostgreSQL/MySQL max_connections unless PgBouncer is active.',
+    gcpMitigation: 'Enable Managed PgBouncer / Cloud SQL Auth Proxy pooling in the DB inspector.',
+  },
+
+  // 5. APPLICATION (4)
+  {
+    id: 'memory-leak',
+    name: 'Memory Leak',
+    shortTag: 'Heap Leak Loop',
+    category: 'app',
+    targetKind: 'compute',
+    glyph: 'leak',
+    summary: 'Gradual heap growth degrades latency over time until periodic OOM crash-loop restarts.',
+    gcpMitigation: 'Enable CoDel Load Shedding and scale stateless replicas with health-check draining.',
+  },
+  {
+    id: 'thread-pool-exhaustion',
+    name: 'Thread Pool Exhaustion',
+    shortTag: 'Workers Pinned',
+    category: 'app',
+    targetKind: 'compute',
+    glyph: 'threads',
+    summary: 'Blocking downstream I/O pins 70% of worker threads and Cloud Run concurrency slots.',
+    gcpMitigation: 'Decouple synchronous writes with Cloud Pub/Sub and raise Cloud Run max instances.',
+  },
+  {
+    id: 'deadlock',
+    name: 'Deadlock / Hot Lock',
+    shortTag: 'Mutex Deadlock',
+    category: 'app',
+    targetKind: 'db',
+    glyph: 'lock',
+    summary: 'Distributed row-lock contention freezes 78% of concurrent write transactions.',
+    gcpMitigation: 'Coalesce hot keys via Singleflight + Memorystore or shard writes in Cloud Spanner.',
+  },
+  {
+    id: 'cascading-failure',
+    name: 'Cascading Failure',
+    shortTag: 'Cascade Storm',
+    category: 'app',
+    targetKind: 'compute',
+    glyph: 'cascade',
+    summary: 'Downstream latency triggers upstream timeouts and multi-hop retry amplification.',
+    gcpMitigation: 'Enable Circuit Breakers and Decorrelated Jitter Retry Budgets across service hops.',
+  },
+
+  // 6. GCP, AI & DEPENDENCY (4)
+  {
+    id: 'third-party-timeout',
+    name: 'Third-Party Timeout',
+    shortTag: '3rd-Party 2.5s',
+    category: 'dependency',
+    targetKind: 'dependency',
+    glyph: 'ext',
+    summary: 'External payment/webhook API stalls for 2.5s, blocking synchronous callers.',
+    gcpMitigation: 'Wrap 3rd-Party API nodes in a Circuit Breaker or decouple via Cloud Tasks / Pub/Sub.',
+  },
+  {
+    id: 'spot-preemption',
+    name: 'Spot VM Preemption Wave',
+    shortTag: 'Spot Reclaimed',
+    category: 'dependency',
+    targetKind: 'compute',
+    glyph: 'spot',
+    summary: 'GCP reclaims 72% of Spot VMs/GKE Spot nodes during regional capacity crunch.',
+    gcpMitigation: 'Switch latency-critical tiers from Spot VMs to On-Demand or 1-Yr / 3-Yr CUD.',
+  },
+  {
+    id: 'vertex-quota-429',
+    name: 'Vertex AI 429 & Token Bomb',
+    shortTag: 'AI 429 + 4× Tok',
+    category: 'dependency',
+    targetKind: 'ai',
+    glyph: 'ai429',
+    summary: 'Runaway agent prompts bloat context 4× and hit Vertex PayGo 429 RPM throttling.',
+    gcpMitigation: 'Reserve Provisioned Throughput (GSUs) and front Vertex AI with Memorystore Semantic Cache.',
+  },
+  {
+    id: 'kms-key-revocation',
+    name: 'Cloud KMS Key Revoked',
+    shortTag: 'KMS 403 Deny',
+    category: 'dependency',
+    targetKind: 'security',
+    glyph: 'kms',
+    summary: 'Disabled CMEK key or broken IAM Workload Identity blocks 75% of encrypted DB reads.',
+    gcpMitigation: 'Configure Cloud KMS 90-day auto-rotation and harden VPC-SC + CMEK bindings.',
+  },
+];
+
+const CHAOS_ITEM_MAP = Object.fromEntries(CHAOS_ITEMS.map((c) => [c.id, c]));
+
+const CH_DB_SERVICES = new Set([
+  'cloud-sql',
+  'alloydb',
+  'cloud-spanner',
+  'firestore',
+  'bigtable',
+  'bigquery',
+]);
+
+const CH_STORAGE_SERVICES = new Set([
+  'cloud-storage',
+  'bigquery',
+  'cloud-sql',
+  'alloydb',
+  'bigtable',
+  'firestore',
+]);
+
+const CH_STREAM_SERVICES = new Set(['pubsub', 'dataflow', 'dataproc', 'cloud-tasks', 'eventarc']);
+
+function ensureChaosState(arch) {
+  if (!arch) return [];
+  if (!Array.isArray(arch.activeChaos)) {
+    arch.activeChaos = [];
+  }
+  return arch.activeChaos;
+}
+
+function searchChaosCatalog(query = '', categoryFilter = 'all') {
+  const q = String(query || '').trim().toLowerCase();
+  return CHAOS_ITEMS.filter((item) => {
+    if (categoryFilter !== 'all' && item.category !== categoryFilter) return false;
+    if (!q) return true;
+    return (
+      item.name.toLowerCase().includes(q) ||
+      item.shortTag.toLowerCase().includes(q) ||
+      item.summary.toLowerCase().includes(q) ||
+      item.gcpMitigation.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q)
+    );
+  });
+}
+
+/**
+ * Picks the most appropriate target node or wire on `arch` when a user clicks 1-click "Inject"
+ * (or validates an explicit drag-and-drop node/edge target).
+ */
+function resolveChaosTarget(arch, chaosId, explicitTarget = null) {
+  const meta = CHAOS_ITEM_MAP[chaosId];
+  if (!meta || !arch) return { targetType: 'global', targetId: null, targetLabel: 'Global Topology' };
+
+  const nodes = arch.nodes || [];
+  const edges = arch.edges || [];
+
+  // 1. Explicit drag-and-drop onto a specific node or edge
+  if (explicitTarget && explicitTarget.targetId) {
+    if (explicitTarget.targetType === 'edge') {
+      const e = edges.find((x) => x.id === explicitTarget.targetId);
+      if (e) {
+        const src = nodes.find((n) => n.id === e.from);
+        const dst = nodes.find((n) => n.id === e.to);
+        return {
+          targetType: 'edge',
+          targetId: e.id,
+          targetLabel: src && dst ? `${src.label} → ${dst.label}` : e.id,
+        };
+      }
+    } else if (explicitTarget.targetType === 'node') {
+      const n = nodes.find((x) => x.id === explicitTarget.targetId);
+      if (n) {
+        if (meta.targetKind === 'edge') {
+          const inEdge = edges.find((e) => e.to === n.id) || edges.find((e) => e.from === n.id);
+          if (inEdge) {
+            const src = nodes.find((x) => x.id === inEdge.from);
+            const dst = nodes.find((x) => x.id === inEdge.to);
+            return {
+              targetType: 'edge',
+              targetId: inEdge.id,
+              targetLabel: src && dst ? `${src.label} → ${dst.label}` : inEdge.id,
+            };
+          }
+        }
+        return { targetType: 'node', targetId: n.id, targetLabel: n.label };
+      }
+    }
+  }
+
+  // 2. Smart automatic target resolution by fault domain
+  if (meta.targetKind === 'global') {
+    return { targetType: 'global', targetId: null, targetLabel: 'All Client Paths' };
+  }
+
+  if (meta.targetKind === 'edge') {
+    if (edges.length === 0) {
+      return { targetType: 'global', targetId: null, targetLabel: 'All Network Links' };
+    }
+    // Prefer an internal service-to-service or backend wire with visible span
+    const ranked = [...edges].sort((a, b) => {
+      const srcA = nodes.find((n) => n.id === a.from);
+      const srcB = nodes.find((n) => n.id === b.from);
+      const dstA = nodes.find((n) => n.id === a.to);
+      const dstB = nodes.find((n) => n.id === b.to);
+      const internalA = GCP_SERVICE_MAP[srcA?.serviceId]?.category !== 'sources' ? 3.5 : 1.0;
+      const internalB = GCP_SERVICE_MAP[srcB?.serviceId]?.category !== 'sources' ? 3.5 : 1.0;
+      const scoreA =
+        (a.flowRps || 1) * internalA * (CH_DB_SERVICES.has(dstA?.serviceId) ? 1.8 : 1.0);
+      const scoreB =
+        (b.flowRps || 1) * internalB * (CH_DB_SERVICES.has(dstB?.serviceId) ? 1.8 : 1.0);
+      return scoreB - scoreA;
+    });
+    const chosen = ranked[0];
+    const src = nodes.find((n) => n.id === chosen.from);
+    const dst = nodes.find((n) => n.id === chosen.to);
+    return {
+      targetType: 'edge',
+      targetId: chosen.id,
+      targetLabel: src && dst ? `${src.label} → ${dst.label}` : chosen.id,
+    };
+  }
+
+  const nonSources = nodes.filter((n) => {
+    const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+    return b !== 'SOURCE_CLEAN' && b !== 'SOURCE_DDOS';
+  });
+
+  let candidate = null;
+  if (meta.targetKind === 'source') {
+    candidate =
+      nodes.find((n) => GCP_SERVICE_MAP[n.serviceId]?.behavior === 'SOURCE_CLEAN') || nodes[0];
+  } else if (meta.targetKind === 'db') {
+    candidate =
+      nonSources.find((n) => n.serviceId === 'cloud-sql' || n.serviceId === 'alloydb') ||
+      nonSources.find((n) => CH_DB_SERVICES.has(n.serviceId)) ||
+      nonSources[nonSources.length - 1];
+  } else if (meta.targetKind === 'cache') {
+    candidate =
+      nonSources.find((n) => {
+        const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+        return b === 'MEM_CACHE' || b === 'EDGE_CACHE';
+      }) || nonSources[0];
+  } else if (meta.targetKind === 'data') {
+    candidate =
+      nonSources.find((n) => CH_STREAM_SERVICES.has(n.serviceId)) ||
+      nonSources.find((n) => CH_DB_SERVICES.has(n.serviceId)) ||
+      nonSources[nonSources.length - 1];
+  } else if (meta.targetKind === 'ai') {
+    candidate =
+      nonSources.find((n) => GCP_SERVICE_MAP[n.serviceId]?.behavior === 'AI_ACCELERATOR') ||
+      nonSources[nonSources.length - 1];
+  } else if (meta.targetKind === 'dependency') {
+    candidate =
+      nonSources.find((n) => n.serviceId === 'external-api') ||
+      nonSources[nonSources.length - 1];
+  } else if (meta.targetKind === 'security') {
+    candidate =
+      nonSources.find((n) => CH_STORAGE_SERVICES.has(n.serviceId)) ||
+      nonSources[nonSources.length - 1];
+  } else if (chaosId === 'spot-preemption') {
+    candidate =
+      nonSources.find((n) => n.config?.provisioningModel === 'spot') ||
+      nonSources.find((n) => {
+        const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+        return b === 'SERVERLESS' || b === 'VM_POOL' || b === 'K8S_CLUSTER';
+      }) ||
+      nonSources[0];
+  } else if (chaosId === 'disk-full') {
+    candidate =
+      nonSources.find((n) => CH_STORAGE_SERVICES.has(n.serviceId)) ||
+      nonSources[nonSources.length - 1];
+  } else if (chaosId === 'slow-clients') {
+    candidate =
+      nonSources.find((n) => {
+        const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+        return b === 'EDGE_LB' || b === 'API_GATEWAY';
+      }) || nonSources[0];
+  } else {
+    // 'compute' or general 'node'
+    candidate =
+      nonSources.find((n) => {
+        const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+        return b === 'SERVERLESS' || b === 'K8S_CLUSTER' || b === 'VM_POOL';
+      }) || nonSources[0];
+  }
+
+  if (candidate) {
+    return { targetType: 'node', targetId: candidate.id, targetLabel: candidate.label };
+  }
+  return { targetType: 'global', targetId: null, targetLabel: 'Global Topology' };
+}
+
+function isChaosActive(arch, chaosId) {
+  const list = ensureChaosState(arch);
+  return list.some((c) => c.chaosId === chaosId);
+}
+
+function injectChaosFault(arch, chaosId, explicitTarget = null) {
+  const meta = CHAOS_ITEM_MAP[chaosId];
+  if (!meta || !arch) return null;
+  const list = ensureChaosState(arch);
+
+  const resolved = resolveChaosTarget(arch, chaosId, explicitTarget);
+  const existingIdx = list.findIndex((c) => c.chaosId === chaosId);
+  const entry = {
+    chaosId,
+    targetType: resolved.targetType,
+    targetId: resolved.targetId,
+    targetLabel: resolved.targetLabel,
+    startedAtSec: Number(arch.simTimeSec || 0),
+  };
+
+  if (existingIdx >= 0) {
+    list[existingIdx] = entry;
+  } else {
+    list.push(entry);
+  }
+
+  // Emit tactile shockwave on targeted node or wire midpoint
+  if (Array.isArray(arch.shockwaves)) {
+    if (entry.targetType === 'node' && entry.targetId) {
+      const n = arch.nodes.find((x) => x.id === entry.targetId);
+      if (n) arch.shockwaves.push({ x: n.x, y: n.y, age: 0, maxAge: 1.25, color: '#d93025' });
+    } else if (entry.targetType === 'edge' && entry.targetId) {
+      const e = arch.edges.find((x) => x.id === entry.targetId);
+      const src = e && arch.nodes.find((x) => x.id === e.from);
+      const dst = e && arch.nodes.find((x) => x.id === e.to);
+      if (src && dst) {
+        arch.shockwaves.push({
+          x: (src.x + dst.x) * 0.5,
+          y: (src.y + dst.y) * 0.5,
+          age: 0,
+          maxAge: 1.25,
+          color: '#d93025',
+        });
+      }
+    }
+  }
+
+  return entry;
+}
+
+function stopChaosFault(arch, chaosId) {
+  const list = ensureChaosState(arch);
+  const before = list.length;
+  arch.activeChaos = list.filter((c) => c.chaosId !== chaosId);
+  return arch.activeChaos.length < before;
+}
+
+function toggleChaosFault(arch, chaosId, explicitTarget = null) {
+  if (isChaosActive(arch, chaosId) && !explicitTarget) {
+    stopChaosFault(arch, chaosId);
+    return { active: false, entry: null };
+  }
+  const entry = injectChaosFault(arch, chaosId, explicitTarget);
+  return { active: true, entry };
+}
+
+function clearAllChaosFaults(arch) {
+  if (!arch) return 0;
+  const count = Array.isArray(arch.activeChaos) ? arch.activeChaos.length : 0;
+  arch.activeChaos = [];
+  return count;
+}
+
+/**
+ * Rebinds or prunes targets if a user deletes a targeted node/edge while chaos is active,
+ * and computes per-node, per-edge, and global physics modifiers for the current simulation step!
+ */
+function evaluateActiveChaosEffects(arch) {
+  const list = ensureChaosState(arch);
+  const result = {
+    activeCount: list.length,
+    sourceRpsMult: 1.0,
+    payloadKbMult: 1.0,
+    retrySpawnMult: 1.0,
+    disableJitterDecay: false,
+    forceCacheCold: false,
+    replicationDrainMult: 1.0,
+    aiTokenBloatMult: 1.0,
+    aiQuotaCapMult: 1.0,
+    securityScorePenalty: 0,
+    securityFindings: [],
+    byNodeId: {},
+    byEdgeId: {},
+    activeSummaries: [],
+  };
+
+  if (list.length === 0) return result;
+
+  const nodeMap = Object.fromEntries((arch.nodes || []).map((n) => [n.id, n]));
+  const edgeMap = Object.fromEntries((arch.edges || []).map((e) => [e.id, e]));
+
+  const ensureNodeMod = (nodeId) => {
+    if (!result.byNodeId[nodeId]) {
+      result.byNodeId[nodeId] = {
+        capacityMult: 1.0,
+        slowdownMult: 1.0,
+        addedLatencyMs: 0,
+        goodputSurvivalCap: 1.0,
+        connectionHoldMult: 1.0,
+        maxConnMult: 1.0,
+        forceCacheHitRate: null,
+        forceOffline: false,
+        badges: [],
+        chaosIds: [],
+      };
+    }
+    return result.byNodeId[nodeId];
+  };
+
+  const ensureEdgeMod = (edgeId) => {
+    if (!result.byEdgeId[edgeId]) {
+      result.byEdgeId[edgeId] = {
+        severed: false,
+        addedOneWayMs: 0,
+        packetLossFrac: 0,
+        bandwidthCapMbPerSec: null,
+        badges: [],
+        chaosIds: [],
+      };
+    }
+    return result.byEdgeId[edgeId];
+  };
+
+  for (const entry of list) {
+    const meta = CHAOS_ITEM_MAP[entry.chaosId];
+    if (!meta) continue;
+
+    // Re-resolve if target node or wire was deleted
+    if (
+      (entry.targetType === 'node' && entry.targetId && !nodeMap[entry.targetId]) ||
+      (entry.targetType === 'edge' && entry.targetId && !edgeMap[entry.targetId])
+    ) {
+      const rebound = resolveChaosTarget(arch, entry.chaosId);
+      entry.targetType = rebound.targetType;
+      entry.targetId = rebound.targetId;
+      entry.targetLabel = rebound.targetLabel;
+    } else if (entry.targetType === 'node' && nodeMap[entry.targetId]) {
+      entry.targetLabel = nodeMap[entry.targetId].label;
+    } else if (entry.targetType === 'edge' && edgeMap[entry.targetId]) {
+      const e = edgeMap[entry.targetId];
+      const s = nodeMap[e.from];
+      const d = nodeMap[e.to];
+      if (s && d) entry.targetLabel = `${s.label} → ${d.label}`;
+    }
+
+    let statusNote = meta.shortTag;
+
+    switch (entry.chaosId) {
+      case 'latency-injection': {
+        if (entry.targetId && edgeMap[entry.targetId]) {
+          const em = ensureEdgeMod(entry.targetId);
+          em.addedOneWayMs += 190; // +380 ms RTT
+          em.badges.push('⚡ +380ms FIT Delay');
+          em.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'network-partition': {
+        if (entry.targetId && edgeMap[entry.targetId]) {
+          const em = ensureEdgeMod(entry.targetId);
+          em.severed = true;
+          em.badges.push('⚡ Partitioned · 0 RPS');
+          em.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'packet-loss': {
+        if (entry.targetId && edgeMap[entry.targetId]) {
+          const em = ensureEdgeMod(entry.targetId);
+          em.packetLossFrac = Math.max(em.packetLossFrac, 0.18);
+          em.addedOneWayMs += 48; // TCP retransmit RTT penalty
+          em.badges.push('⚡ 18% Pkt Loss');
+          em.chaosIds.push(entry.chaosId);
+        }
+        result.retrySpawnMult *= 1.45;
+        break;
+      }
+
+      case 'bandwidth-throttle': {
+        if (entry.targetId && edgeMap[entry.targetId]) {
+          const em = ensureEdgeMod(entry.targetId);
+          em.bandwidthCapMbPerSec =
+            em.bandwidthCapMbPerSec === null ? 5.0 : Math.min(em.bandwidthCapMbPerSec, 5.0);
+          em.badges.push('⚡ 5 MB/s Cap');
+          em.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'node-failure': {
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          const specs = resolveNodeSkuSpecs(node);
+          const isGkeRegional =
+            node.serviceId === 'gke' && node.config?.clusterMode !== 'standard-zonal';
+          const isMultiZoneOrHa =
+            specs.isGlobalEffective ||
+            node.config?.haMode === 'REGIONAL' ||
+            node.config?.availabilityType === 'REGIONAL' ||
+            isGkeRegional ||
+            node.minUnits >= 2 ||
+            node.currentUnits >= 1.8;
+          if (isMultiZoneOrHa) {
+            nm.capacityMult *= 0.58;
+            nm.addedLatencyMs += 24;
+            nm.badges.push('⚡ 1 Zone Down (HA Surviving)');
+            statusNote = '1 Zone Down · Multi-Zone Surviving';
+          } else {
+            nm.forceOffline = true;
+            nm.capacityMult *= 0.02;
+            nm.goodputSurvivalCap = 0;
+            nm.badges.push('⚡ Zonal Crash · OFFLINE');
+            statusNote = 'Single-Zone Instance Offline';
+          }
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'disk-full': {
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          const autoResize =
+            Boolean(node.config?.storageAutoResize) ||
+            node.config?.diskType === 'hyperdisk' ||
+            node.serviceId === 'cloud-storage' ||
+            node.serviceId === 'bigquery';
+          if (autoResize) {
+            nm.slowdownMult *= 1.15;
+            nm.badges.push('⚡ Elastic Storage Expanded ✓');
+            statusNote = 'Mitigated by Elastic / Hyperdisk Storage';
+          } else {
+            nm.capacityMult *= 0.24;
+            nm.slowdownMult *= 3.2;
+            nm.goodputSurvivalCap = Math.min(nm.goodputSurvivalCap, 0.22);
+            nm.badges.push('⚡ Disk Full · ENOSPC');
+          }
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'cpu-spike': {
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          const isSharedE2 =
+            String(node.skuId || '').startsWith('e2-micro') ||
+            String(node.skuId || '').startsWith('e2-medium') ||
+            String(node.skuId || '').startsWith('db-f1-micro') ||
+            String(node.skuId || '') === 'cr-05c-512m';
+          nm.capacityMult *= isSharedE2 ? 0.32 : 0.56;
+          nm.slowdownMult *= isSharedE2 ? 3.1 : 1.85;
+          nm.badges.push(isSharedE2 ? '⚡ Shared CPU Throttled!' : '⚡ CPU Spike 100%');
+          statusNote = isSharedE2 ? 'Shared-Core Throttling (3.1×)' : 'Dedicated vCPU Contention';
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'memory-pressure': {
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          const skuStr = String(node.skuId || '');
+          const hasHighMem =
+            skuStr.includes('standard-8') ||
+            skuStr.includes('standard-44') ||
+            skuStr.includes('cr-4c-8g') ||
+            skuStr.includes('cr-8c-32g') ||
+            skuStr.includes('gke-pod-4c') ||
+            skuStr.includes('gke-pod-8c') ||
+            skuStr.includes('16384') ||
+            skuStr.includes('32768');
+          nm.capacityMult *= hasHighMem ? 0.78 : 0.45;
+          nm.addedLatencyMs += hasHighMem ? 35 : 190;
+          nm.badges.push(hasHighMem ? '⚡ GC Pressure (Absorbed)' : '⚡ OOMKill Loop!');
+          statusNote = hasHighMem ? 'Absorbed by High-Memory SKU' : 'Container OOMKill Thrashing';
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'request-spike': {
+        result.sourceRpsMult *= 2.8;
+        if (entry.targetId && nodeMap[entry.targetId]) {
+          const nm = ensureNodeMod(entry.targetId);
+          nm.badges.push('⚡ 2.8× Viral Surge');
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'payload-bloat': {
+        result.payloadKbMult *= 10.0;
+        if (entry.targetId && nodeMap[entry.targetId]) {
+          const nm = ensureNodeMod(entry.targetId);
+          nm.badges.push('⚡ 10× Payload Bloat');
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'slow-clients': {
+        const hasGfeFront = (arch.nodes || []).some(
+          (n) => n.serviceId === 'cloud-load-balancing' || n.serviceId === 'cloud-armor'
+        );
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          if (hasGfeFront && node.serviceId === 'cloud-load-balancing') {
+            nm.addedLatencyMs += 18;
+            nm.badges.push('⚡ GFE Buffering Slow Clients ✓');
+            statusNote = 'Buffered by Global Anycast GFE';
+          } else {
+            nm.connectionHoldMult *= hasGfeFront ? 1.8 : 6.0;
+            nm.capacityMult *= hasGfeFront ? 0.82 : 0.38;
+            nm.addedLatencyMs += hasGfeFront ? 35 : 220;
+            nm.badges.push('⚡ Slowloris Socket Hold');
+          }
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'thundering-herd': {
+        result.retrySpawnMult *= 2.6;
+        result.disableJitterDecay = true;
+        break;
+      }
+
+      case 'database-crash': {
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          const specs = resolveNodeSkuSpecs(node);
+          const isSpannerMulti =
+            node.serviceId === 'cloud-spanner' && specs.isGlobalEffective;
+          const isAlloyHa =
+            node.serviceId === 'alloydb' &&
+            (Number(node.config?.readPoolNodes || 0) >= 2 || node.config?.haMode === 'REGIONAL');
+          const isRegionalHa =
+            specs.isGlobalEffective ||
+            node.config?.haMode === 'REGIONAL' ||
+            node.config?.availabilityType === 'REGIONAL' ||
+            isAlloyHa;
+
+          if (isSpannerMulti) {
+            nm.addedLatencyMs += 12;
+            nm.capacityMult *= 0.94;
+            nm.badges.push('⚡ Paxos Quorum Intact ✓');
+            statusNote = 'Spanner Multi-Region Quorum Survived';
+          } else if (isRegionalHa) {
+            const elapsed = Math.max(0, Number(arch.simTimeSec || 0) - Number(entry.startedAtSec || 0));
+            const promoted = elapsed > 2.5;
+            nm.capacityMult *= promoted ? 0.88 : 0.55;
+            nm.addedLatencyMs += promoted ? 22 : 135;
+            nm.badges.push(promoted ? '⚡ HA Standby Promoted ✓' : '⚡ Promoting HA Standby...');
+            statusNote = promoted ? 'Regional HA Standby Active' : 'Failing over to HA Standby...';
+          } else {
+            nm.forceOffline = true;
+            nm.capacityMult *= 0.01;
+            nm.goodputSurvivalCap = 0;
+            nm.badges.push('⚡ Zonal DB Crash · OFFLINE');
+            statusNote = 'Zonal DB Down — Enable Regional HA!';
+          }
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'replication-lag': {
+        result.replicationDrainMult *= 0.28;
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          const replicas = Number(node.config?.readReplicas || node.config?.readPoolNodes || 0);
+          nm.slowdownMult *= replicas >= 2 ? 1.2 : 1.75;
+          nm.addedLatencyMs += replicas >= 2 ? 25 : 95;
+          nm.badges.push('⚡ Replica / Consumer Lag');
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'cache-stampede': {
+        result.forceCacheCold = true;
+        const caches = (arch.nodes || []).filter((n) => {
+          const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+          return b === 'MEM_CACHE' || b === 'EDGE_CACHE';
+        });
+        for (const cNode of caches) {
+          const nm = ensureNodeMod(cNode.id);
+          const hasSf = cNode.policies.has('SINGLEFLIGHT');
+          nm.forceCacheHitRate = hasSf ? 0.78 : 0.03;
+          nm.badges.push(hasSf ? '⚡ Singleflight Shielded ✓' : '⚡ Cache Stampede (3% Hit)');
+          if (hasSf) statusNote = 'Coalesced by Singleflight (78% Shield)';
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'connection-pool-exhaustion': {
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          const hasPooler = Boolean(node.config?.connectionPooler);
+          if (hasPooler) {
+            nm.maxConnMult *= 0.85;
+            nm.addedLatencyMs += 14;
+            nm.badges.push('⚡ PgBouncer Multiplexing ✓');
+            statusNote = 'Mitigated by Managed PgBouncer';
+          } else {
+            nm.maxConnMult *= 0.16;
+            nm.connectionHoldMult *= 2.8;
+            nm.slowdownMult *= 2.4;
+            nm.badges.push('⚡ Max Connections Exhausted!');
+            statusNote = 'Pool Saturated — Enable PgBouncer!';
+          }
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'memory-leak': {
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          const elapsed = Math.max(0, Number(arch.simTimeSec || 0) - Number(entry.startedAtSec || 0));
+          const phase = (elapsed % 9.0) / 9.0;
+          const hasShed = node.policies.has('CODEL_SHED');
+          const leakSeverity = hasShed ? 1 + phase * 0.65 : 1.35 + phase * 2.35;
+          nm.slowdownMult *= leakSeverity;
+          nm.capacityMult *= hasShed ? 0.82 : Math.max(0.28, 0.88 - phase * 0.58);
+          nm.badges.push(`⚡ Heap Leak ${Math.round(45 + phase * 54)}%`);
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'thread-pool-exhaustion': {
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          const hasAsyncQueueDownstream = (arch.edges || []).some(
+            (e) => e.from === node.id && GCP_SERVICE_MAP[nodeMap[e.to]?.serviceId]?.behavior === 'ASYNC_QUEUE'
+          );
+          nm.capacityMult *= hasAsyncQueueDownstream ? 0.78 : 0.34;
+          nm.slowdownMult *= hasAsyncQueueDownstream ? 1.25 : 2.35;
+          nm.badges.push(hasAsyncQueueDownstream ? '⚡ Async Buffered ✓' : '⚡ Thread Pool Pinned!');
+          statusNote = hasAsyncQueueDownstream ? 'Mitigated by Async Queue' : '70% Workers Blocked on Sync I/O';
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'deadlock': {
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          const isSpanner = node.serviceId === 'cloud-spanner';
+          const hasSf = node.policies.has('SINGLEFLIGHT');
+          if (isSpanner || hasSf) {
+            nm.slowdownMult *= 1.28;
+            nm.addedLatencyMs += 26;
+            nm.badges.push('⚡ Lock Contention Coalesced ✓');
+            statusNote = 'Mitigated by Singleflight / TrueTime';
+          } else {
+            nm.capacityMult *= 0.22;
+            nm.addedLatencyMs += 460;
+            nm.goodputSurvivalCap = Math.min(nm.goodputSurvivalCap, 0.25);
+            nm.badges.push('⚡ Row Mutex Deadlock!');
+          }
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'cascading-failure': {
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        const anyBreaker = (arch.nodes || []).some((n) => n.policies.has('CIRCUIT_BREAKER'));
+        const anyJitter = (arch.nodes || []).some((n) => n.policies.has('JITTER_BUDGET'));
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          nm.slowdownMult *= anyBreaker ? 1.35 : 2.65;
+          nm.capacityMult *= anyBreaker ? 0.80 : 0.42;
+          nm.badges.push(anyBreaker && anyJitter ? '⚡ Cascade Contained ✓' : '⚡ Cascading Avalanche!');
+          nm.chaosIds.push(entry.chaosId);
+        }
+        if (!anyBreaker || !anyJitter) {
+          result.retrySpawnMult *= 2.4;
+          statusNote = 'Uncontained Multi-Hop Retry Cascade';
+        } else {
+          statusNote = 'Contained by Circuit Breaker + Jitter';
+        }
+        break;
+      }
+
+      case 'third-party-timeout': {
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          const hasBreaker = node.policies.has('CIRCUIT_BREAKER');
+          nm.addedLatencyMs += hasBreaker ? 45 : 1450;
+          if (!hasBreaker) {
+            nm.capacityMult *= 0.25;
+            if (node.serviceId !== 'external-api') {
+              nm.goodputSurvivalCap = Math.min(nm.goodputSurvivalCap, 0.32);
+            }
+          }
+          nm.badges.push(hasBreaker ? '⚡ 3rd-Party Breaker Open ✓' : '⚡ 3rd-Party 2.5s Hang!');
+          statusNote = hasBreaker ? 'Isolated by Circuit Breaker' : 'Blocking Callers (2.5s Timeout)';
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'spot-preemption': {
+        const spotNodes = (arch.nodes || []).filter(
+          (n) =>
+            n.config?.provisioning === 'spot' ||
+            n.config?.provisioningModel === 'spot' ||
+            Boolean(n.config?.spotNodes)
+        );
+        if (spotNodes.length > 0) {
+          for (const sn of spotNodes) {
+            const nm = ensureNodeMod(sn.id);
+            nm.capacityMult *= 0.28;
+            nm.addedLatencyMs += 110;
+            nm.badges.push('⚡ 72% Spot VMs Reclaimed!');
+            nm.chaosIds.push(entry.chaosId);
+          }
+          statusNote = `${spotNodes.length} Spot Pool(s) Preempted (-72% Cap)`;
+        } else if (entry.targetId && nodeMap[entry.targetId]) {
+          const node = nodeMap[entry.targetId];
+          const nm = ensureNodeMod(node.id);
+          const model = node.config?.provisioning || 'on-demand';
+          nm.capacityMult *= 0.96;
+          nm.badges.push(`⚡ Immune (${model.toUpperCase()}) ✓`);
+          statusNote = `${node.label} Immune (${model.toUpperCase()})`;
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'vertex-quota-429': {
+        result.aiTokenBloatMult *= 4.0;
+        result.aiQuotaCapMult *= 0.38;
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        if (node) {
+          const nm = ensureNodeMod(node.id);
+          const skuStr = String(node.skuId || '');
+          const isReservedGsuOrTpu =
+            Boolean(node.config?.provisionedGsu) ||
+            node.serviceId === 'gke-tpu-vllm' ||
+            skuStr.includes('tpu') ||
+            skuStr.includes('h100') ||
+            skuStr.includes('l4-gpu');
+          if (isReservedGsuOrTpu) {
+            nm.slowdownMult *= 1.22;
+            nm.badges.push('⚡ GSU / TPU Reserved ✓');
+            statusNote = 'Absorbed by Reserved GSU / TPU Capacity';
+          } else {
+            nm.capacityMult *= 0.38;
+            nm.addedLatencyMs += 310;
+            nm.badges.push('⚡ Vertex 429 Quota + 4× Tokens!');
+            statusNote = 'PayGo 429 Throttled + 4× Context Bill';
+          }
+          nm.chaosIds.push(entry.chaosId);
+        }
+        break;
+      }
+
+      case 'kms-key-revocation': {
+        const node = entry.targetId ? nodeMap[entry.targetId] : null;
+        const hasDedicatedKms = (arch.nodes || []).some((n) => n.serviceId === 'cloud-kms');
+        if (hasDedicatedKms && node?.config?.cmekEnabled && node?.config?.vpcScPerimeter) {
+          if (node) {
+            const nm = ensureNodeMod(node.id);
+            nm.addedLatencyMs += 15;
+            nm.badges.push('⚡ KMS Key Auto-Rotated ✓');
+            nm.chaosIds.push(entry.chaosId);
+          }
+          statusNote = 'Recovered via Cloud KMS Auto-Rotation + VPC-SC';
+        } else {
+          result.securityScorePenalty += 28;
+          result.securityFindings.push({
+            id: 'chaos-kms-revoked',
+            severity: 'CRITICAL',
+            category: 'KMS_CHAOS',
+            title: `Cloud KMS Key Revoked / IAM 403 on ${entry.targetLabel}`,
+            detail: `Simulated key revocation or broken Workload Identity IAM binding is rejecting encrypted data access on ${entry.targetLabel}.`,
+            nodeId: node?.id || null,
+            edgeId: null,
+            remediation: 'Add Cloud KMS auto-rotation node and enable CMEK + VPC-SC perimeter.',
+          });
+          if (node) {
+            const nm = ensureNodeMod(node.id);
+            nm.capacityMult *= 0.25;
+            nm.goodputSurvivalCap = Math.min(nm.goodputSurvivalCap, 0.25);
+            nm.addedLatencyMs += 260;
+            nm.badges.push('⚡ KMS 403 Permission Denied!');
+            nm.chaosIds.push(entry.chaosId);
+          }
+        }
+        break;
+      }
+
+      default:
+        break;
+    }
+
+    result.activeSummaries.push({
+      chaosId: entry.chaosId,
+      name: meta.name,
+      category: meta.category,
+      targetType: entry.targetType,
+      targetId: entry.targetId,
+      targetLabel: entry.targetLabel,
+      statusNote,
+      gcpMitigation: meta.gcpMitigation,
+    });
+  }
+
+  return result;
+}
+
+/**
+ * Applies GCP architectural mitigations specifically tailored to withstand currently active
+ * chaos items (called alongside `autoFixGcpBottlenecks` when user clicks `✦ Optimize`!).
+ */
+function autoMitigateActiveChaosInGcp(arch) {
+  const list = ensureChaosState(arch);
+  if (list.length === 0) return [];
+  const actions = [];
+  const nodeMap = Object.fromEntries((arch.nodes || []).map((n) => [n.id, n]));
+
+  for (const entry of list) {
+    const targetNode = entry.targetType === 'node' ? nodeMap[entry.targetId] : null;
+
+    switch (entry.chaosId) {
+      case 'database-crash':
+      case 'node-failure': {
+        if (targetNode) {
+          if (targetNode.serviceId === 'cloud-sql') {
+            if (targetNode.config?.haMode !== 'REGIONAL') {
+              targetNode.config = { ...(targetNode.config || {}), haMode: 'REGIONAL' };
+              actions.push(`Upgraded ${targetNode.label} to Regional HA (Multi-Zone Standby)`);
+            }
+          } else if (targetNode.serviceId === 'alloydb') {
+            if (Number(targetNode.config?.readPoolNodes || 0) < 2) {
+              targetNode.config = { ...(targetNode.config || {}), readPoolNodes: '2', haMode: 'REGIONAL' };
+              actions.push(`Enabled Regional HA Read Pool on ${targetNode.label}`);
+            }
+          } else if (targetNode.serviceId === 'gke' && targetNode.config?.clusterMode === 'standard-zonal') {
+            targetNode.config = { ...(targetNode.config || {}), clusterMode: 'autopilot' };
+            actions.push(`Migrated ${targetNode.label} from Single-Zone to Regional GKE Autopilot`);
+          } else if (targetNode.minUnits < 2 && targetNode.maxUnits >= 2) {
+            targetNode.minUnits = 2;
+            targetNode.currentUnits = Math.max(2, targetNode.currentUnits);
+            actions.push(`Scaled ${targetNode.label} to Multi-Zone HA (min_instances=2)`);
+          }
+        }
+        break;
+      }
+
+      case 'connection-pool-exhaustion': {
+        if (targetNode && !targetNode.config?.connectionPooler) {
+          targetNode.config = { ...(targetNode.config || {}), connectionPooler: true };
+          actions.push(`Enabled Managed PgBouncer pooling on ${targetNode.label}`);
+        }
+        break;
+      }
+
+      case 'disk-full': {
+        if (targetNode) {
+          const patch = { storageAutoResize: true };
+          if (targetNode.serviceId === 'compute-engine') patch.diskType = 'hyperdisk';
+          targetNode.config = { ...(targetNode.config || {}), ...patch };
+          actions.push(`Enabled Elastic / Hyperdisk Storage Auto-Increase on ${targetNode.label}`);
+        }
+        break;
+      }
+
+      case 'cpu-spike':
+      case 'memory-pressure': {
+        if (targetNode) {
+          if (targetNode.serviceId === 'compute-engine' && String(targetNode.skuId).startsWith('e2-')) {
+            targetNode.skuId = 'n2-standard-8';
+            actions.push(`Upgraded ${targetNode.label} from shared-core e2 to dedicated n2-standard-8`);
+          } else if (targetNode.serviceId === 'gke' && targetNode.skuId === 'gke-pod-1c') {
+            targetNode.skuId = 'gke-pod-4c';
+            actions.push(`Upgraded ${targetNode.label} to C3 4 vCPU / 16 GiB Pod`);
+          } else if (targetNode.serviceId === 'cloud-run' && targetNode.skuId !== 'cr-4c-8g' && targetNode.skuId !== 'cr-8c-32g') {
+            targetNode.skuId = 'cr-4c-8g';
+            actions.push(`Upgraded ${targetNode.label} to 4 vCPU / 8 GiB Cloud Run container`);
+          }
+          targetNode.policies.add('CODEL_SHED');
+        }
+        break;
+      }
+
+      case 'spot-preemption': {
+        for (const n of arch.nodes) {
+          if (n.config?.provisioning === 'spot' || n.config?.provisioningModel === 'spot') {
+            n.config = { ...n.config, provisioning: 'cud-1yr', provisioningModel: 'cud-1yr' };
+            actions.push(`Shifted ${n.label} from Spot VMs to 1-Yr Committed Use (CUD)`);
+          }
+          if (n.config?.spotNodes) {
+            n.config = { ...n.config, spotNodes: false };
+            actions.push(`Disabled Spot Node Pool preemption risk on ${n.label}`);
+          }
+        }
+        break;
+      }
+
+      case 'cache-stampede':
+      case 'deadlock': {
+        for (const n of arch.nodes) {
+          const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+          if (b === 'MEM_CACHE' || b === 'EDGE_CACHE' || CH_DB_SERVICES.has(n.serviceId)) {
+            n.policies.add('SINGLEFLIGHT');
+          }
+        }
+        actions.push('Enabled Singleflight Request Coalescing across Cache & DB tiers');
+        break;
+      }
+
+      case 'thundering-herd':
+      case 'packet-loss':
+      case 'cascading-failure':
+      case 'third-party-timeout':
+      case 'latency-injection': {
+        for (const n of arch.nodes) {
+          const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
+          if (b === 'SOURCE_CLEAN' || b === 'SOURCE_DDOS') continue;
+          n.policies.add('JITTER_BUDGET');
+          n.policies.add('CIRCUIT_BREAKER');
+        }
+        if (entry.chaosId === 'latency-injection' && arch.clientTimeoutMs < 1200) {
+          arch.clientTimeoutMs = 1200;
+          actions.push('Raised client timeout budget to 1,200 ms + enabled Circuit Breakers');
+        } else {
+          actions.push('Enabled Circuit Breakers + Decorrelated Jitter Retry Budgets');
+        }
+        break;
+      }
+
+      case 'replication-lag': {
+        if (targetNode) {
+          if (targetNode.serviceId === 'cloud-sql') {
+            targetNode.config = { ...(targetNode.config || {}), readReplicas: '2' };
+            actions.push(`Provisioned 2 Read Replicas on ${targetNode.label}`);
+          } else if (targetNode.serviceId === 'alloydb') {
+            targetNode.config = { ...(targetNode.config || {}), readPoolNodes: '2' };
+            actions.push(`Provisioned 2 AlloyDB Read Pool Nodes on ${targetNode.label}`);
+          } else {
+            targetNode.minUnits = Math.min(targetNode.maxUnits, Math.max(4, targetNode.minUnits * 2));
+            targetNode.currentUnits = Math.max(targetNode.minUnits, targetNode.currentUnits);
+            actions.push(`Scaled ${targetNode.label} streaming workers to drain consumer lag`);
+          }
+        }
+        break;
+      }
+
+      case 'vertex-quota-429': {
+        if (targetNode) {
+          targetNode.config = { ...(targetNode.config || {}), provisionedGsu: true };
+          actions.push(`Enabled Reserved Provisioned Throughput (GSUs) on ${targetNode.label}`);
+        }
+        break;
+      }
+
+      case 'kms-key-revocation': {
+        const hasKms = arch.nodes.some((n) => n.serviceId === 'cloud-kms');
+        if (!hasKms && arch.nodes.length > 0) {
+          arch.nodes.push({
+            ...arch.nodes[0],
+            id: `n_kms_${Date.now() % 10000}`,
+            serviceId: 'cloud-kms',
+            skuId: 'kms-hsm',
+            config: { rotationDays: '90' },
+            label: 'Cloud KMS Auto-Rotate',
+            x: (targetNode?.x || 620) - 40,
+            y: (targetNode?.y || 340) + 125,
+            region: 'global',
+            minUnits: 1,
+            maxUnits: 1,
+            currentUnits: 1,
+            desiredUnits: 1,
+            pumpRps: 0,
+            hitRate: 0,
+            baseHitRate: 0,
+            policies: new Set(),
+            critical: false,
+            faultSlowdown: 1.0,
+            regionFailed: false,
+            queueDepth: 0,
+            retryBacklogRps: 0,
+            cleanInflowRps: 0,
+            ddosInflowRps: 0,
+            blockedRps: 0,
+            retryInflowRps: 0,
+            goodputRps: 0,
+            shedRps: 0,
+            timeoutRps: 0,
+            utilization: 0.08,
+            localLatencyMs: 1.2,
+            coldStartActiveMs: 0,
+            activeConnections: 0,
+            kvCachePct: 0,
+            breakerOpenFraction: 0,
+          });
+        }
+        if (targetNode) {
+          targetNode.config = {
+            ...(targetNode.config || {}),
+            cmekEnabled: true,
+            vpcScPerimeter: true,
+          };
+        }
+        actions.push('Provisioned Cloud KMS 90-day key rotation + enabled CMEK & VPC-SC');
+        break;
+      }
+
+      default:
+        break;
+    }
+  }
+
+  return actions;
+}
+
 // ===== hydro-solver.js =====
 /**
  * Cascade Reactor (GCP Edition) — Real-Time Google Cloud Traffic Pumping,
  * Transient Autoscaling (Cloud Run Cold-Starts, GKE HPA Lag, Compute MIG Boot),
  * Cross-Region Fiber RTT, Cloud Armor DDoS Scrubbing & Retry Hysteresis Solver
  */
+
 
 
 
@@ -4456,6 +6075,9 @@ function _substepGcp(arch, h) {
     return;
   }
 
+  const chaos = evaluateActiveChaosEffects(arch);
+  arch._chaosEffects = chaos;
+
   const wave = TRAFFIC_WAVE_MODES[arch.waveMode] || TRAFFIC_WAVE_MODES.STEADY;
   const waveFactor = wave.evalFactor(arch.simTimeSec);
 
@@ -4469,11 +6091,14 @@ function _substepGcp(arch, h) {
     e.flowRps = 0;
     e.ddosFlowRps = 0;
     e.retryFlowRps = 0;
+    const em = chaos.byEdgeId[e.id];
+    e.chaosSevered = Boolean(em?.severed);
+    e.chaosBadges = em?.badges || [];
     const src = nodeMap[e.from];
     const dst = nodeMap[e.to];
     if (src && dst) {
       const link = computeGcpLinkMetrics(src.region, dst.region);
-      e.oneWayMs = link.oneWayMs;
+      e.oneWayMs = link.oneWayMs + (em ? em.addedOneWayMs : 0);
       e.isCrossRegion = link.isCrossRegion;
       e._egressRate = link.egressPerGbUsd;
     }
@@ -4494,16 +6119,20 @@ function _substepGcp(arch, h) {
   for (const node of ordered) {
     const svc = GCP_SERVICE_MAP[node.serviceId] || GCP_SERVICE_MAP['cloud-run'];
     const specs = specsByNode[node.id];
+    const nm = chaos.byNodeId[node.id];
+    node.chaosBadges = nm?.badges || [];
     const outEdges = arch.edges.filter((e) => e.from === node.id && nodeMap[e.to]);
 
     // 1. Traffic Generator Source Nodes pump live traffic!
     if (svc.behavior === 'SOURCE_CLEAN' || svc.behavior === 'SOURCE_DDOS') {
-      const pumped = Math.max(0, node.pumpRps * arch.loadMultiplier * waveFactor);
       const isAttack = svc.behavior === 'SOURCE_DDOS';
+      const srcChaosMult = isAttack ? 1.0 : chaos.sourceRpsMult;
+      const pumped = Math.max(0, node.pumpRps * arch.loadMultiplier * waveFactor * srcChaosMult);
+      const effPayloadKb = specs.payloadKb * chaos.payloadKbMult;
       if (isAttack) totalDdosDemand += pumped;
       else {
         totalCleanDemand += pumped;
-        if (pumped > 0) maxSourcePayloadKb = Math.max(maxSourcePayloadKb, specs.payloadKb);
+        if (pumped > 0) maxSourcePayloadKb = Math.max(maxSourcePayloadKb, effPayloadKb);
       }
 
       node.cleanInflowRps = isAttack ? 0 : pumped;
@@ -4512,18 +6141,33 @@ function _substepGcp(arch, h) {
       node.localLatencyMs = 0;
       node.utilization = outEdges.length > 0 ? Math.min(1, pumped / 5000) : 0;
 
-      _distributeFlowToEdges(node, outEdges, nodeMap, specsByNode, isAttack ? 0 : pumped, isAttack ? pumped : 0, 0, 0, inClean, inDdos, inRetry, upstreamPathLatencyMs);
+      _distributeFlowToEdges(
+        node,
+        outEdges,
+        nodeMap,
+        specsByNode,
+        isAttack ? 0 : pumped,
+        isAttack ? pumped : 0,
+        0,
+        0,
+        inClean,
+        inDdos,
+        inRetry,
+        upstreamPathLatencyMs,
+        chaos,
+        effPayloadKb
+      );
       continue;
     }
 
-    // 2. If node is inside a Failed GCP Region Outage box, its regional capacity drops to 0!
-    if (node.regionFailed && !specs.isGlobalEffective) {
+    // 2. If node is inside a Failed GCP Region Outage box OR hit by a fatal Zonal/DB Chaos crash, its capacity drops to 0!
+    if ((node.regionFailed && !specs.isGlobalEffective) || nm?.forceOffline) {
       node.cleanInflowRps = inClean[node.id];
       node.ddosInflowRps = inDdos[node.id];
       node.retryInflowRps = inRetry[node.id];
       node.goodputRps = 0;
       node.timeoutRps = node.cleanInflowRps;
-      node.utilization = 0;
+      node.utilization = nm?.forceOffline ? 1.0 : 0;
       node.localLatencyMs = arch.clientTimeoutMs;
       node.breakerOpenFraction = 1.0;
       continue;
@@ -4541,9 +6185,11 @@ function _substepGcp(arch, h) {
       ddosArriving -= scrubbed;
     }
 
-    // 4. Cache Hit-Rate Dynamics (Cloud CDN & Memorystore Redis)
+    // 4. Cache Hit-Rate Dynamics (Cloud CDN & Memorystore Redis + Active Cache Stampede Chaos)
     if (svc.behavior === 'EDGE_CACHE' || svc.behavior === 'MEM_CACHE') {
-      if (arch.cacheFlushTimerSec > 0 && svc.behavior === 'MEM_CACHE') {
+      if (nm && nm.forceCacheHitRate !== null) {
+        node.hitRate = nm.forceCacheHitRate;
+      } else if (arch.cacheFlushTimerSec > 0 && svc.behavior === 'MEM_CACHE') {
         const sfFloor = node.policies.has('SINGLEFLIGHT') ? 0.80 : 0.04;
         const warmFrac = 1 - Math.min(1, arch.cacheFlushTimerSec / 4.5);
         node.hitRate = sfFloor + (node.baseHitRate - sfFloor) * warmFrac;
@@ -4552,9 +6198,16 @@ function _substepGcp(arch, h) {
       }
     }
 
+    const capMult = nm ? nm.capacityMult : 1.0;
+    const slowMult = nm ? nm.slowdownMult : 1.0;
+    const addedLatMs = nm ? nm.addedLatencyMs : 0;
+    const connHoldMult = nm ? nm.connectionHoldMult : 1.0;
+    const maxConnMult = nm ? nm.maxConnMult : 1.0;
+    const survivalCap = nm ? nm.goodputSurvivalCap : 1.0;
+
     // 5. Internal Retry Storm Backlog + Singleflight Coalescing
     const hasJitter = node.policies.has('JITTER_BUDGET') || globalHasJitter;
-    const baseCapNow = Math.max(20, node.currentUnits * specs.capacityPerUnitRps);
+    const baseCapNow = Math.max(20, node.currentUnits * specs.capacityPerUnitRps * capMult);
     const retryCap = hasJitter ? Math.max(20, cleanArriving * 0.15) : baseCapNow * 3.6;
     const localRetries = Math.min(retryCap, node.retryBacklogRps);
     let retryArriving = inRetry[node.id] + localRetries;
@@ -4593,7 +6246,7 @@ function _substepGcp(arch, h) {
     }
 
     const activeUnitsForCap = Math.max(0.35, node.currentUnits);
-    const nominalCapRps = activeUnitsForCap * specs.capacityPerUnitRps;
+    const nominalCapRps = activeUnitsForCap * specs.capacityPerUnitRps * capMult;
     const maxQueueDepth =
       svc.behavior === 'ASYNC_QUEUE'
         ? Math.max(25000, nominalCapRps * 12)
@@ -4603,10 +6256,14 @@ function _substepGcp(arch, h) {
 
     // 7. Cloud SQL Max-Connections Wall & Lock Contention vs Cloud Spanner Linear Scale
     let connectionWallPenalty = 1.0;
-    const estConnections = totalAttemptedRps * ((specs.baseLatencyMs * node.faultSlowdown) / 1000) * 14;
+    const estConnections =
+      totalAttemptedRps *
+      (((specs.baseLatencyMs * node.faultSlowdown * slowMult) + addedLatMs) / 1000) *
+      14 *
+      connHoldMult;
     node.activeConnections = Math.round(estConnections);
     if (specs.maxConnectionsPerUnit > 0) {
-      const maxConn = activeUnitsForCap * specs.maxConnectionsPerUnit;
+      const maxConn = Math.max(8, activeUnitsForCap * specs.maxConnectionsPerUnit * maxConnMult);
       if (estConnections > maxConn * 0.85) {
         const connOver = (estConnections - maxConn * 0.85) / Math.max(10, maxConn);
         connectionWallPenalty = 1 + 4.5 * Math.pow(connOver, 1.8);
@@ -4616,8 +6273,10 @@ function _substepGcp(arch, h) {
     const overloadDepth = Math.max(0, qRatio - 0.46);
     const contentionPenalty =
       (1 + 4.4 * Math.pow(overloadDepth, svc.contentionExponent * 0.65)) * connectionWallPenalty;
-    const effectiveCapRps =
-      nominalCapRps / (contentionPenalty * Math.max(1, node.faultSlowdown));
+    const effectiveCapRps = Math.max(
+      4,
+      nominalCapRps / (contentionPenalty * Math.max(1, node.faultSlowdown * slowMult))
+    );
 
     // 8. CoDel + LIFO Load Shedding Policy
     let shedRps = 0;
@@ -4636,9 +6295,10 @@ function _substepGcp(arch, h) {
     const drainRps = Math.min(effectiveCapRps, admittedRps + node.queueDepth / Math.max(h, 0.02));
     const queueWaitMs =
       svc.behavior === 'ASYNC_QUEUE'
-        ? specs.baseLatencyMs
+        ? specs.baseLatencyMs + addedLatMs
         : (node.queueDepth / Math.max(15, effectiveCapRps)) * 1000 +
-          specs.baseLatencyMs * node.faultSlowdown * (1 + overloadDepth * 3.0) +
+          specs.baseLatencyMs * node.faultSlowdown * slowMult * (1 + overloadDepth * 3.0) +
+          addedLatMs +
           node.coldStartActiveMs;
 
     let timeoutFrac = 0;
@@ -4663,12 +6323,18 @@ function _substepGcp(arch, h) {
 
     const cleanShare = totalAttemptedRps > 0 ? cleanArriving / totalAttemptedRps : 1;
     const timelyFrac = Math.max(0.04, 1 - timeoutFrac * 0.92);
-    const nodeCleanGoodput = drainRps * cleanShare * timelyFrac;
+    const nodeCleanGoodput = drainRps * cleanShare * timelyFrac * survivalCap;
 
     // 9. Metastable Retry Storm Feedback Integration
     const breakerDamp = node.policies.has('CIRCUIT_BREAKER') ? 0.08 : 1.0;
-    const jitterDecay = hasJitter ? 5.2 : 1.32;
-    const retrySpawn = timeoutRps * cleanShare * Math.max(0, arch.maxClientRetries) * 0.86 * breakerDamp;
+    const jitterDecay = hasJitter ? 5.2 : chaos.disableJitterDecay ? 0.55 : 1.32;
+    const retrySpawn =
+      timeoutRps *
+      cleanShare *
+      Math.max(0, arch.maxClientRetries) *
+      0.86 *
+      breakerDamp *
+      chaos.retrySpawnMult;
     node.retryBacklogRps = Math.max(
       0,
       Math.min(
@@ -4678,7 +6344,8 @@ function _substepGcp(arch, h) {
     );
 
     if (node.policies.has('CIRCUIT_BREAKER')) {
-      const tripTarget = timeoutFrac > 0.22 || node.faultSlowdown > 2.2 ? 0.88 : 0;
+      const tripTarget =
+        timeoutFrac > 0.22 || node.faultSlowdown * slowMult > 2.2 || addedLatMs > 500 ? 0.88 : 0;
       node.breakerOpenFraction += (tripTarget - node.breakerOpenFraction) * Math.min(1, h * 5);
     } else {
       node.breakerOpenFraction = 0;
@@ -4689,15 +6356,16 @@ function _substepGcp(arch, h) {
     node.retryInflowRps = retryArriving;
     node.goodputRps = nodeCleanGoodput;
     node.shedRps = shedRps;
-    node.timeoutRps = timeoutRps;
+    node.timeoutRps = timeoutRps + drainRps * cleanShare * timelyFrac * (1 - survivalCap);
     node.utilization = Math.min(1.5, totalAttemptedRps / Math.max(1, effectiveCapRps));
     node.localLatencyMs = Math.min(9999, queueWaitMs * (1 + 0.28 * Math.min(1.3, node.utilization)));
 
     if (svc.behavior === 'AI_ACCELERATOR') {
       const ctxBoost = node.config?.contextWindow === '128k' ? 28 : node.config?.contextWindow === '32k' ? 14 : 0;
+      const chaosKvBoost = chaos.aiTokenBloatMult > 1 ? 26 : 0;
       node.kvCachePct = Math.min(
         100,
-        Math.round(16 + ctxBoost + qRatio * 55 + Math.min(1.2, node.utilization) * 20)
+        Math.round(16 + ctxBoost + chaosKvBoost + qRatio * 55 + Math.min(1.2, node.utilization) * 20)
       );
     }
 
@@ -4729,7 +6397,9 @@ function _substepGcp(arch, h) {
         inClean,
         inDdos,
         inRetry,
-        upstreamPathLatencyMs
+        upstreamPathLatencyMs,
+        chaos,
+        maxSourcePayloadKb > 0 ? maxSourcePayloadKb : 18 * chaos.payloadKbMult
       );
     }
   }
@@ -4772,6 +6442,26 @@ function _substepGcp(arch, h) {
         bottleneckSurvival = Math.min(bottleneckSurvival, drag);
         maxLeafLatencyMs = Math.max(maxLeafLatencyMs, upstreamPathLatencyMs[n.id] + n.localLatencyMs);
       }
+    } else if (n.critical) {
+      // Check if this critical tier was completely partitioned off from an active upstream caller with no healthy failover sibling
+      const severedFromActiveCaller = arch.edges.some((e) => {
+        if (e.to !== n.id || !e.chaosSevered) return false;
+        const caller = nodeMap[e.from];
+        return caller && (caller.cleanInflowRps > 4 || caller.goodputRps > 4);
+      });
+      if (severedFromActiveCaller) {
+        const cat = svc?.category || 'compute';
+        const hasHealthySibling = arch.nodes.some(
+          (sib) =>
+            sib.id !== n.id &&
+            (GCP_SERVICE_MAP[sib.serviceId]?.category || 'compute') === cat &&
+            sib.goodputRps > 4
+        );
+        if (!hasHealthySibling) {
+          bottleneckSurvival = 0;
+          maxLeafLatencyMs = Math.max(maxLeafLatencyMs, arch.clientTimeoutMs);
+        }
+      }
     }
   }
 
@@ -4784,12 +6474,15 @@ function _substepGcp(arch, h) {
     maxLeafLatencyMs = arch.clientTimeoutMs * 2;
   }
 
-  const effectivePayloadKb = maxSourcePayloadKb > 0 ? maxSourcePayloadKb : 18;
+  const effectivePayloadKb = maxSourcePayloadKb > 0 ? maxSourcePayloadKb : 18 * chaos.payloadKbMult;
   let crossRegionHops = 0;
   for (const e of arch.edges) {
     if (e.isCrossRegion && e.flowRps > 5) crossRegionHops++;
     const srcSpecs = specsByNode[e.from];
-    const avgKb = srcSpecs?.payloadKb && srcSpecs.payloadKb !== 18 ? srcSpecs.payloadKb : effectivePayloadKb;
+    const avgKb =
+      srcSpecs?.payloadKb && srcSpecs.payloadKb !== 18
+        ? srcSpecs.payloadKb * chaos.payloadKbMult
+        : effectivePayloadKb;
     const gbPerMonth = (e.flowRps * avgKb * 2_592_000 * 0.30) / (1024 * 1024);
     e.egressUsdPerMonth = e.isCrossRegion ? gbPerMonth * (e._egressRate || 0.02) : 0;
   }
@@ -4813,7 +6506,11 @@ function _substepGcp(arch, h) {
   let bottleneckSummary = 'Drop End Users and connect GCP services to simulate live traffic.';
   let bottleneckSeverity = 'info';
   if (arch.nodes.length > 0 && totalCleanDemand > 0) {
-    if (totalDdosDemand > 500 && totalBlockedDdos < totalDdosDemand * 0.8) {
+    const leadChaos = chaos.activeSummaries[0];
+    if (leadChaos && (goodputPct < 92 || maxLeafLatencyMs > 260)) {
+      bottleneckSeverity = goodputPct < 70 ? 'critical' : 'warning';
+      bottleneckSummary = `⚡ Chaos (${leadChaos.name} on ${leadChaos.targetLabel}): ${leadChaos.statusNote} — Click ✦ Optimize to mitigate.`;
+    } else if (totalDdosDemand > 500 && totalBlockedDdos < totalDdosDemand * 0.8) {
       bottleneckSeverity = 'critical';
       bottleneckSummary = `Unshielded DDoS (${Math.round(totalDdosDemand).toLocaleString()} RPS) — Drag Cloud Armor onto the ingress wire.`;
     } else if (trapped && worstNode) {
@@ -4826,6 +6523,9 @@ function _substepGcp(arch, h) {
     } else if (coldStartNodes > 0) {
       bottleneckSeverity = 'warning';
       bottleneckSummary = `Serverless cold-start spike detected — Select Cloud Run/Functions and set Min Instances ≥ 2.`;
+    } else if (leadChaos) {
+      bottleneckSeverity = 'healthy';
+      bottleneckSummary = `Resilient under Chaos (${chaos.activeCount} active) · ${Math.round(goodputRps).toLocaleString()} RPS served at ${Math.min(9999, Math.round(maxLeafLatencyMs))} ms P99.`;
     } else {
       bottleneckSeverity = 'healthy';
       bottleneckSummary = `Architecture healthy · ${Math.round(goodputRps).toLocaleString()} RPS served at ${Math.min(9999, Math.round(maxLeafLatencyMs))} ms P99.`;
@@ -4845,6 +6545,7 @@ function _substepGcp(arch, h) {
     trappedInMetastable: trapped,
     coldStartNodesCount: coldStartNodes,
     activePoliciesCount: policiesCount,
+    activeChaosCount: chaos.activeCount,
     bottleneckNodeId: worstNode && worstUtil > 0.85 ? worstNode.id : null,
     bottleneckSeverity,
     bottleneckSummary,
@@ -4863,7 +6564,9 @@ function _distributeFlowToEdges(
   inClean,
   inDdos,
   inRetry,
-  upstreamPathLatencyMs
+  upstreamPathLatencyMs,
+  chaos = null,
+  payloadKb = 18
 ) {
   if (outEdges.length === 0) return;
   const srcSvc = GCP_SERVICE_MAP[srcNode.serviceId];
@@ -4884,9 +6587,11 @@ function _distributeFlowToEdges(
 
   for (const groupEdges of Object.values(byCategory)) {
     const healthyEdges = groupEdges.filter((e) => {
+      if (chaos?.byEdgeId?.[e.id]?.severed) return false;
       const dst = nodeMap[e.to];
       const dstGlobal = specsByNode[dst.id]?.isGlobalEffective;
       if (dst.regionFailed && !dstGlobal) return false;
+      if (chaos?.byNodeId?.[dst.id]?.forceOffline) return false;
       return true;
     });
 
@@ -4897,6 +6602,14 @@ function _distributeFlowToEdges(
         : 1;
 
     for (const e of activeGroup) {
+      const em = chaos?.byEdgeId?.[e.id];
+      if (em?.severed) {
+        e.flowRps = 0;
+        e.ddosFlowRps = 0;
+        e.retryFlowRps = 0;
+        continue;
+      }
+
       const dst = nodeMap[e.to];
       const breakerPass = dst.policies.has('CIRCUIT_BREAKER')
         ? 1 - dst.breakerOpenFraction * 0.88
@@ -4904,9 +6617,28 @@ function _distributeFlowToEdges(
       const share =
         groupEdges.length > 1 ? Math.max(0.05, e.weight) / Math.max(0.05, weightSum) : e.weight;
 
-      const cFlow = cleanRps * share * breakerPass;
-      const dFlow = ddosRps * share * breakerPass;
-      const rFlow = retryRps * share * breakerPass;
+      let cFlow = cleanRps * share * breakerPass;
+      let dFlow = ddosRps * share * breakerPass;
+      let rFlow = retryRps * share * breakerPass;
+
+      // Bandwidth Throttle Chaos (caps wire MB/s)
+      if (em && em.bandwidthCapMbPerSec !== null && payloadKb > 0) {
+        const totalWireRps = cFlow + dFlow + rFlow;
+        const wireMbPerSec = (totalWireRps * payloadKb) / 1024;
+        if (wireMbPerSec > em.bandwidthCapMbPerSec) {
+          const throttleRatio = em.bandwidthCapMbPerSec / wireMbPerSec;
+          cFlow *= throttleRatio;
+          dFlow *= throttleRatio;
+          rFlow *= throttleRatio;
+        }
+      }
+
+      // Packet Loss Chaos (drops clean packets & spawns TCP/client retry traffic)
+      if (em && em.packetLossFrac > 0) {
+        const lostClean = cFlow * em.packetLossFrac;
+        cFlow -= lostClean;
+        rFlow += lostClean * 0.85;
+      }
 
       e.flowRps = cFlow + dFlow + rFlow;
       e.ddosFlowRps = dFlow;
@@ -4987,6 +6719,7 @@ function computeGcpHysteresisManifold(arch) {
  * Cascade Reactor (GCP & Lucidchart Edition) — SKU-Accurate Google Cloud Pricing Calculator,
  * Itemized Bill of Materials, Cross-Region Egress FinOps & Smart Bottleneck Auto-Architect
  */
+
 
 
 
@@ -5104,7 +6837,7 @@ function evaluateGcpFinOps(arch, fullOutageSlaPerHourUsd = 60_000) {
  *   4. Installs Singleflight, Retry Budget + Jitter, CoDel Load Shedding & Circuit Breakers.
  */
 function autoFixGcpBottlenecks(arch) {
-  const actions = [];
+  const actions = [...autoMitigateActiveChaosInGcp(arch)];
 
   const hasArmor = arch.nodes.some((n) => GCP_SERVICE_MAP[n.serviceId]?.behavior === 'WAF_SHIELD');
   const ddosSources = arch.nodes.filter(
@@ -5209,6 +6942,7 @@ function formatMoneyCompact(n) {
  * Cascade Reactor (GCP Edition) — Real-Time Data Volume, Storage Accumulation,
  * GCS / BigQuery Lifecycle Tiering, Slot Utilization & Streaming Consumer Lag (RPO) Engine
  */
+
 
 const STORAGE_LIFECYCLE_POLICIES = {
   'hot-standard': {
@@ -5656,12 +7390,16 @@ function evaluateDataVolumeAndLag(arch) {
 
   _dvEnsureEdgeFlowsPopulated(arch, ordered, nodeMap, specsByNode);
 
+  const chaosData = evaluateActiveChaosEffects(arch);
+  const payloadChaosMult = chaosData.payloadKbMult || 1.0;
+  const drainChaosMult = chaosData.replicationDrainMult || 1.0;
+
   // Determine default graph source payloadKb in case an isolated subgraph has no explicit source
-  let defaultGraphPayloadKb = 18;
+  let defaultGraphPayloadKb = 18 * payloadChaosMult;
   for (const n of ordered) {
     const b = GCP_SERVICE_MAP[n.serviceId]?.behavior;
     if (b === 'SOURCE_CLEAN' || b === 'SOURCE_DDOS') {
-      defaultGraphPayloadKb = _dvResolveSourcePayloadKb(n, specsByNode[n.id]);
+      defaultGraphPayloadKb = _dvResolveSourcePayloadKb(n, specsByNode[n.id]) * payloadChaosMult;
       break;
     }
   }
@@ -5683,7 +7421,7 @@ function evaluateDataVolumeAndLag(arch) {
 
     let inPayloadKb = defaultGraphPayloadKb;
     if (svc.behavior === 'SOURCE_CLEAN' || svc.behavior === 'SOURCE_DDOS') {
-      inPayloadKb = _dvResolveSourcePayloadKb(node, specs);
+      inPayloadKb = _dvResolveSourcePayloadKb(node, specs) * payloadChaosMult;
     } else if (inEdges.length > 0) {
       let weightedKbSum = 0;
       let flowSum = 0;
@@ -5705,12 +7443,12 @@ function evaluateDataVolumeAndLag(arch) {
         inPayloadKb = simpleKbSum / resolvedEdgeCount;
       }
     } else if (Number(node.config?.payloadKb) > 0) {
-      inPayloadKb = Number(node.config.payloadKb);
+      inPayloadKb = Number(node.config.payloadKb) * payloadChaosMult;
     }
 
     let outPayloadKb = inPayloadKb;
     if (Number(node.config?.outputPayloadKb) > 0) {
-      outPayloadKb = Number(node.config.outputPayloadKb);
+      outPayloadKb = Number(node.config.outputPayloadKb) * payloadChaosMult;
     } else if (Number(node.config?.payloadTransformRatio) > 0) {
       outPayloadKb = inPayloadKb * Number(node.config.payloadTransformRatio);
     }
@@ -5785,7 +7523,10 @@ function evaluateDataVolumeAndLag(arch) {
     const specs = specsByNode[node.id];
     const payloadKb = resolvedPayloadByNode[node.id] ?? defaultGraphPayloadKb;
     const bqCap = bqMetricsByNode[node.id]?.slotCapMbPerSec ?? null;
-    const ownCapMb = _dvComputeOwnNodeCapMbPerSec(node, specs, payloadKb, bqCap);
+    const rawOwnCapMb = _dvComputeOwnNodeCapMbPerSec(node, specs, payloadKb, bqCap);
+    const ownCapMb = DV_STREAMING_SERVICES.has(node.serviceId)
+      ? rawOwnCapMb * drainChaosMult
+      : rawOwnCapMb;
 
     const outEdges = outgoingEdgesByNode[node.id] || [];
     if (outEdges.length === 0 || svc.behavior === 'SOURCE_CLEAN' || svc.behavior === 'SOURCE_DDOS') {
@@ -6081,6 +7822,7 @@ function formatStorageTbCompact(tb) {
  * VPC Service Controls (VPC-SC) exfiltration risk, GDPR/EU data sovereignty & residency,
  * PCI-DSS v4.0 / HIPAA technical safeguards, IAM lateral blast radius, and one-click hardening.
  */
+
 
 
 
@@ -7013,6 +8755,18 @@ function evaluateSecurityPosture(arch, complianceMode = 'GENERAL') {
     if (fl !== 'ok') flaggedEdgesCount += 1;
   }
 
+  const chaosSec = evaluateActiveChaosEffects(arch);
+  if (chaosSec.securityFindings.length > 0) {
+    for (const cf of chaosSec.securityFindings) {
+      findings.unshift(cf);
+      if (cf.nodeId) {
+        const targetN = nodes.find((x) => x.id === cf.nodeId);
+        if (targetN) targetN.securityStatus = 'violation';
+      }
+    }
+    totalPenalty += chaosSec.securityScorePenalty;
+  }
+
   let criticalCount = 0;
   let highCount = 0;
   let mediumCount = 0;
@@ -7229,6 +8983,7 @@ function autoHardenSecurityPosture(arch) {
  * Multi-Turn Agentic Loop Amplification, TTFT/ITL Prefill-Decode Physics,
  * Semantic Cache Savings & 3-Way Vertex AI / GSU / TPU Break-Even Engine
  */
+
 
 
 const AI_SECONDS_PER_MONTH = 2_592_000;
@@ -7670,13 +9425,15 @@ function _aiEvaluateSingleNode(arch, node) {
   const stepsPerPrompt = profile.stepsPerPrompt;
   const agentCallsPerSec = Number((cleanInflowRps * stepsPerPrompt).toFixed(2));
 
-  // Prompt tokens per step grow in multi-turn tool/research loops + retrieved vector chunks
+  // Prompt tokens per step grow in multi-turn tool/research loops + retrieved vector chunks (+ active AI chaos bloat)
+  const chaosEffects = evaluateActiveChaosEffects(arch);
+  const tokenChaosMult = chaosEffects.aiTokenBloatMult || 1.0;
   const vectorContextBoost =
     upstream.hasVectorStore && profile.usesVectorRetrieval ? 1.12 : 1.0;
   const promptTokensPerCall = Math.min(
-    contextSpec.maxTokens,
+    Math.round(contextSpec.maxTokens * Math.max(1, tokenChaosMult)),
     Math.round(
-      contextSpec.basePromptTokens * profile.contextGrowthFactor * vectorContextBoost
+      contextSpec.basePromptTokens * profile.contextGrowthFactor * vectorContextBoost * tokenChaosMult
     )
   );
 
@@ -7687,10 +9444,11 @@ function _aiEvaluateSingleNode(arch, node) {
   const inputTokensPerReq = llmInputTokensPerReq + embeddingTokensPerReq;
 
   const customOut = Number(cfg.outputTokens);
-  const outputTokensPerReq =
-    Number.isFinite(customOut) && customOut > 0
-      ? Math.round(customOut)
-      : profile.defaultOutputTokens;
+  const outputChaosMult = tokenChaosMult > 1 ? 2.2 : 1.0;
+  const outputTokensPerReq = Math.round(
+    (Number.isFinite(customOut) && customOut > 0 ? customOut : profile.defaultOutputTokens) *
+      outputChaosMult
+  );
   const outputTokensPerStep = outputTokensPerReq / Math.max(1, stepsPerPrompt);
 
   const inputTokensPerSec = Number((cleanInflowRps * inputTokensPerReq).toFixed(2));
@@ -13104,6 +14862,65 @@ function renderGcpPaletteSvgIcon(svc, size = 28) {
   </svg>`;
 }
 
+function renderChaosItemSvgIcon(item, catColor = '#d93025', size = 24) {
+  const s = `stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"`;
+  let inner = `<polygon points="13,5.5 8.5,13 12.2,13 11,18.5 15.8,11 12.2,11" fill="#ffffff"/>`;
+  switch (item?.glyph) {
+    case 'clock':
+    case 'hourglass':
+      inner = `<circle cx="12" cy="12" r="5.2" ${s}/><path d="M12 9.2V12l2 1.4" ${s}/>`;
+      break;
+    case 'cut':
+      inner = `<path d="M6.8 12h3.4M13.8 12h3.4M10.8 8.5l2.4 7" ${s}/>`;
+      break;
+    case 'drop':
+    case 'leak':
+      inner = `<path d="M12 6.8c2.6 3.1 3.9 5 3.9 6.6a3.9 3.9 0 0 1-7.8 0c0-1.6 1.3-3.5 3.9-6.6z" ${s}/>`;
+      break;
+    case 'gauge':
+      inner = `<path d="M7.2 14.8a5 5 0 1 1 9.6 0" ${s}/><path d="M12 13.5l2.4-2.6" ${s}/>`;
+      break;
+    case 'flame':
+    case 'stampede':
+      inner = `<polygon points="13.2,5.8 8.4,12.8 12,12.8 10.8,18.2 16,11.2 12.4,11.2" fill="#ffffff"/>`;
+      break;
+    case 'disk':
+    case 'dbcrash':
+      inner = `<ellipse cx="12" cy="8.5" rx="4.6" ry="1.9" ${s}/><path d="M7.4 8.5v6.8c0 1.1 2.1 1.9 4.6 1.9s4.6-.8 4.6-1.9V8.5M9.8 12.2l4.4 3.2M14.2 12.2l-4.4 3.2" ${s}/>`;
+      break;
+    case 'cpu':
+    case 'mem':
+      inner = `<rect x="8.2" y="8.2" width="7.6" height="7.6" rx="1.4" ${s}/><path d="M10.5 6.4v1.8M13.5 6.4v1.8M10.5 15.8v1.8M13.5 15.8v1.8M6.4 10.5h1.8M6.4 13.5h1.8M15.8 10.5h1.8M15.8 13.5h1.8" ${s}/>`;
+      break;
+    case 'spike':
+    case 'bloat':
+      inner = `<path d="M6.8 15.5l3.2-3.4 2.2 2.2 4.6-5.6M13.6 8.7h3.2v3.2" ${s}/>`;
+      break;
+    case 'herd':
+    case 'cascade':
+    case 'threads':
+      inner = `<circle cx="8.5" cy="9.2" r="1.5" fill="#ffffff"/><circle cx="8.5" cy="14.8" r="1.5" fill="#ffffff"/><circle cx="15.5" cy="12" r="1.8" fill="#ffffff"/><path d="M10 9.8l4 1.6M10 14.2l4-1.6" ${s}/>`;
+      break;
+    case 'lag':
+    case 'pool':
+      inner = `<path d="M7.5 9.5h9M7.5 14.5h5.5M14.5 12.8l2.2 1.7-2.2 1.7" ${s}/>`;
+      break;
+    case 'lock':
+    case 'kms':
+      inner = `<rect x="8.2" y="11.2" width="7.6" height="5.6" rx="1.2" ${s}/><path d="M9.8 11.2V9.6a2.2 2.2 0 0 1 4.4 0v1.6" ${s}/>`;
+      break;
+    case 'ai429':
+      inner = `<path d="M12 6.5l1.6 3.8 3.9 1.7-3.9 1.7-1.6 3.8-1.6-3.8-3.9-1.7 3.9-1.7z" fill="#ffffff"/>`;
+      break;
+    default:
+      break;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="${catColor}"/>
+    ${inner}
+  </svg>`;
+}
+
 function _svgInnerWhiteGlyph(glyph) {
   const s = `stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"`;
   switch (glyph) {
@@ -13517,14 +15334,17 @@ class GcpCanvasRenderer {
 
     const isSelected = uiState.selectedEdgeId === edge.id;
     const isSpliceTarget = uiState.dropTargetEdgeId === edge.id;
+    const isChaosEdgeTarget = uiState.chaosDropTargetEdgeId === edge.id;
+    const hasChaosWire = Boolean(edge.chaosSevered || (edge.chaosBadges && edge.chaosBadges.length > 0));
     const isDdos = edge.ddosFlowRps > 60;
     const isRetryHeavy = edge.flowRps > 10 && edge.retryFlowRps / edge.flowRps > 0.25;
     const dstSpecs = resolveNodeSkuSpecs(dst);
-    const isOffline = dst.regionFailed && !dstSpecs.isGlobalEffective;
+    const isOffline = (dst.regionFailed && !dstSpecs.isGlobalEffective) || Boolean(edge.chaosSevered);
 
     const secFlag = edge.securityFlag || 'ok';
     let wireCol = '#80868b';
-    if (isSpliceTarget) wireCol = '#1e8e3e';
+    if (isChaosEdgeTarget || hasChaosWire) wireCol = '#d93025';
+    else if (isSpliceTarget) wireCol = '#1e8e3e';
     else if (isSelected) wireCol = '#1a73e8';
     else if (isOffline) wireCol = '#bdc1c6';
     else if (this.overlayMode === 'security') {
@@ -13543,9 +15363,11 @@ class GcpCanvasRenderer {
         : _buildCurvedSamples(p1.sx, p1.sy, p1World.side, p2.sx, p2.sy, p2World.side, this.zoom);
 
     ctx.save();
-    if (isOffline) ctx.setLineDash([5, 4]);
+    if (isOffline) ctx.setLineDash([6, 4]);
     ctx.strokeStyle = wireCol;
-    ctx.lineWidth = (isSpliceTarget ? 3.5 : isSelected ? 2.8 : 1.85) * Math.max(0.8, this.zoom);
+    ctx.lineWidth =
+      (isSpliceTarget || isChaosEdgeTarget ? 3.5 : isSelected || hasChaosWire ? 2.6 : 1.85) *
+      Math.max(0.8, this.zoom);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -13600,9 +15422,14 @@ class GcpCanvasRenderer {
       }
     }
 
-    // Wire Callout Pill (Splice target, selection, cross-region badge, or active overlay mode!)
-    if (isSpliceTarget) {
-      this._drawPillTag(ctx, mid.x, mid.y, '+ Drop to insert inline', '#1e8e3e', '#e6f4ea', '#137333');
+    // Wire Callout Pill (Chaos drop/badge, Splice target, selection, cross-region badge, or active overlay mode!)
+    const tightSpanOffset = Math.hypot(p2.sx - p1.sx, p2.sy - p1.sy) < 58 * this.zoom ? -22 * this.zoom : 0;
+    if (isChaosEdgeTarget) {
+      this._drawPillTag(ctx, mid.x, mid.y + tightSpanOffset, '⚡ Release to inject fault on wire', '#d93025', '#fce8e6', '#c5221f');
+    } else if (isSpliceTarget) {
+      this._drawPillTag(ctx, mid.x, mid.y + tightSpanOffset, '+ Drop to insert inline', '#1e8e3e', '#e6f4ea', '#137333');
+    } else if (hasChaosWire && edge.chaosBadges?.[0] && this.zoom >= 0.56) {
+      this._drawPillTag(ctx, mid.x, mid.y + tightSpanOffset, edge.chaosBadges[0], '#d93025', '#fce8e6', '#c5221f');
     } else if (isSelected) {
       this._drawPillTag(ctx, mid.x, mid.y, `${Math.round(edge.flowRps)} RPS · Press Del to remove`, '#1a73e8', '#e8f0fe', '#1967d2');
     } else if (this.overlayMode === 'security' && this.zoom >= 0.62 && secFlag !== 'ok') {
@@ -13657,6 +15484,10 @@ class GcpCanvasRenderer {
     const isSelected = uiState.selectedNodeId === node.id;
     const isHovered = uiState.hoveredNodeId === node.id;
     const isSwapTarget = uiState.dropTargetNodeId === node.id;
+    const isChaosNodeTarget = uiState.chaosDropTargetNodeId === node.id;
+    const chaosBadge = node.chaosBadges && node.chaosBadges.length > 0 ? node.chaosBadges[0] : null;
+    const isChaosMitigated = Boolean(chaosBadge && chaosBadge.includes('✓'));
+    const isChaosOffline = Boolean(chaosBadge && chaosBadge.includes('OFFLINE'));
 
     if (this.viewMode === 'iso') {
       this._drawGcpNodeIso(ctx, node, svc, specs, isSelected, isHovered);
@@ -13670,13 +15501,14 @@ class GcpCanvasRenderer {
     const top = center.sy - h * 0.5;
 
     const isSource = svc.behavior === 'SOURCE_CLEAN' || svc.behavior === 'SOURCE_DDOS';
-    const healthColor = node.regionFailed && !specs.isGlobalEffective
-      ? '#9aa0a6'
-      : node.utilization > 1.02
-        ? '#d93025'
-        : node.utilization > 0.78 || node.coldStartActiveMs > 30
-          ? '#f29900'
-          : '#1e8e3e';
+    const healthColor =
+      (node.regionFailed && !specs.isGlobalEffective) || isChaosOffline
+        ? '#9aa0a6'
+        : node.utilization > 1.02 || (chaosBadge && !isChaosMitigated)
+          ? '#d93025'
+          : node.utilization > 0.78 || node.coldStartActiveMs > 30
+            ? '#f29900'
+            : '#1e8e3e';
 
     // IAM Blast-Radius Reachable Target Dashed Perimeter Ring in Security Lens
     if (this.overlayMode === 'security' && blastCtx?.blastSet?.has(node.id) && !isSelected) {
@@ -13704,7 +15536,8 @@ class GcpCanvasRenderer {
       : 'rgba(60, 64, 67, 0.12)';
     ctx.shadowBlur = isSelected ? 12 : 6;
     ctx.shadowOffsetY = 2;
-    ctx.fillStyle = node.regionFailed && !specs.isGlobalEffective ? '#f8f9fa' : '#ffffff';
+    ctx.fillStyle =
+      (node.regionFailed && !specs.isGlobalEffective) || isChaosOffline ? '#f8f9fa' : '#ffffff';
     ctx.beginPath();
     ctx.roundRect(left, top, w, h, 8 * this.zoom);
     ctx.fill();
@@ -13714,12 +15547,18 @@ class GcpCanvasRenderer {
     const secStatus = node.securityStatus || 'shielded';
     let borderCol = '#dadce0';
     let borderW = 1.15;
-    if (isSwapTarget) {
+    if (isChaosNodeTarget) {
+      borderCol = '#d93025';
+      borderW = 2.2;
+    } else if (isSwapTarget) {
       borderCol = '#1e8e3e';
       borderW = 2;
     } else if (isSelected) {
       borderCol = '#1a73e8';
       borderW = 2;
+    } else if (chaosBadge) {
+      borderCol = isChaosMitigated ? '#1e8e3e' : '#d93025';
+      borderW = 1.75;
     } else if (this.overlayMode === 'security' && !isSource) {
       if (secStatus === 'exposed' || secStatus === 'violation') {
         borderCol = '#d93025';
@@ -13757,7 +15596,8 @@ class GcpCanvasRenderer {
     // Component Name & Active Machine Type / SKU Subtitle
     const textX = left + 44 * this.zoom;
     const maxCardTextW = Math.max(30, w - 52 * this.zoom);
-    ctx.fillStyle = node.regionFailed && !specs.isGlobalEffective ? '#80868b' : '#202124';
+    ctx.fillStyle =
+      (node.regionFailed && !specs.isGlobalEffective) || isChaosOffline ? '#80868b' : '#202124';
     ctx.font = `600 ${Math.max(9, Math.round(11.5 * this.zoom))}px -apple-system, BlinkMacSystemFont, "Google Sans", "Inter", sans-serif`;
     ctx.fillText(_fitTextToPx(ctx, node.label, maxCardTextW), textX, top + 21 * this.zoom);
 
@@ -13803,6 +15643,10 @@ class GcpCanvasRenderer {
     if (node.regionFailed && !specs.isGlobalEffective) {
       statLeft = 'Region Outage';
       statRight = 'OFFLINE';
+    } else if (isChaosOffline) {
+      statLeft = 'Chaos Crash';
+      statRight = 'OFFLINE';
+      rightCol = '#d93025';
     } else if (this.overlayMode === 'data' && dm) {
       if (node.serviceId === 'bigquery') {
         statLeft = `${formatStorageTbCompact(dm.tbPerMonth)} · $${Math.round(dm.storageMonthlyUsd)}/mo`;
@@ -13939,7 +15783,17 @@ class GcpCanvasRenderer {
       });
     }
 
-    if (isSwapTarget) {
+    if (isChaosNodeTarget) {
+      this._drawPillTag(
+        ctx,
+        center.sx,
+        top - 12,
+        '⚡ Release to inject fault here',
+        '#d93025',
+        '#fce8e6',
+        '#c5221f'
+      );
+    } else if (isSwapTarget) {
       this._drawPillTag(
         ctx,
         center.sx,
@@ -13948,6 +15802,16 @@ class GcpCanvasRenderer {
         '#1e8e3e',
         '#e6f4ea',
         '#137333'
+      );
+    } else if (chaosBadge && this.zoom >= 0.56) {
+      this._drawPillTag(
+        ctx,
+        center.sx,
+        top - 11 * this.zoom,
+        chaosBadge,
+        isChaosMitigated ? '#1e8e3e' : '#d93025',
+        isChaosMitigated ? '#e6f4ea' : '#fce8e6',
+        isChaosMitigated ? '#137333' : '#c5221f'
       );
     }
 
@@ -14390,6 +16254,7 @@ function _fmtRpsShort(rps) {
 
 
 
+
 function bootGcpArchitectApp() {
   const canvas = document.getElementById('stage');
   const renderer = new GcpCanvasRenderer(canvas);
@@ -14405,9 +16270,12 @@ function bootGcpArchitectApp() {
   let secTel = evaluateSecurityPosture(arch, activeComplianceMode);
   let aiTel = evaluateGenAiTokenEconomics(arch);
   let activeTemplateId = GCP_TEMPLATES[0].id;
+  let activePaletteMode = 'shapes'; // 'shapes' | 'chaos'
   let activeCategoryFilter = 'all';
+  let activeChaosCategoryFilter = 'all';
   let activeExportTab = 'terraform';
   let inspectedNodeKey = null; // `${node.id}:${node.serviceId}:${node.skuId}`
+  let lastChaosSignature = '__DIRTY__';
 
   function refreshAllTelemetry() {
     finops = evaluateGcpFinOps(arch);
@@ -14423,6 +16291,8 @@ function bootGcpArchitectApp() {
     hoveredNodeId: null,
     dropTargetNodeId: null,
     dropTargetEdgeId: null,
+    chaosDropTargetNodeId: null,
+    chaosDropTargetEdgeId: null,
     wiringDraft: null,
     snapGuides: null,
   };
@@ -14452,7 +16322,7 @@ function bootGcpArchitectApp() {
   }
 
   // ============================================================================
-  // 1. POPULATE TOP TEMPLATE SELECTOR, LEFT GCP PALETTE & REGION BUILDER
+  // 1. POPULATE TOP TEMPLATE SELECTOR, LEFT GCP PALETTE, CHAOS CATALOG & REGION BUILDER
   // ============================================================================
   const tplSelect = document.getElementById('template-select');
   GCP_TEMPLATES.forEach((tpl) => {
@@ -14467,6 +16337,31 @@ function bootGcpArchitectApp() {
     tplSelect.value = 'blank-canvas';
     loadTemplate('blank-canvas');
   });
+
+  // Left Sidebar Mode Tabs (GCP Shapes vs Chaos Items)
+  const tabShapes = document.getElementById('tab-mode-shapes');
+  const tabChaos = document.getElementById('tab-mode-chaos');
+  const shapesControls = document.getElementById('shapes-controls');
+  const chaosControls = document.getElementById('chaos-controls');
+  const paletteScrollEl = document.getElementById('palette-scroll');
+  const chaosScrollEl = document.getElementById('chaos-scroll');
+
+  function setPaletteMode(mode) {
+    activePaletteMode = mode === 'chaos' ? 'chaos' : 'shapes';
+    const isChaos = activePaletteMode === 'chaos';
+    tabShapes.classList.toggle('active', !isChaos);
+    tabShapes.setAttribute('aria-selected', String(!isChaos));
+    tabChaos.classList.toggle('active', isChaos);
+    tabChaos.setAttribute('aria-selected', String(isChaos));
+    shapesControls.style.display = isChaos ? 'none' : 'flex';
+    chaosControls.style.display = isChaos ? 'flex' : 'none';
+    paletteScrollEl.style.display = isChaos ? 'none' : 'flex';
+    chaosScrollEl.style.display = isChaos ? 'flex' : 'none';
+    if (isChaos) renderChaosPalette();
+  }
+
+  tabShapes.addEventListener('click', () => setPaletteMode('shapes'));
+  tabChaos.addEventListener('click', () => setPaletteMode('chaos'));
 
   const catSelect = document.getElementById('category-select');
   GCP_CATEGORIES.forEach((c) => {
@@ -14486,7 +16381,7 @@ function bootGcpArchitectApp() {
   function renderPalette() {
     const query = document.getElementById('palette-search').value;
     const matches = searchGcpCatalog(query, activeCategoryFilter);
-    document.getElementById('catalog-count-label').textContent = `${matches.length} Services`;
+    document.getElementById('catalog-count-label').textContent = String(matches.length);
 
     const container = document.getElementById('palette-scroll');
     container.innerHTML = '';
@@ -14519,6 +16414,115 @@ function bootGcpArchitectApp() {
     }
   }
   renderPalette();
+
+  // Populate Chaos Categories & Interactive Chaos Items List
+  const chaosCatSelect = document.getElementById('chaos-category-select');
+  CHAOS_CATEGORIES.forEach((c) => {
+    const count = CHAOS_ITEMS.filter((i) => i.category === c.id).length;
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = `${c.label} (${count})`;
+    chaosCatSelect.appendChild(opt);
+  });
+  chaosCatSelect.addEventListener('change', () => {
+    activeChaosCategoryFilter = chaosCatSelect.value;
+    renderChaosPalette();
+  });
+  document.getElementById('chaos-search').addEventListener('input', () => renderChaosPalette());
+
+  function handleStopAllChaos() {
+    if (!arch.activeChaos || arch.activeChaos.length === 0) return;
+    history.record(arch);
+    const cleared = clearAllChaosFaults(arch);
+    stepGcpPhysics(arch, 0.05);
+    refreshAllTelemetry();
+    lastChaosSignature = '__DIRTY__';
+    renderChaosPalette();
+    updateHudReadouts();
+    audio.playSnap();
+    showToast(`Stopped ${cleared} active chaos experiment${cleared === 1 ? '' : 's'}`);
+  }
+
+  document.getElementById('btn-stop-all-chaos').addEventListener('click', handleStopAllChaos);
+  document.getElementById('btn-inspector-stop-chaos').addEventListener('click', handleStopAllChaos);
+
+  function renderChaosPalette() {
+    const query = document.getElementById('chaos-search').value;
+    const matches = searchChaosCatalog(query, activeChaosCategoryFilter);
+    const activeCount = Array.isArray(arch.activeChaos) ? arch.activeChaos.length : 0;
+
+    const countEl = document.getElementById('chaos-count-label');
+    countEl.textContent = activeCount > 0 ? `${activeCount} ON` : String(matches.length);
+    countEl.classList.toggle('live-chaos', activeCount > 0);
+
+    const stripEl = document.getElementById('chaos-active-strip');
+    stripEl.style.display = activeCount > 0 ? 'flex' : 'none';
+    document.getElementById('chaos-active-summary').textContent =
+      `⚡ ${activeCount} Fault${activeCount === 1 ? '' : 's'} Active`;
+
+    chaosScrollEl.innerHTML = '';
+
+    for (const cat of CHAOS_CATEGORIES) {
+      const items = matches.filter((m) => m.category === cat.id);
+      if (items.length === 0) continue;
+
+      const group = document.createElement('div');
+      const title = document.createElement('div');
+      title.className = 'cat-group-title';
+      title.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${cat.color};display:inline-block;"></span><span>${cat.label}</span>`;
+      group.appendChild(title);
+
+      const list = document.createElement('div');
+      list.className = 'chaos-list-group';
+
+      for (const item of items) {
+        const running = isChaosActive(arch, item.id);
+        const card = document.createElement('div');
+        card.className = `chaos-card ${running ? 'active' : ''}`;
+        card.dataset.chaosId = item.id;
+        card.title = `${item.name}\n${item.summary}\nGCP Mitigation: ${item.gcpMitigation}\n(Click Inject or drag directly onto a specific node or wire)`;
+
+        card.innerHTML = `
+          <div class="chaos-card-left">
+            <span class="chaos-icon-wrap">${renderChaosItemSvgIcon(item, cat.color, 24)}</span>
+            <div class="chaos-card-text">
+              <div class="chaos-card-title">${item.name}</div>
+              <div class="chaos-card-sub">${item.summary}</div>
+            </div>
+          </div>
+          <button class="chaos-inject-btn" type="button" data-inject-chaos="${item.id}">
+            ${running ? 'Stop' : 'Inject'}
+          </button>
+        `;
+
+        const btn = card.querySelector('.chaos-inject-btn');
+        btn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          history.record(arch);
+          const res = toggleChaosFault(arch, item.id);
+          stepGcpPhysics(arch, 0.05);
+          refreshAllTelemetry();
+          lastChaosSignature = '__DIRTY__';
+          renderChaosPalette();
+          updateHudReadouts();
+          audio.playSnap();
+          showToast(
+            res.active
+              ? `⚡ Injected ${item.name} → ${res.entry?.targetLabel || 'Architecture'}`
+              : `Stopped ${item.name}`
+          );
+        });
+
+        card.addEventListener('pointerdown', (ev) => startChaosDrag(ev, item, cat.color));
+        list.appendChild(card);
+      }
+
+      group.appendChild(list);
+      chaosScrollEl.appendChild(group);
+    }
+  }
+  renderChaosPalette();
 
   // Populate Region Selectors & Service Swap Dropdown
   const addRegSelect = document.getElementById('add-region-select');
@@ -15194,10 +17198,11 @@ function bootGcpArchitectApp() {
   });
 
   // ============================================================================
-  // 5. PALETTE DRAG-AND-DROP (DROP ON CANVAS, DROP ON NODE TO SWAP, DROP ON WIRE TO SPLICE)
+  // 5. PALETTE & CHAOS DRAG-AND-DROP (DROP ON CANVAS, DROP ON NODE, DROP ON WIRE)
   // ============================================================================
   const ghostEl = document.getElementById('drag-ghost');
   let paletteDrag = null;
+  let chaosDrag = null;
 
   function startPaletteDrag(ev, svc) {
     ev.preventDefault();
@@ -15208,6 +17213,20 @@ function bootGcpArchitectApp() {
       moved: false,
     };
     ghostEl.innerHTML = `${renderGcpPaletteSvgIcon(svc, 22)}<span>${svc.shortName}</span>`;
+    ghostEl.style.left = `${ev.clientX}px`;
+    ghostEl.style.top = `${ev.clientY}px`;
+  }
+
+  function startChaosDrag(ev, item, catColor) {
+    ev.preventDefault();
+    chaosDrag = {
+      item,
+      catColor,
+      startX: ev.clientX,
+      startY: ev.clientY,
+      moved: false,
+    };
+    ghostEl.innerHTML = `${renderChaosItemSvgIcon(item, catColor, 20)}<span>⚡ ${item.name}</span>`;
     ghostEl.style.left = `${ev.clientX}px`;
     ghostEl.style.top = `${ev.clientY}px`;
   }
@@ -15235,10 +17254,87 @@ function bootGcpArchitectApp() {
       return;
     }
 
+    if (chaosDrag) {
+      if (Math.hypot(ev.clientX - chaosDrag.startX, ev.clientY - chaosDrag.startY) > 6) {
+        chaosDrag.moved = true;
+        ghostEl.style.display = 'inline-flex';
+      }
+      ghostEl.style.left = `${ev.clientX}px`;
+      ghostEl.style.top = `${ev.clientY}px`;
+
+      const overCanvas = ev.clientX > 248 && ev.clientX < window.innerWidth - 326 && ev.clientY > 54;
+      if (overCanvas && chaosDrag.moved) {
+        if (chaosDrag.item.targetKind === 'edge') {
+          const hitEdge = renderer.hitTestEdge(ev.clientX, ev.clientY, 22);
+          uiState.chaosDropTargetEdgeId = hitEdge ? hitEdge.id : null;
+          uiState.chaosDropTargetNodeId = !hitEdge
+            ? renderer.hitTestNode(ev.clientX, ev.clientY)?.id || null
+            : null;
+        } else {
+          const hitNode = renderer.hitTestNode(ev.clientX, ev.clientY);
+          uiState.chaosDropTargetNodeId = hitNode ? hitNode.id : null;
+          uiState.chaosDropTargetEdgeId = !hitNode
+            ? renderer.hitTestEdge(ev.clientX, ev.clientY, 18)?.id || null
+            : null;
+        }
+      } else {
+        uiState.chaosDropTargetNodeId = null;
+        uiState.chaosDropTargetEdgeId = null;
+      }
+      return;
+    }
+
     handleCanvasPointerMove(ev);
   });
 
   window.addEventListener('pointerup', (ev) => {
+    if (chaosDrag) {
+      const { item, moved } = chaosDrag;
+      chaosDrag = null;
+      ghostEl.style.display = 'none';
+
+      const targetNodeId = uiState.chaosDropTargetNodeId;
+      const targetEdgeId = uiState.chaosDropTargetEdgeId;
+      uiState.chaosDropTargetNodeId = null;
+      uiState.chaosDropTargetEdgeId = null;
+
+      if (!moved) {
+        history.record(arch);
+        const res = toggleChaosFault(arch, item.id);
+        stepGcpPhysics(arch, 0.05);
+        refreshAllTelemetry();
+        lastChaosSignature = '__DIRTY__';
+        renderChaosPalette();
+        updateHudReadouts();
+        audio.playSnap();
+        showToast(
+          res.active
+            ? `⚡ Injected ${item.name} → ${res.entry?.targetLabel || 'Architecture'}`
+            : `Stopped ${item.name}`
+        );
+        return;
+      }
+
+      const overCanvas = ev.clientX > 248 && ev.clientX < window.innerWidth - 326 && ev.clientY > 54;
+      if (!overCanvas) return;
+
+      history.record(arch);
+      const explicitTarget = targetEdgeId
+        ? { targetType: 'edge', targetId: targetEdgeId }
+        : targetNodeId
+          ? { targetType: 'node', targetId: targetNodeId }
+          : null;
+      const entry = injectChaosFault(arch, item.id, explicitTarget);
+      stepGcpPhysics(arch, 0.05);
+      refreshAllTelemetry();
+      lastChaosSignature = '__DIRTY__';
+      renderChaosPalette();
+      updateHudReadouts();
+      audio.playSnap();
+      showToast(`⚡ Injected ${item.name} → ${entry?.targetLabel || 'Architecture'}`);
+      return;
+    }
+
     if (paletteDrag) {
       const { svc, moved } = paletteDrag;
       paletteDrag = null;
@@ -16285,6 +18381,49 @@ function bootGcpArchitectApp() {
       t.bottleneckSeverity === 'warning' || t.bottleneckSeverity === 'critical'
         ? 'inline-flex'
         : 'none';
+
+    // Active Chaos & GCP Mitigation Playbook Card (only rebuilds DOM when active chaos status changes)
+    const chaosState = arch._chaosEffects || evaluateActiveChaosEffects(arch);
+    const chaosSig = (chaosState.activeSummaries || [])
+      .map((s) => `${s.chaosId}:${s.targetLabel}:${s.statusNote}`)
+      .join('|');
+    if (chaosSig !== lastChaosSignature) {
+      lastChaosSignature = chaosSig;
+      renderChaosPalette();
+      const chaosCard = document.getElementById('active-chaos-card');
+      const chaosListEl = document.getElementById('active-chaos-list');
+      if (chaosState.activeCount > 0) {
+        chaosCard.style.display = 'flex';
+        chaosListEl.innerHTML = '';
+        for (const s of chaosState.activeSummaries) {
+          const itemEl = document.createElement('div');
+          itemEl.className = 'active-chaos-item';
+          itemEl.innerHTML = `
+            <div class="active-chaos-head">
+              <span class="active-chaos-name">⚡ ${s.name} · ${s.targetLabel}</span>
+              <button class="active-chaos-stop" type="button" title="Stop ${s.name}" data-stop-chaos="${s.chaosId}">✕</button>
+            </div>
+            <div class="active-chaos-status">${s.statusNote}</div>
+            <div class="active-chaos-mitigation"><strong>GCP Fix:</strong> ${s.gcpMitigation}</div>
+          `;
+          itemEl.querySelector('[data-stop-chaos]').addEventListener('click', () => {
+            history.record(arch);
+            stopChaosFault(arch, s.chaosId);
+            stepGcpPhysics(arch, 0.05);
+            refreshAllTelemetry();
+            lastChaosSignature = '__DIRTY__';
+            renderChaosPalette();
+            updateHudReadouts();
+            audio.playSnap();
+            showToast(`Stopped ${s.name}`);
+          });
+          chaosListEl.appendChild(itemEl);
+        }
+      } else {
+        chaosCard.style.display = 'none';
+        chaosListEl.innerHTML = '';
+      }
+    }
 
     document.getElementById('fin-compute').textContent = `$${finops.computeMonthlyUsd.toLocaleString()}/mo`;
     document.getElementById('fin-db').textContent = `$${finops.databaseMonthlyUsd.toLocaleString()}/mo`;

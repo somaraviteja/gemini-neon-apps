@@ -33,6 +33,65 @@ export function renderGcpPaletteSvgIcon(svc, size = 28) {
   </svg>`;
 }
 
+export function renderChaosItemSvgIcon(item, catColor = '#d93025', size = 24) {
+  const s = `stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"`;
+  let inner = `<polygon points="13,5.5 8.5,13 12.2,13 11,18.5 15.8,11 12.2,11" fill="#ffffff"/>`;
+  switch (item?.glyph) {
+    case 'clock':
+    case 'hourglass':
+      inner = `<circle cx="12" cy="12" r="5.2" ${s}/><path d="M12 9.2V12l2 1.4" ${s}/>`;
+      break;
+    case 'cut':
+      inner = `<path d="M6.8 12h3.4M13.8 12h3.4M10.8 8.5l2.4 7" ${s}/>`;
+      break;
+    case 'drop':
+    case 'leak':
+      inner = `<path d="M12 6.8c2.6 3.1 3.9 5 3.9 6.6a3.9 3.9 0 0 1-7.8 0c0-1.6 1.3-3.5 3.9-6.6z" ${s}/>`;
+      break;
+    case 'gauge':
+      inner = `<path d="M7.2 14.8a5 5 0 1 1 9.6 0" ${s}/><path d="M12 13.5l2.4-2.6" ${s}/>`;
+      break;
+    case 'flame':
+    case 'stampede':
+      inner = `<polygon points="13.2,5.8 8.4,12.8 12,12.8 10.8,18.2 16,11.2 12.4,11.2" fill="#ffffff"/>`;
+      break;
+    case 'disk':
+    case 'dbcrash':
+      inner = `<ellipse cx="12" cy="8.5" rx="4.6" ry="1.9" ${s}/><path d="M7.4 8.5v6.8c0 1.1 2.1 1.9 4.6 1.9s4.6-.8 4.6-1.9V8.5M9.8 12.2l4.4 3.2M14.2 12.2l-4.4 3.2" ${s}/>`;
+      break;
+    case 'cpu':
+    case 'mem':
+      inner = `<rect x="8.2" y="8.2" width="7.6" height="7.6" rx="1.4" ${s}/><path d="M10.5 6.4v1.8M13.5 6.4v1.8M10.5 15.8v1.8M13.5 15.8v1.8M6.4 10.5h1.8M6.4 13.5h1.8M15.8 10.5h1.8M15.8 13.5h1.8" ${s}/>`;
+      break;
+    case 'spike':
+    case 'bloat':
+      inner = `<path d="M6.8 15.5l3.2-3.4 2.2 2.2 4.6-5.6M13.6 8.7h3.2v3.2" ${s}/>`;
+      break;
+    case 'herd':
+    case 'cascade':
+    case 'threads':
+      inner = `<circle cx="8.5" cy="9.2" r="1.5" fill="#ffffff"/><circle cx="8.5" cy="14.8" r="1.5" fill="#ffffff"/><circle cx="15.5" cy="12" r="1.8" fill="#ffffff"/><path d="M10 9.8l4 1.6M10 14.2l4-1.6" ${s}/>`;
+      break;
+    case 'lag':
+    case 'pool':
+      inner = `<path d="M7.5 9.5h9M7.5 14.5h5.5M14.5 12.8l2.2 1.7-2.2 1.7" ${s}/>`;
+      break;
+    case 'lock':
+    case 'kms':
+      inner = `<rect x="8.2" y="11.2" width="7.6" height="5.6" rx="1.2" ${s}/><path d="M9.8 11.2V9.6a2.2 2.2 0 0 1 4.4 0v1.6" ${s}/>`;
+      break;
+    case 'ai429':
+      inner = `<path d="M12 6.5l1.6 3.8 3.9 1.7-3.9 1.7-1.6 3.8-1.6-3.8-3.9-1.7 3.9-1.7z" fill="#ffffff"/>`;
+      break;
+    default:
+      break;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="${catColor}"/>
+    ${inner}
+  </svg>`;
+}
+
 function _svgInnerWhiteGlyph(glyph) {
   const s = `stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"`;
   switch (glyph) {
@@ -446,14 +505,17 @@ export class GcpCanvasRenderer {
 
     const isSelected = uiState.selectedEdgeId === edge.id;
     const isSpliceTarget = uiState.dropTargetEdgeId === edge.id;
+    const isChaosEdgeTarget = uiState.chaosDropTargetEdgeId === edge.id;
+    const hasChaosWire = Boolean(edge.chaosSevered || (edge.chaosBadges && edge.chaosBadges.length > 0));
     const isDdos = edge.ddosFlowRps > 60;
     const isRetryHeavy = edge.flowRps > 10 && edge.retryFlowRps / edge.flowRps > 0.25;
     const dstSpecs = resolveNodeSkuSpecs(dst);
-    const isOffline = dst.regionFailed && !dstSpecs.isGlobalEffective;
+    const isOffline = (dst.regionFailed && !dstSpecs.isGlobalEffective) || Boolean(edge.chaosSevered);
 
     const secFlag = edge.securityFlag || 'ok';
     let wireCol = '#80868b';
-    if (isSpliceTarget) wireCol = '#1e8e3e';
+    if (isChaosEdgeTarget || hasChaosWire) wireCol = '#d93025';
+    else if (isSpliceTarget) wireCol = '#1e8e3e';
     else if (isSelected) wireCol = '#1a73e8';
     else if (isOffline) wireCol = '#bdc1c6';
     else if (this.overlayMode === 'security') {
@@ -472,9 +534,11 @@ export class GcpCanvasRenderer {
         : _buildCurvedSamples(p1.sx, p1.sy, p1World.side, p2.sx, p2.sy, p2World.side, this.zoom);
 
     ctx.save();
-    if (isOffline) ctx.setLineDash([5, 4]);
+    if (isOffline) ctx.setLineDash([6, 4]);
     ctx.strokeStyle = wireCol;
-    ctx.lineWidth = (isSpliceTarget ? 3.5 : isSelected ? 2.8 : 1.85) * Math.max(0.8, this.zoom);
+    ctx.lineWidth =
+      (isSpliceTarget || isChaosEdgeTarget ? 3.5 : isSelected || hasChaosWire ? 2.6 : 1.85) *
+      Math.max(0.8, this.zoom);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -529,9 +593,14 @@ export class GcpCanvasRenderer {
       }
     }
 
-    // Wire Callout Pill (Splice target, selection, cross-region badge, or active overlay mode!)
-    if (isSpliceTarget) {
-      this._drawPillTag(ctx, mid.x, mid.y, '+ Drop to insert inline', '#1e8e3e', '#e6f4ea', '#137333');
+    // Wire Callout Pill (Chaos drop/badge, Splice target, selection, cross-region badge, or active overlay mode!)
+    const tightSpanOffset = Math.hypot(p2.sx - p1.sx, p2.sy - p1.sy) < 58 * this.zoom ? -22 * this.zoom : 0;
+    if (isChaosEdgeTarget) {
+      this._drawPillTag(ctx, mid.x, mid.y + tightSpanOffset, '⚡ Release to inject fault on wire', '#d93025', '#fce8e6', '#c5221f');
+    } else if (isSpliceTarget) {
+      this._drawPillTag(ctx, mid.x, mid.y + tightSpanOffset, '+ Drop to insert inline', '#1e8e3e', '#e6f4ea', '#137333');
+    } else if (hasChaosWire && edge.chaosBadges?.[0] && this.zoom >= 0.56) {
+      this._drawPillTag(ctx, mid.x, mid.y + tightSpanOffset, edge.chaosBadges[0], '#d93025', '#fce8e6', '#c5221f');
     } else if (isSelected) {
       this._drawPillTag(ctx, mid.x, mid.y, `${Math.round(edge.flowRps)} RPS · Press Del to remove`, '#1a73e8', '#e8f0fe', '#1967d2');
     } else if (this.overlayMode === 'security' && this.zoom >= 0.62 && secFlag !== 'ok') {
@@ -586,6 +655,10 @@ export class GcpCanvasRenderer {
     const isSelected = uiState.selectedNodeId === node.id;
     const isHovered = uiState.hoveredNodeId === node.id;
     const isSwapTarget = uiState.dropTargetNodeId === node.id;
+    const isChaosNodeTarget = uiState.chaosDropTargetNodeId === node.id;
+    const chaosBadge = node.chaosBadges && node.chaosBadges.length > 0 ? node.chaosBadges[0] : null;
+    const isChaosMitigated = Boolean(chaosBadge && chaosBadge.includes('✓'));
+    const isChaosOffline = Boolean(chaosBadge && chaosBadge.includes('OFFLINE'));
 
     if (this.viewMode === 'iso') {
       this._drawGcpNodeIso(ctx, node, svc, specs, isSelected, isHovered);
@@ -599,13 +672,14 @@ export class GcpCanvasRenderer {
     const top = center.sy - h * 0.5;
 
     const isSource = svc.behavior === 'SOURCE_CLEAN' || svc.behavior === 'SOURCE_DDOS';
-    const healthColor = node.regionFailed && !specs.isGlobalEffective
-      ? '#9aa0a6'
-      : node.utilization > 1.02
-        ? '#d93025'
-        : node.utilization > 0.78 || node.coldStartActiveMs > 30
-          ? '#f29900'
-          : '#1e8e3e';
+    const healthColor =
+      (node.regionFailed && !specs.isGlobalEffective) || isChaosOffline
+        ? '#9aa0a6'
+        : node.utilization > 1.02 || (chaosBadge && !isChaosMitigated)
+          ? '#d93025'
+          : node.utilization > 0.78 || node.coldStartActiveMs > 30
+            ? '#f29900'
+            : '#1e8e3e';
 
     // IAM Blast-Radius Reachable Target Dashed Perimeter Ring in Security Lens
     if (this.overlayMode === 'security' && blastCtx?.blastSet?.has(node.id) && !isSelected) {
@@ -633,7 +707,8 @@ export class GcpCanvasRenderer {
       : 'rgba(60, 64, 67, 0.12)';
     ctx.shadowBlur = isSelected ? 12 : 6;
     ctx.shadowOffsetY = 2;
-    ctx.fillStyle = node.regionFailed && !specs.isGlobalEffective ? '#f8f9fa' : '#ffffff';
+    ctx.fillStyle =
+      (node.regionFailed && !specs.isGlobalEffective) || isChaosOffline ? '#f8f9fa' : '#ffffff';
     ctx.beginPath();
     ctx.roundRect(left, top, w, h, 8 * this.zoom);
     ctx.fill();
@@ -643,12 +718,18 @@ export class GcpCanvasRenderer {
     const secStatus = node.securityStatus || 'shielded';
     let borderCol = '#dadce0';
     let borderW = 1.15;
-    if (isSwapTarget) {
+    if (isChaosNodeTarget) {
+      borderCol = '#d93025';
+      borderW = 2.2;
+    } else if (isSwapTarget) {
       borderCol = '#1e8e3e';
       borderW = 2;
     } else if (isSelected) {
       borderCol = '#1a73e8';
       borderW = 2;
+    } else if (chaosBadge) {
+      borderCol = isChaosMitigated ? '#1e8e3e' : '#d93025';
+      borderW = 1.75;
     } else if (this.overlayMode === 'security' && !isSource) {
       if (secStatus === 'exposed' || secStatus === 'violation') {
         borderCol = '#d93025';
@@ -686,7 +767,8 @@ export class GcpCanvasRenderer {
     // Component Name & Active Machine Type / SKU Subtitle
     const textX = left + 44 * this.zoom;
     const maxCardTextW = Math.max(30, w - 52 * this.zoom);
-    ctx.fillStyle = node.regionFailed && !specs.isGlobalEffective ? '#80868b' : '#202124';
+    ctx.fillStyle =
+      (node.regionFailed && !specs.isGlobalEffective) || isChaosOffline ? '#80868b' : '#202124';
     ctx.font = `600 ${Math.max(9, Math.round(11.5 * this.zoom))}px -apple-system, BlinkMacSystemFont, "Google Sans", "Inter", sans-serif`;
     ctx.fillText(_fitTextToPx(ctx, node.label, maxCardTextW), textX, top + 21 * this.zoom);
 
@@ -732,6 +814,10 @@ export class GcpCanvasRenderer {
     if (node.regionFailed && !specs.isGlobalEffective) {
       statLeft = 'Region Outage';
       statRight = 'OFFLINE';
+    } else if (isChaosOffline) {
+      statLeft = 'Chaos Crash';
+      statRight = 'OFFLINE';
+      rightCol = '#d93025';
     } else if (this.overlayMode === 'data' && dm) {
       if (node.serviceId === 'bigquery') {
         statLeft = `${formatStorageTbCompact(dm.tbPerMonth)} · $${Math.round(dm.storageMonthlyUsd)}/mo`;
@@ -868,7 +954,17 @@ export class GcpCanvasRenderer {
       });
     }
 
-    if (isSwapTarget) {
+    if (isChaosNodeTarget) {
+      this._drawPillTag(
+        ctx,
+        center.sx,
+        top - 12,
+        '⚡ Release to inject fault here',
+        '#d93025',
+        '#fce8e6',
+        '#c5221f'
+      );
+    } else if (isSwapTarget) {
       this._drawPillTag(
         ctx,
         center.sx,
@@ -877,6 +973,16 @@ export class GcpCanvasRenderer {
         '#1e8e3e',
         '#e6f4ea',
         '#137333'
+      );
+    } else if (chaosBadge && this.zoom >= 0.56) {
+      this._drawPillTag(
+        ctx,
+        center.sx,
+        top - 11 * this.zoom,
+        chaosBadge,
+        isChaosMitigated ? '#1e8e3e' : '#d93025',
+        isChaosMitigated ? '#e6f4ea' : '#fce8e6',
+        isChaosMitigated ? '#137333' : '#c5221f'
       );
     }
 

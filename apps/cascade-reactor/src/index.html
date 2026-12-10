@@ -73,33 +73,64 @@
     </div>
   </header>
 
-  <!-- LEFT DOCKED GOOGLE CLOUD SHAPE LIBRARY -->
-  <aside id="left-palette" aria-label="Google Cloud Services Shape Library">
+  <!-- LEFT DOCKED GOOGLE CLOUD SHAPE LIBRARY & CHAOS ITEMS CATALOG -->
+  <aside id="left-palette" aria-label="Google Cloud Services and Chaos Items Library">
     <div class="palette-top">
-      <div class="section-heading-row">
-        <span class="section-eyebrow">GCP Shapes</span>
-        <span id="catalog-count-label" class="badge-count">38 Services</span>
+      <div class="palette-mode-tabs" role="tablist" aria-label="Sidebar Catalog Mode">
+        <button id="tab-mode-shapes" class="palette-tab active" type="button" role="tab" aria-selected="true">
+          <span>Shapes</span>
+          <span id="catalog-count-label" class="tab-pill">38</span>
+        </button>
+        <button id="tab-mode-chaos" class="palette-tab" type="button" role="tab" aria-selected="false">
+          <span>⚡ Chaos</span>
+          <span id="chaos-count-label" class="tab-pill">24</span>
+        </button>
       </div>
 
-      <input
-        id="palette-search"
-        class="g-input"
-        type="search"
-        placeholder="Search Compute, SQL, Spanner, AI..."
-        aria-label="Search Google Cloud Services"
-      />
+      <!-- TAB 1 CONTROLS: GCP SHAPES -->
+      <div id="shapes-controls" class="palette-controls-stack">
+        <input
+          id="palette-search"
+          class="g-input"
+          type="search"
+          placeholder="Search Compute, SQL, Spanner, AI..."
+          aria-label="Search Google Cloud Services"
+        />
 
-      <select id="category-select" class="g-select" aria-label="Filter by Google Cloud Category">
-        <option value="all">All Categories (38)</option>
-      </select>
+        <select id="category-select" class="g-select" aria-label="Filter by Google Cloud Category">
+          <option value="all">All Categories (38)</option>
+        </select>
 
-      <div class="region-adder-row">
-        <select id="add-region-select" class="g-select" aria-label="Select GCP Region Box"></select>
-        <button id="btn-add-region" class="g-btn g-btn--sm" type="button" title="Add resizable GCP Region / VPC container box">+ Region</button>
+        <div class="region-adder-row">
+          <select id="add-region-select" class="g-select" aria-label="Select GCP Region Box"></select>
+          <button id="btn-add-region" class="g-btn g-btn--sm" type="button" title="Add resizable GCP Region / VPC container box">+ Region</button>
+        </div>
+      </div>
+
+      <!-- TAB 2 CONTROLS: CHAOS ENGINEERING & FAULT INJECTION -->
+      <div id="chaos-controls" class="palette-controls-stack" style="display:none;">
+        <input
+          id="chaos-search"
+          class="g-input"
+          type="search"
+          placeholder="Search chaos (SQL, Stampede, 429...)"
+          aria-label="Search Chaos Items"
+        />
+
+        <select id="chaos-category-select" class="g-select" aria-label="Filter by Chaos Category">
+          <option value="all">All Chaos Domains (24)</option>
+        </select>
+
+        <div id="chaos-active-strip" class="chaos-active-strip" style="display:none;">
+          <span id="chaos-active-summary">⚡ 0 Active</span>
+          <button id="btn-stop-all-chaos" class="g-btn g-btn--sm g-btn--danger" type="button">Stop All</button>
+        </div>
+        <div class="chaos-drag-hint">Click <strong>Inject</strong> or drag onto a node / wire</div>
       </div>
     </div>
 
     <div id="palette-scroll" class="palette-scroll"></div>
+    <div id="chaos-scroll" class="palette-scroll" style="display:none;"></div>
   </aside>
 
   <!-- RIGHT CONTEXT-SENSITIVE INSPECTOR (SWITCHES BETWEEN OVERVIEW & PER-ICON CONFIG) -->
@@ -116,6 +147,14 @@
         <div>
           <button id="btn-banner-fix" class="g-btn g-btn--sm g-btn--tonal-green" type="button" style="display:none;">Apply Recommended Fix</button>
         </div>
+      </div>
+
+      <div id="active-chaos-card" class="inspector-card chaos-playbook-card" style="display:none;">
+        <div class="section-heading-row">
+          <span class="section-eyebrow" style="color:var(--g-red);">⚡ Active Chaos &amp; GCP Mitigation</span>
+          <button id="btn-inspector-stop-chaos" class="g-btn g-btn--sm g-btn--danger" type="button">Stop All</button>
+        </div>
+        <div id="active-chaos-list" class="active-chaos-list"></div>
       </div>
 
       <div class="inspector-card">

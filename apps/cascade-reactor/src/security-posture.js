@@ -13,6 +13,7 @@ import {
   connectArchitectureNodes,
   spliceServiceOntoEdge,
 } from './diagram-state.js';
+import { evaluateActiveChaosEffects } from './chaos-engine.js';
 
 export const COMPLIANCE_PROFILES = {
   GENERAL: {
@@ -941,6 +942,18 @@ export function evaluateSecurityPosture(arch, complianceMode = 'GENERAL') {
     const fl = edgeFlagMap.get(edge.id) || 'ok';
     edge.securityFlag = fl;
     if (fl !== 'ok') flaggedEdgesCount += 1;
+  }
+
+  const chaosSec = evaluateActiveChaosEffects(arch);
+  if (chaosSec.securityFindings.length > 0) {
+    for (const cf of chaosSec.securityFindings) {
+      findings.unshift(cf);
+      if (cf.nodeId) {
+        const targetN = nodes.find((x) => x.id === cf.nodeId);
+        if (targetN) targetN.securityStatus = 'violation';
+      }
+    }
+    totalPenalty += chaosSec.securityScorePenalty;
   }
 
   let criticalCount = 0;

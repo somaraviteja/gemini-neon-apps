@@ -60,6 +60,9 @@ export function createArchitectureFromSpec(spec = {}) {
     regions,
     nodes,
     edges,
+    activeChaos: Array.isArray(spec.activeChaos)
+      ? spec.activeChaos.map((c) => ({ ...c }))
+      : [],
     shockwaves: [],
     telemetry: {
       cleanDemandRps: 0,
@@ -453,6 +456,9 @@ export function serializeArchitectureSpec(arch) {
       toPort: e.toPort,
       weight: Number(e.weight.toFixed(2)),
     })),
+    activeChaos: Array.isArray(arch.activeChaos)
+      ? arch.activeChaos.map((c) => ({ ...c }))
+      : [],
   };
 }
 

@@ -79,7 +79,22 @@ import {
   parseDockerComposeToGcp,
   SAMPLE_DOCKER_COMPOSE,
 } from './compose-io.js';
-import { GcpCanvasRenderer, renderGcpPaletteSvgIcon } from './renderer.js';
+import {
+  CHAOS_CATEGORIES,
+  CHAOS_ITEMS,
+  clearAllChaosFaults,
+  evaluateActiveChaosEffects,
+  injectChaosFault,
+  isChaosActive,
+  searchChaosCatalog,
+  stopChaosFault,
+  toggleChaosFault,
+} from './chaos-engine.js';
+import {
+  GcpCanvasRenderer,
+  renderChaosItemSvgIcon,
+  renderGcpPaletteSvgIcon,
+} from './renderer.js';
 import { GcpAudioTelemetry } from './sonification.js';
 
 function bootGcpArchitectApp() {
@@ -97,9 +112,12 @@ function bootGcpArchitectApp() {
   let secTel = evaluateSecurityPosture(arch, activeComplianceMode);
   let aiTel = evaluateGenAiTokenEconomics(arch);
   let activeTemplateId = GCP_TEMPLATES[0].id;
+  let activePaletteMode = 'shapes'; // 'shapes' | 'chaos'
   let activeCategoryFilter = 'all';
+  let activeChaosCategoryFilter = 'all';
   let activeExportTab = 'terraform';
   let inspectedNodeKey = null; // `${node.id}:${node.serviceId}:${node.skuId}`
+  let lastChaosSignature = '__DIRTY__';
 
   function refreshAllTelemetry() {
     finops = evaluateGcpFinOps(arch);
@@ -115,6 +133,8 @@ function bootGcpArchitectApp() {
     hoveredNodeId: null,
     dropTargetNodeId: null,
     dropTargetEdgeId: null,
+    chaosDropTargetNodeId: null,
+    chaosDropTargetEdgeId: null,
     wiringDraft: null,
     snapGuides: null,
   };
@@ -144,7 +164,7 @@ function bootGcpArchitectApp() {
   }
 
   // ============================================================================
-  // 1. POPULATE TOP TEMPLATE SELECTOR, LEFT GCP PALETTE & REGION BUILDER
+  // 1. POPULATE TOP TEMPLATE SELECTOR, LEFT GCP PALETTE, CHAOS CATALOG & REGION BUILDER
   // ============================================================================
   const tplSelect = document.getElementById('template-select');
   GCP_TEMPLATES.forEach((tpl) => {
@@ -159,6 +179,31 @@ function bootGcpArchitectApp() {
     tplSelect.value = 'blank-canvas';
     loadTemplate('blank-canvas');
   });
+
+  // Left Sidebar Mode Tabs (GCP Shapes vs Chaos Items)
+  const tabShapes = document.getElementById('tab-mode-shapes');
+  const tabChaos = document.getElementById('tab-mode-chaos');
+  const shapesControls = document.getElementById('shapes-controls');
+  const chaosControls = document.getElementById('chaos-controls');
+  const paletteScrollEl = document.getElementById('palette-scroll');
+  const chaosScrollEl = document.getElementById('chaos-scroll');
+
+  function setPaletteMode(mode) {
+    activePaletteMode = mode === 'chaos' ? 'chaos' : 'shapes';
+    const isChaos = activePaletteMode === 'chaos';
+    tabShapes.classList.toggle('active', !isChaos);
+    tabShapes.setAttribute('aria-selected', String(!isChaos));
+    tabChaos.classList.toggle('active', isChaos);
+    tabChaos.setAttribute('aria-selected', String(isChaos));
+    shapesControls.style.display = isChaos ? 'none' : 'flex';
+    chaosControls.style.display = isChaos ? 'flex' : 'none';
+    paletteScrollEl.style.display = isChaos ? 'none' : 'flex';
+    chaosScrollEl.style.display = isChaos ? 'flex' : 'none';
+    if (isChaos) renderChaosPalette();
+  }
+
+  tabShapes.addEventListener('click', () => setPaletteMode('shapes'));
+  tabChaos.addEventListener('click', () => setPaletteMode('chaos'));
 
   const catSelect = document.getElementById('category-select');
   GCP_CATEGORIES.forEach((c) => {
@@ -178,7 +223,7 @@ function bootGcpArchitectApp() {
   function renderPalette() {
     const query = document.getElementById('palette-search').value;
     const matches = searchGcpCatalog(query, activeCategoryFilter);
-    document.getElementById('catalog-count-label').textContent = `${matches.length} Services`;
+    document.getElementById('catalog-count-label').textContent = String(matches.length);
 
     const container = document.getElementById('palette-scroll');
     container.innerHTML = '';
@@ -211,6 +256,115 @@ function bootGcpArchitectApp() {
     }
   }
   renderPalette();
+
+  // Populate Chaos Categories & Interactive Chaos Items List
+  const chaosCatSelect = document.getElementById('chaos-category-select');
+  CHAOS_CATEGORIES.forEach((c) => {
+    const count = CHAOS_ITEMS.filter((i) => i.category === c.id).length;
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = `${c.label} (${count})`;
+    chaosCatSelect.appendChild(opt);
+  });
+  chaosCatSelect.addEventListener('change', () => {
+    activeChaosCategoryFilter = chaosCatSelect.value;
+    renderChaosPalette();
+  });
+  document.getElementById('chaos-search').addEventListener('input', () => renderChaosPalette());
+
+  function handleStopAllChaos() {
+    if (!arch.activeChaos || arch.activeChaos.length === 0) return;
+    history.record(arch);
+    const cleared = clearAllChaosFaults(arch);
+    stepGcpPhysics(arch, 0.05);
+    refreshAllTelemetry();
+    lastChaosSignature = '__DIRTY__';
+    renderChaosPalette();
+    updateHudReadouts();
+    audio.playSnap();
+    showToast(`Stopped ${cleared} active chaos experiment${cleared === 1 ? '' : 's'}`);
+  }
+
+  document.getElementById('btn-stop-all-chaos').addEventListener('click', handleStopAllChaos);
+  document.getElementById('btn-inspector-stop-chaos').addEventListener('click', handleStopAllChaos);
+
+  function renderChaosPalette() {
+    const query = document.getElementById('chaos-search').value;
+    const matches = searchChaosCatalog(query, activeChaosCategoryFilter);
+    const activeCount = Array.isArray(arch.activeChaos) ? arch.activeChaos.length : 0;
+
+    const countEl = document.getElementById('chaos-count-label');
+    countEl.textContent = activeCount > 0 ? `${activeCount} ON` : String(matches.length);
+    countEl.classList.toggle('live-chaos', activeCount > 0);
+
+    const stripEl = document.getElementById('chaos-active-strip');
+    stripEl.style.display = activeCount > 0 ? 'flex' : 'none';
+    document.getElementById('chaos-active-summary').textContent =
+      `⚡ ${activeCount} Fault${activeCount === 1 ? '' : 's'} Active`;
+
+    chaosScrollEl.innerHTML = '';
+
+    for (const cat of CHAOS_CATEGORIES) {
+      const items = matches.filter((m) => m.category === cat.id);
+      if (items.length === 0) continue;
+
+      const group = document.createElement('div');
+      const title = document.createElement('div');
+      title.className = 'cat-group-title';
+      title.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${cat.color};display:inline-block;"></span><span>${cat.label}</span>`;
+      group.appendChild(title);
+
+      const list = document.createElement('div');
+      list.className = 'chaos-list-group';
+
+      for (const item of items) {
+        const running = isChaosActive(arch, item.id);
+        const card = document.createElement('div');
+        card.className = `chaos-card ${running ? 'active' : ''}`;
+        card.dataset.chaosId = item.id;
+        card.title = `${item.name}\n${item.summary}\nGCP Mitigation: ${item.gcpMitigation}\n(Click Inject or drag directly onto a specific node or wire)`;
+
+        card.innerHTML = `
+          <div class="chaos-card-left">
+            <span class="chaos-icon-wrap">${renderChaosItemSvgIcon(item, cat.color, 24)}</span>
+            <div class="chaos-card-text">
+              <div class="chaos-card-title">${item.name}</div>
+              <div class="chaos-card-sub">${item.summary}</div>
+            </div>
+          </div>
+          <button class="chaos-inject-btn" type="button" data-inject-chaos="${item.id}">
+            ${running ? 'Stop' : 'Inject'}
+          </button>
+        `;
+
+        const btn = card.querySelector('.chaos-inject-btn');
+        btn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          history.record(arch);
+          const res = toggleChaosFault(arch, item.id);
+          stepGcpPhysics(arch, 0.05);
+          refreshAllTelemetry();
+          lastChaosSignature = '__DIRTY__';
+          renderChaosPalette();
+          updateHudReadouts();
+          audio.playSnap();
+          showToast(
+            res.active
+              ? `⚡ Injected ${item.name} → ${res.entry?.targetLabel || 'Architecture'}`
+              : `Stopped ${item.name}`
+          );
+        });
+
+        card.addEventListener('pointerdown', (ev) => startChaosDrag(ev, item, cat.color));
+        list.appendChild(card);
+      }
+
+      group.appendChild(list);
+      chaosScrollEl.appendChild(group);
+    }
+  }
+  renderChaosPalette();
 
   // Populate Region Selectors & Service Swap Dropdown
   const addRegSelect = document.getElementById('add-region-select');
@@ -886,10 +1040,11 @@ function bootGcpArchitectApp() {
   });
 
   // ============================================================================
-  // 5. PALETTE DRAG-AND-DROP (DROP ON CANVAS, DROP ON NODE TO SWAP, DROP ON WIRE TO SPLICE)
+  // 5. PALETTE & CHAOS DRAG-AND-DROP (DROP ON CANVAS, DROP ON NODE, DROP ON WIRE)
   // ============================================================================
   const ghostEl = document.getElementById('drag-ghost');
   let paletteDrag = null;
+  let chaosDrag = null;
 
   function startPaletteDrag(ev, svc) {
     ev.preventDefault();
@@ -900,6 +1055,20 @@ function bootGcpArchitectApp() {
       moved: false,
     };
     ghostEl.innerHTML = `${renderGcpPaletteSvgIcon(svc, 22)}<span>${svc.shortName}</span>`;
+    ghostEl.style.left = `${ev.clientX}px`;
+    ghostEl.style.top = `${ev.clientY}px`;
+  }
+
+  function startChaosDrag(ev, item, catColor) {
+    ev.preventDefault();
+    chaosDrag = {
+      item,
+      catColor,
+      startX: ev.clientX,
+      startY: ev.clientY,
+      moved: false,
+    };
+    ghostEl.innerHTML = `${renderChaosItemSvgIcon(item, catColor, 20)}<span>⚡ ${item.name}</span>`;
     ghostEl.style.left = `${ev.clientX}px`;
     ghostEl.style.top = `${ev.clientY}px`;
   }
@@ -927,10 +1096,87 @@ function bootGcpArchitectApp() {
       return;
     }
 
+    if (chaosDrag) {
+      if (Math.hypot(ev.clientX - chaosDrag.startX, ev.clientY - chaosDrag.startY) > 6) {
+        chaosDrag.moved = true;
+        ghostEl.style.display = 'inline-flex';
+      }
+      ghostEl.style.left = `${ev.clientX}px`;
+      ghostEl.style.top = `${ev.clientY}px`;
+
+      const overCanvas = ev.clientX > 248 && ev.clientX < window.innerWidth - 326 && ev.clientY > 54;
+      if (overCanvas && chaosDrag.moved) {
+        if (chaosDrag.item.targetKind === 'edge') {
+          const hitEdge = renderer.hitTestEdge(ev.clientX, ev.clientY, 22);
+          uiState.chaosDropTargetEdgeId = hitEdge ? hitEdge.id : null;
+          uiState.chaosDropTargetNodeId = !hitEdge
+            ? renderer.hitTestNode(ev.clientX, ev.clientY)?.id || null
+            : null;
+        } else {
+          const hitNode = renderer.hitTestNode(ev.clientX, ev.clientY);
+          uiState.chaosDropTargetNodeId = hitNode ? hitNode.id : null;
+          uiState.chaosDropTargetEdgeId = !hitNode
+            ? renderer.hitTestEdge(ev.clientX, ev.clientY, 18)?.id || null
+            : null;
+        }
+      } else {
+        uiState.chaosDropTargetNodeId = null;
+        uiState.chaosDropTargetEdgeId = null;
+      }
+      return;
+    }
+
     handleCanvasPointerMove(ev);
   });
 
   window.addEventListener('pointerup', (ev) => {
+    if (chaosDrag) {
+      const { item, moved } = chaosDrag;
+      chaosDrag = null;
+      ghostEl.style.display = 'none';
+
+      const targetNodeId = uiState.chaosDropTargetNodeId;
+      const targetEdgeId = uiState.chaosDropTargetEdgeId;
+      uiState.chaosDropTargetNodeId = null;
+      uiState.chaosDropTargetEdgeId = null;
+
+      if (!moved) {
+        history.record(arch);
+        const res = toggleChaosFault(arch, item.id);
+        stepGcpPhysics(arch, 0.05);
+        refreshAllTelemetry();
+        lastChaosSignature = '__DIRTY__';
+        renderChaosPalette();
+        updateHudReadouts();
+        audio.playSnap();
+        showToast(
+          res.active
+            ? `⚡ Injected ${item.name} → ${res.entry?.targetLabel || 'Architecture'}`
+            : `Stopped ${item.name}`
+        );
+        return;
+      }
+
+      const overCanvas = ev.clientX > 248 && ev.clientX < window.innerWidth - 326 && ev.clientY > 54;
+      if (!overCanvas) return;
+
+      history.record(arch);
+      const explicitTarget = targetEdgeId
+        ? { targetType: 'edge', targetId: targetEdgeId }
+        : targetNodeId
+          ? { targetType: 'node', targetId: targetNodeId }
+          : null;
+      const entry = injectChaosFault(arch, item.id, explicitTarget);
+      stepGcpPhysics(arch, 0.05);
+      refreshAllTelemetry();
+      lastChaosSignature = '__DIRTY__';
+      renderChaosPalette();
+      updateHudReadouts();
+      audio.playSnap();
+      showToast(`⚡ Injected ${item.name} → ${entry?.targetLabel || 'Architecture'}`);
+      return;
+    }
+
     if (paletteDrag) {
       const { svc, moved } = paletteDrag;
       paletteDrag = null;
@@ -1977,6 +2223,49 @@ function bootGcpArchitectApp() {
       t.bottleneckSeverity === 'warning' || t.bottleneckSeverity === 'critical'
         ? 'inline-flex'
         : 'none';
+
+    // Active Chaos & GCP Mitigation Playbook Card (only rebuilds DOM when active chaos status changes)
+    const chaosState = arch._chaosEffects || evaluateActiveChaosEffects(arch);
+    const chaosSig = (chaosState.activeSummaries || [])
+      .map((s) => `${s.chaosId}:${s.targetLabel}:${s.statusNote}`)
+      .join('|');
+    if (chaosSig !== lastChaosSignature) {
+      lastChaosSignature = chaosSig;
+      renderChaosPalette();
+      const chaosCard = document.getElementById('active-chaos-card');
+      const chaosListEl = document.getElementById('active-chaos-list');
+      if (chaosState.activeCount > 0) {
+        chaosCard.style.display = 'flex';
+        chaosListEl.innerHTML = '';
+        for (const s of chaosState.activeSummaries) {
+          const itemEl = document.createElement('div');
+          itemEl.className = 'active-chaos-item';
+          itemEl.innerHTML = `
+            <div class="active-chaos-head">
+              <span class="active-chaos-name">⚡ ${s.name} · ${s.targetLabel}</span>
+              <button class="active-chaos-stop" type="button" title="Stop ${s.name}" data-stop-chaos="${s.chaosId}">✕</button>
+            </div>
+            <div class="active-chaos-status">${s.statusNote}</div>
+            <div class="active-chaos-mitigation"><strong>GCP Fix:</strong> ${s.gcpMitigation}</div>
+          `;
+          itemEl.querySelector('[data-stop-chaos]').addEventListener('click', () => {
+            history.record(arch);
+            stopChaosFault(arch, s.chaosId);
+            stepGcpPhysics(arch, 0.05);
+            refreshAllTelemetry();
+            lastChaosSignature = '__DIRTY__';
+            renderChaosPalette();
+            updateHudReadouts();
+            audio.playSnap();
+            showToast(`Stopped ${s.name}`);
+          });
+          chaosListEl.appendChild(itemEl);
+        }
+      } else {
+        chaosCard.style.display = 'none';
+        chaosListEl.innerHTML = '';
+      }
+    }
 
     document.getElementById('fin-compute').textContent = `$${finops.computeMonthlyUsd.toLocaleString()}/mo`;
     document.getElementById('fin-db').textContent = `$${finops.databaseMonthlyUsd.toLocaleString()}/mo`;
